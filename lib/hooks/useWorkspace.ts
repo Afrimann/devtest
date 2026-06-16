@@ -11,6 +11,10 @@ function setOnboardingCookie() {
   document.cookie = 'onboarding_done=1; path=/; max-age=31536000; SameSite=Lax'
 }
 
+export function setWorkspaceCookie(id: string) {
+  document.cookie = `workspace_id=${id}; path=/; max-age=31536000; SameSite=Lax`
+}
+
 // Called after login/OAuth — fetches workspaces and routes accordingly.
 export async function resolveWorkspaces(
   token: string,
@@ -36,7 +40,8 @@ export async function resolveWorkspaces(
   } else if (all.length === 1) {
     useWorkspaceStore.getState().setWorkspace(all[0])
     setOnboardingCookie()
-    router.push('/workspace/dashboard')
+    setWorkspaceCookie(all[0].id)
+    router.push(`/${all[0].id}/dashboard`)
   } else {
     router.push('/auth/select-workspace')
   }
@@ -68,6 +73,7 @@ export function useActivateWorkspace() {
   return (workspace: Workspace) => {
     setWorkspace(workspace)
     setOnboardingCookie()
-    router.push('/workspace/dashboard')
+    setWorkspaceCookie(workspace.id)
+    router.push(`/${workspace.id}/dashboard`)
   }
 }

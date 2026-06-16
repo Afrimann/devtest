@@ -14,6 +14,12 @@ function isOnboardingPath(pathname: string) {
   return ONBOARDING_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))
 }
 
+function dashboardUrl(request: NextRequest): URL {
+  const workspaceId = request.cookies.get('workspace_id')?.value
+  if (workspaceId) return new URL(`/${workspaceId}/dashboard`, request.url)
+  return new URL('/auth/select-workspace', request.url)
+}
+
 export function middleware(request: NextRequest) {
   const token = request.cookies.get('auth_token')?.value
   const onboardingDone = request.cookies.get('onboarding_done')?.value
@@ -26,12 +32,12 @@ export function middleware(request: NextRequest) {
 
   // Completed users can't go back into the onboarding flow
   if (token && onboardingDone && isOnboardingPath(pathname)) {
-    return NextResponse.redirect(new URL('/workspace/dashboard', request.url))
+    return NextResponse.redirect(dashboardUrl(request))
   }
 
   // Authenticated users hitting auth pages go straight to the dashboard
   if (token && (pathname === '/auth' || pathname === '/auth/login' || pathname === '/auth/signup')) {
-    return NextResponse.redirect(new URL('/workspace/dashboard', request.url))
+    return NextResponse.redirect(dashboardUrl(request))
   }
 
   return NextResponse.next()

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { Eye, EyeOff } from "lucide-react";
 import { useSignup } from "@/lib/hooks/useAuth";
 import OAuthButtons from "@/features/auth/OAuthButtons";
 import { HttpError } from "@/lib/types/api.types";
@@ -23,6 +24,7 @@ const itemVariants = {
 export default function RegistrationForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const signup = useSignup();
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -93,15 +95,25 @@ export default function RegistrationForm() {
             <label htmlFor="signup-password" className="label">
               Password
             </label>
-            <input
-              id="signup-password"
-              type="password"
-              placeholder="Enter password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="input h-12"
-            />
+            <div className="relative">
+              <input
+                id="signup-password"
+                type={showPassword ? "text" : "password"}
+                placeholder="Enter password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="input h-12 pr-12 w-full"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#2E9E52] focus-visible:outline-none"
+                tabIndex={-1}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
           </motion.div>
 
           {/* Actions */}

@@ -13,14 +13,13 @@ function errorMsg(error: unknown, fallback: string) {
   return error instanceof HttpError ? error.message : fallback
 }
 
-export function useContact(contactId: string) {
+export function useContact(contactId: string, workspaceId: string) {
   const { accessToken } = useAuthStore()
-  const workspace = useWorkspaceStore((state) => state.workspace)
 
   return useQuery({
-    queryKey: ['contacts', workspace?.id, contactId],
-    queryFn: () => contactRepository.getContactById(workspace!.id, contactId, useAuthStore.getState().accessToken!),
-    enabled: !!accessToken && !!workspace?.id && !!contactId,
+    queryKey: ['contacts', workspaceId, contactId],
+    queryFn: () => contactRepository.getContactById(workspaceId, contactId, useAuthStore.getState().accessToken!),
+    enabled: !!accessToken && !!workspaceId && !!contactId,
     staleTime: 2 * 60 * 1000,
   })
 }
@@ -81,17 +80,18 @@ export function useUpdateContact() {
   })
 }
 
-export function useDeleteContact() {
+export function useDeleteContact(workspaceId?: string) {
   const workspace = useWorkspaceStore((state) => state.workspace)
+  const wsId = workspaceId ?? workspace?.id
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: (contactId: string) => {
       const { accessToken } = useAuthStore.getState()
-      return contactRepository.removeContact(workspace!.id, contactId, accessToken!)
+      return contactRepository.removeContact(wsId!, contactId, accessToken!)
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['contacts', workspace?.id] })
+      queryClient.invalidateQueries({ queryKey: ['contacts', wsId] })
       toast.success('Contact deleted.')
     },
     onError: (error) => {

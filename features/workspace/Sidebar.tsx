@@ -35,34 +35,37 @@ interface NavSection {
   items: NavItem[]
 }
 
-const navSections: NavSection[] = [
-  {
-    title: 'Workspace',
-    items: [
-      { label: 'Dashboard', icon: LayoutDashboard, href: '/workspace/dashboard' },
-      { label: 'Contacts', icon: Users, href: '/workspace/contacts' },
-      { label: 'Pipeline', icon: GitBranch, href: '/workspace/pipeline' },
-      { label: 'Events', icon: Calendar, href: '/workspace/events' },
-      { label: 'Prayer Board', icon: Heart, href: '/workspace/prayer-board' },
-    ],
-  },
-  {
-    title: 'Analytics',
-    items: [
-      { label: 'QR Analytics', icon: QrCode, href: '/workspace/qr-analytics' },
-      { label: 'Pipeline Analytics', icon: TrendingUp, href: '/workspace/pipeline-analytics' },
-      { label: 'Team Analytics', icon: BarChart2, href: '/workspace/team-analytics' },
-    ],
-  },
-  {
-    title: 'Admin',
-    items: [
-      { label: 'Team', icon: UserCheck, href: '/workspace/team' },
-      { label: 'Billing', icon: CreditCard, href: '/workspace/billing' },
-      { label: 'Signout', icon: LogOut, href: '/logout' },
-    ],
-  },
-]
+function buildNavSections(workspaceId: string): NavSection[] {
+  const base = `/${workspaceId}`
+  return [
+    {
+      title: 'Workspace',
+      items: [
+        { label: 'Dashboard', icon: LayoutDashboard, href: `${base}/dashboard` },
+        { label: 'Contacts', icon: Users, href: `${base}/contacts` },
+        { label: 'Pipeline', icon: GitBranch, href: `${base}/pipeline` },
+        { label: 'Events', icon: Calendar, href: `${base}/events` },
+        { label: 'Prayer Board', icon: Heart, href: `${base}/prayer-board` },
+      ],
+    },
+    {
+      title: 'Analytics',
+      items: [
+        { label: 'QR Analytics', icon: QrCode, href: `${base}/qr-analytics` },
+        { label: 'Pipeline Analytics', icon: TrendingUp, href: `${base}/pipeline-analytics` },
+        { label: 'Team Analytics', icon: BarChart2, href: `${base}/team-analytics` },
+      ],
+    },
+    {
+      title: 'Admin',
+      items: [
+        { label: 'Team', icon: UserCheck, href: `${base}/team` },
+        { label: 'Billing', icon: CreditCard, href: `${base}/billing` },
+        { label: 'Signout', icon: LogOut, href: '/logout' },
+      ],
+    },
+  ]
+}
 
 interface SidebarProps {
   isOpen: boolean
@@ -73,6 +76,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname()
   const router = useRouter()
   const workspace = useWorkspaceStore((state) => state.workspace)
+  const navSections = workspace ? buildNavSections(workspace.id) : []
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
   const { data: workspaces } = useWorkspaces()

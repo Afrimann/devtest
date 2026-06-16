@@ -72,10 +72,10 @@ function InfoRow({
 }
 
 export default function ContactDetailPage() {
-  const { id } = useParams<{ id: string }>()
+  const { workspaceId, id } = useParams<{ workspaceId: string; id: string }>()
   const router = useRouter()
-  const { data, isLoading, isError } = useContact(id)
-  const deleteContact = useDeleteContact()
+  const { data, isLoading, isError } = useContact(id, workspaceId)
+  const deleteContact = useDeleteContact(workspaceId)
   const openEditContact = useUIStore((state) => state.openEditContact)
 
   const contact = data?.data
@@ -84,7 +84,7 @@ export default function ContactDetailPage() {
     if (!contact) return
     if (!confirm(`Delete ${contact.firstName}? This cannot be undone.`)) return
     deleteContact.mutate(contact.id, {
-      onSuccess: () => router.replace('/workspace/contacts'),
+      onSuccess: () => router.replace(`/${workspaceId}/contacts`),
     })
   }
 
