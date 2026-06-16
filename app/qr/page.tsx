@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function QrPage() {
-  return <ContactCaptureForm />;
+  return <ContactCaptureForm />
 }
