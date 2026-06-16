@@ -2,6 +2,7 @@
 
 import React, { Dispatch, SetStateAction, useState } from "react";
 import { motion } from "framer-motion";
+import { Eye, EyeOff } from "lucide-react";
 import ForgotPasswordLayout from "./ForgotPasswordLayout";
 import { useResetPassword } from "@/lib/hooks/useAuth";
 import { useAuthStore } from "@/lib/stores/auth.store";
@@ -126,9 +127,10 @@ export default function ResetPasswordStep({ setStep }: ResetPasswordStepProps) {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#6B7280] hover:text-[#2E9E52]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#2E9E52] focus-visible:outline-none"
+              tabIndex={-1}
             >
-              {showPassword ? "Hide" : "Show"}
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
           <span className="text-xs text-[#6B7280]">
@@ -158,9 +160,10 @@ export default function ResetPasswordStep({ setStep }: ResetPasswordStepProps) {
             <button
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#6B7280] hover:text-[#2E9E52]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#2E9E52] focus-visible:outline-none"
+              tabIndex={-1}
             >
-              {showConfirmPassword ? "Hide" : "Show"}
+              {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
           {passwordsMatch && (
