@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 import { motion, AnimatePresence } from "framer-motion";
 
 const STEPS = [
@@ -56,7 +57,13 @@ export default function SettingUpPage() {
     const remaining = Math.max(0, MIN_MS - elapsed);
     const t = setTimeout(() => {
       document.cookie = 'onboarding_done=1; path=/; max-age=31536000; SameSite=Lax'
-      router.push("/workspace/dashboard")
+      const workspaceId = useWorkspaceStore.getState().workspace?.id
+      if (workspaceId) {
+        document.cookie = `workspace_id=${workspaceId}; path=/; max-age=31536000; SameSite=Lax`
+        router.push(`/${workspaceId}/dashboard`)
+      } else {
+        router.push('/auth/select-workspace')
+      }
     }, remaining);
     return () => clearTimeout(t);
   }, [completedSteps, router]);

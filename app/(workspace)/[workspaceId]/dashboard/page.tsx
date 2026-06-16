@@ -26,7 +26,7 @@ export default function Dashboard() {
           </p>
         </div>
         <button
-          className="md:flex items-center gap-1.5 hidden rounded-xl px-4 py-2.5 font-semibold text-white text-sm trans  ition-colors duration-150 shrink-0 bg-[#2E9E52] hover:bg-[#268a47]"
+          className="md:flex items-center gap-1.5 hidden rounded-xl px-4 py-2.5 font-semibold text-white text-sm transition-colors duration-150 shrink-0 bg-[#2E9E52] hover:bg-[#268a47]"
         >
           <Plus size={16} strokeWidth={2.5} />
           Add contact

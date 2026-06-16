@@ -9,7 +9,11 @@
       "Bash(Select-Object -Skip 1)",
       "Bash(not exist *)",
       "PowerShell(New-Item -ItemType Directory -Force \"c:\\\\Users\\\\HP\\\\Desktop\\\\harvesttrack\\\\app\\\\auth\\\\verify-email\")",
-      "PowerShell(New-Item -ItemType File \"c:\\\\Users\\\\HP\\\\Desktop\\\\harvesttrack\\\\app\\\\auth\\\\verify-email\\\\page.tsx\")"
+      "PowerShell(New-Item -ItemType File \"c:\\\\Users\\\\HP\\\\Desktop\\\\harvesttrack\\\\app\\\\auth\\\\verify-email\\\\page.tsx\")",
+      "PowerShell(Remove-Item -Recurse -Force -Confirm:$false \"c:\\\\Users\\\\machine\\\\harvest-track\\\\.next\" -ErrorAction SilentlyContinue)"
+    ],
+    "additionalDirectories": [
+      "c:\\Users\\machine\\harvest-track\\app\\(workspace)\\workspace\\contacts\\[id]"
     ]
   }
 }

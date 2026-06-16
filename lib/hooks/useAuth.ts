@@ -238,7 +238,8 @@ export function useCreateWorkspace() {
       useWorkspaceStore.getState().setWorkspace(response.data)
       queryClient.invalidateQueries({ queryKey: ['workspaces'] })
       toast.success(`"${response.data.name}" is ready!`)
-      router.push('/workspace/dashboard')
+      document.cookie = `workspace_id=${response.data.id}; path=/; max-age=31536000; SameSite=Lax`
+      router.push(`/${response.data.id}/dashboard`)
     },
     onError: (error) => {
       toast.error(getErrorMessage(error, 'Could not create workspace. Please try again.'))

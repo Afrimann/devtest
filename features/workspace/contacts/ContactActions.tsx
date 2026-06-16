@@ -6,6 +6,7 @@ import { MoreHorizontal, Eye, Pencil, Trash2 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useDeleteContact } from '@/lib/hooks/useContacts'
 import { useUIStore } from '@/lib/stores/ui.store'
+import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import type { Contact } from '@/lib/types/contact.types'
 
 interface Props {
@@ -22,6 +23,7 @@ export function ContactActions({ contact }: Props) {
   const router = useRouter()
   const deleteContact = useDeleteContact()
   const openEditContact = useUIStore((state) => state.openEditContact)
+  const workspace = useWorkspaceStore((state) => state.workspace)
 
   useEffect(() => { setMounted(true) }, [])
 
@@ -118,7 +120,7 @@ export function ContactActions({ contact }: Props) {
           <MenuItem
             icon={<Eye size={14} />}
             label="View contact"
-            onClick={() => { close(); router.push(`/workspace/contacts/${contact.id}`) }}
+            onClick={() => { close(); router.push(`/${workspace?.id}/contacts/${contact.id}`) }}
           />
           <MenuItem
             icon={<Pencil size={14} />}
