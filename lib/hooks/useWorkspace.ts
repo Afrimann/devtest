@@ -65,6 +65,24 @@ export function useWorkspaces() {
   })
 }
 
+// Silently keeps the Zustand workspace store in sync with the server.
+// Call once in the workspace shell — shows no loading state since the
+// persisted value is used immediately while the fresh data loads in.
+export function useWorkspaceSync() {
+  const { workspace, setWorkspace } = useWorkspaceStore()
+
+  return useQuery({
+    queryKey: ['workspace', workspace?.id],
+    queryFn: async () => {
+      const res = await workspaceRepository.getById(workspace!.id)
+      setWorkspace(res.data)
+      return res.data
+    },
+    enabled: !!workspace?.id,
+    staleTime: 5 * 60 * 1000,
+  })
+}
+
 // Used when the user picks a workspace from the selection page.
 export function useActivateWorkspace() {
   const { setWorkspace } = useWorkspaceStore()
