@@ -57,7 +57,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
   if (!hasMounted || !storeHydrated || !isAuthenticated) return null
 
   return (
-    <div className="flex h-screen overflow-hidden">
+    <div className="flex h-dvh overflow-hidden">
       {/* ── Desktop sidebar (inline) ── */}
       {!isMobile && <Sidebar isOpen={sidebarOpen} />}
 

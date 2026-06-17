@@ -45,7 +45,7 @@ const fallback = (
 
 export default function VerifyEmailPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
+    <div className="min-h-dvh flex items-center justify-center px-4">
       <div
         className="fixed inset-0 -z-20"
         style={{

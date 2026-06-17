@@ -11,7 +11,7 @@ export default function LogoutPage() {
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center p-4"
+      className="min-h-dvh flex items-center justify-center p-4"
       style={{ backgroundColor: '#0d1f16' }}
     >
       {/* Radial glow behind the card */}
