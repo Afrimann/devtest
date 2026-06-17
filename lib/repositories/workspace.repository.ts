@@ -1,5 +1,5 @@
 import { apiRequest } from '@/lib/api/api-client'
-import type { WorkspaceListResponse } from '@/lib/types/auth.types'
+import type { WorkspaceListResponse, WorkspaceSetupResponse } from '@/lib/types/auth.types'
 
 export const workspaceRepository = {
   getOwned: (token: string) =>
@@ -7,4 +7,7 @@ export const workspaceRepository = {
 
   getJoined: (token: string) =>
     apiRequest<WorkspaceListResponse>('/api/workspaces/joined', { token }),
+
+  getById: (workspaceId: string) =>
+    apiRequest<WorkspaceSetupResponse>(`/api/workspaces/${workspaceId}`),
 }

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { useAuthStore } from '@/lib/stores/auth.store'
+import { useWorkspaceSync } from '@/lib/hooks/useWorkspace'
 import Sidebar from './Sidebar'
 import WorkspaceHeader from './WorkspaceHeader'
 import NewContactModal from './contacts/NewContactModal'
@@ -17,9 +18,8 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
   const router = useRouter()
   const pathname = usePathname()
 
-  // Wait for Zustand persist to finish reading from localStorage before
-  // making any auth decisions — prevents false redirects on mobile where
-  // localStorage reads are slower than the component mount.
+  useWorkspaceSync()
+
   useEffect(() => {
     if (useAuthStore.persist.hasHydrated()) {
       setStoreHydrated(true)
