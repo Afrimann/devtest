@@ -20,6 +20,7 @@ import {
   ChevronsUpDown,
   Check,
   Plus,
+  PanelLeft,
 } from 'lucide-react'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { useWorkspaces, useActivateWorkspace } from '@/lib/hooks/useWorkspace'
@@ -70,9 +71,10 @@ function buildNavSections(workspaceId: string): NavSection[] {
 interface SidebarProps {
   isOpen: boolean
   onClose?: () => void
+  onToggle?: () => void
 }
 
-export default function Sidebar({ isOpen, onClose }: SidebarProps) {
+export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
   const pathname = usePathname()
   const router = useRouter()
   const workspace = useWorkspaceStore((state) => state.workspace)
@@ -106,39 +108,60 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     >
       {/* Workspace switcher */}
       <div className="shrink-0" ref={dropdownRef}>
-        <button
-          onClick={() => isOpen && setDropdownOpen((v) => !v)}
-          className="w-full flex items-center gap-3 px-4 py-5 transition-colors duration-150"
-          style={{ cursor: isOpen ? 'pointer' : 'default' }}
-          onMouseEnter={(e) => { if (isOpen) e.currentTarget.style.backgroundColor = '#1e3d29' }}
-          onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent' }}
-        >
-          <div
-            className="flex items-center justify-center rounded-lg shrink-0"
-            style={{ width: 32, height: 32, backgroundColor: '#2E9E52' }}
+        <div className="flex items-center">
+          <button
+            onClick={() => isOpen && setDropdownOpen((v) => !v)}
+            className="flex items-center gap-3 py-5 transition-colors duration-150 min-w-0"
+            style={{
+              paddingLeft: '16px',
+              paddingRight: isOpen ? '4px' : '16px',
+              cursor: isOpen ? 'pointer' : 'default',
+              flex: isOpen ? 1 : '0 0 auto',
+            }}
+            onMouseEnter={(e) => { if (isOpen) e.currentTarget.style.backgroundColor = '#1e3d29' }}
+            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent' }}
           >
-            <Wheat size={18} color="#ffffff" />
-          </div>
+            <div
+              className="flex items-center justify-center rounded-lg shrink-0"
+              style={{ width: 32, height: 32, backgroundColor: '#2E9E52' }}
+            >
+              <Wheat size={18} color="#ffffff" />
+            </div>
 
-          <div
-            className="flex-1 min-w-0 text-left overflow-hidden transition-all duration-300"
-            style={{ width: isOpen ? 'auto' : 0, opacity: isOpen ? 1 : 0, whiteSpace: 'nowrap' }}
-          >
-            <p className="text-white font-bold text-base leading-tight">HarvestTrack</p>
-            <p className="truncate" style={{ color: '#86a898', fontSize: 12 }}>
-              {workspace?.name ?? 'No workspace'}
-            </p>
-          </div>
+            <div
+              className="flex-1 min-w-0 text-left overflow-hidden transition-all duration-300"
+              style={{ width: isOpen ? 'auto' : 0, opacity: isOpen ? 1 : 0, whiteSpace: 'nowrap' }}
+            >
+              <p className="text-white font-bold text-base leading-tight">HarvestTrack</p>
+              <p className="truncate" style={{ color: '#86a898', fontSize: 12 }}>
+                {workspace?.name ?? 'No workspace'}
+              </p>
+            </div>
 
-          {isOpen && (
-            <ChevronsUpDown
-              size={14}
-              color="#86a898"
-              className="shrink-0"
-              style={{ transform: dropdownOpen ? 'rotate(180deg)' : 'none', transition: 'transform 150ms' }}
-            />
+            {isOpen && (
+              <ChevronsUpDown
+                size={14}
+                color="#86a898"
+                className="shrink-0"
+                style={{ transform: dropdownOpen ? 'rotate(180deg)' : 'none', transition: 'transform 150ms' }}
+              />
+            )}
+          </button>
+
+          {/* Collapse toggle — top right of the sidebar */}
+          {isOpen && onToggle && (
+            <button
+              onClick={onToggle}
+              className="flex items-center justify-center rounded-lg transition-colors duration-150 shrink-0 mr-3"
+              style={{ width: 28, height: 28, color: '#86a898' }}
+              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#1e3d29')}
+              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+              aria-label="Collapse sidebar"
+            >
+              <PanelLeft size={16} />
+            </button>
           )}
-        </button>
+        </div>
 
         {/* Dropdown */}
         {dropdownOpen && isOpen && (
@@ -183,6 +206,22 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           </div>
         )}
       </div>
+
+      {/* Expand toggle — visible when collapsed */}
+      {!isOpen && onToggle && (
+        <div className="flex justify-center py-2">
+          <button
+            onClick={onToggle}
+            className="flex items-center justify-center rounded-lg transition-colors duration-150"
+            style={{ width: 28, height: 28, color: '#86a898' }}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#1e3d29')}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+            aria-label="Expand sidebar"
+          >
+            <PanelLeft size={16} />
+          </button>
+        </div>
+      )}
 
       {/* Nav */}
       <nav className="flex-1 overflow-y-auto overflow-x-hidden px-2 pb-2 scrollbar-none">

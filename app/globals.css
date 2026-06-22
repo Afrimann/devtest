@@ -3,7 +3,7 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
-  --primary-color: #2E9E52;
+  --primary-color: #1A7A3C;
   --main-h2: 24px;
   --main-h3: 20px;
   --main-body-text: 17px;
@@ -24,6 +24,14 @@
 @theme inline{
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-primary: #2E9E52;
+  --color-primary-foreground: #ffffff;
+  --color-muted: #f9fafb;
+  --color-muted-foreground: #6b7280;
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #ffffff;
+  --color-border: #e5e5e5;
+  --color-ring: #2E9E52;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-lg: var(--main-h1);

@@ -69,22 +69,14 @@ export default function TeamPage() {
           initial="hidden"
           animate="visible"
           transition={{ duration: 0.4, ease: "easeOut" }}
-          className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
+          className="flex items-center justify-between"
         >
-          <div>
-            <h1
-              className="font-bold"
-              style={{ fontSize: 26, color: "#111827" }}
-            >
-              Team
-            </h1>
-            <p className="mt-0.5" style={{ fontSize: 14, color: "#6b7280" }}>
-              {members.length} member{members.length !== 1 ? "s" : ""} in{" "}
-              <span style={{ color: "#374151", fontWeight: 600 }}>
-                {workspace?.name ?? "your workspace"}
-              </span>
-            </p>
-          </div>
+          <p style={{ fontSize: 14, color: "#6b7280" }}>
+            {members.length} member{members.length !== 1 ? "s" : ""} in{" "}
+            <span style={{ color: "#374151", fontWeight: 600 }}>
+              {workspace?.name ?? "your workspace"}
+            </span>
+          </p>
 
           <motion.button
             whileHover={{ scale: 1.03 }}

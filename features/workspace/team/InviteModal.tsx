@@ -38,9 +38,26 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
     setActivePreset("Custom");
   }
 
-  function applyPreset(preset: { label: string; permissions: ApiPermission[] }) {
+  function applyPreset(preset: {
+    label: string;
+    permissions: ApiPermission[];
+  }) {
     setSelected(new Set(preset.permissions));
     setActivePreset(preset.label);
+  }
+
+  function InviteMember() {
+    if (!canSend) return;
+    invite(
+      { email, permissions: [...selected] },
+      {
+        onSuccess: () => {
+          toast.success("Invite link sent successfully.");
+          onClose;
+        },
+        onError: () => toast.error("Failed to send invite."),
+      },
+    );
   }
 
   const count = selected.size;
@@ -52,8 +69,13 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ backgroundColor: "rgba(0,0,0,0.45)", backdropFilter: "blur(4px)" }}
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      style={{
+        backgroundColor: "rgba(0,0,0,0.45)",
+        backdropFilter: "blur(4px)",
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <motion.div
         initial={{ opacity: 0, scale: 0.94, y: 16 }}
@@ -61,7 +83,11 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
         exit={{ opacity: 0, scale: 0.94, y: 16 }}
         transition={{ type: "spring", stiffness: 380, damping: 30 }}
         className="bg-white rounded-2xl w-full flex flex-col"
-        style={{ maxWidth: 520, maxHeight: "90vh", boxShadow: "0 24px 64px rgba(0,0,0,0.18)" }}
+        style={{
+          maxWidth: 520,
+          maxHeight: "90vh",
+          boxShadow: "0 24px 64px rgba(0,0,0,0.18)",
+        }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -134,8 +160,16 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
                   className="rounded-full px-3.5 py-1.5 text-xs font-semibold border transition-all duration-150"
                   style={
                     active
-                      ? { backgroundColor: "#2E9E52", color: "#ffffff", borderColor: "#2E9E52" }
-                      : { backgroundColor: "#ffffff", color: "#374151", borderColor: "#e5e7eb" }
+                      ? {
+                          backgroundColor: "#2E9E52",
+                          color: "#ffffff",
+                          borderColor: "#2E9E52",
+                        }
+                      : {
+                          backgroundColor: "#ffffff",
+                          color: "#374151",
+                          borderColor: "#e5e7eb",
+                        }
                   }
                 >
                   {p.label}
@@ -145,7 +179,11 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
             {activePreset === "Custom" && (
               <span
                 className="rounded-full px-3.5 py-1.5 text-xs font-semibold border"
-                style={{ backgroundColor: "#f3f4f6", color: "#6b7280", borderColor: "#e5e7eb" }}
+                style={{
+                  backgroundColor: "#f3f4f6",
+                  color: "#6b7280",
+                  borderColor: "#e5e7eb",
+                }}
               >
                 Custom
               </span>
@@ -154,7 +192,10 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
         </div>
 
         {/* Divider */}
-        <div className="mx-6 shrink-0" style={{ height: 1, backgroundColor: "#f3f4f6" }} />
+        <div
+          className="mx-6 shrink-0"
+          style={{ height: 1, backgroundColor: "#f3f4f6" }}
+        />
 
         {/* Scrollable permissions list */}
         <div className="flex-1 overflow-y-auto px-6 py-2 min-h-0">
@@ -166,10 +207,15 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 shrink-0 border-t" style={{ borderColor: "#f3f4f6" }}>
+        <div
+          className="px-6 py-4 shrink-0 border-t"
+          style={{ borderColor: "#f3f4f6" }}
+        >
           <div className="flex items-center gap-3">
             <p className="flex-1 text-xs" style={{ color: "#9ca3af" }}>
-              <span className="font-semibold" style={{ color: "#374151" }}>{count}</span>{" "}
+              <span className="font-semibold" style={{ color: "#374151" }}>
+                {count}
+              </span>{" "}
               permission{count !== 1 ? "s" : ""} selected
             </p>
             <button
@@ -179,13 +225,7 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
               Cancel
             </button>
             <button
-              onClick={() => {
-                if (!canSend) return;
-                invite(
-                  { email, permissions: [...selected] },
-                  { onSuccess: onClose, onError: () => toast.error("Failed to send invite.") },
-                );
-              }}
+              onClick={InviteMember}
               disabled={!canSend}
               className={`rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 ${
                 canSend

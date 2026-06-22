@@ -1,0 +1,184 @@
+'use client'
+
+import { useRouter } from 'next/navigation'
+import { useWorkspaceStore } from '@/lib/stores/workspace.store'
+import { initials } from '@/lib/utils'
+import StatusBadge from './StatusBadge'
+import SourceTag from './SourceTag'
+
+export interface TableContact {
+  id: string
+  name: string
+  initials: string
+  city?: string
+  phone?: string
+  stage: 'New Contact' | 'Contacted' | 'Interested' | 'Discipleship' | 'Joined Church'
+  source: 'QR' | 'MANUAL' | 'IMPORT' | 'EVENT'
+  evangelist?: string
+  lastInteraction: string
+}
+
+interface ContactsTableProps {
+  contacts: TableContact[]
+  selectedIds: Set<string>
+  onToggleSelect: (id: string) => void
+  onToggleSelectAll: () => void
+  isLoading: boolean
+  isError: boolean
+}
+
+export default function ContactsTable({
+  contacts,
+  selectedIds,
+  onToggleSelect,
+  onToggleSelectAll,
+  isLoading,
+  isError,
+}: ContactsTableProps) {
+  const router = useRouter()
+  const workspace = useWorkspaceStore((s) => s.workspace)
+  const allSelected = contacts.length > 0 && selectedIds.size === contacts.length
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-20">
+        <div className="w-7 h-7 rounded-full border-4 border-[#e8f5ee] border-t-[#2E9E52] animate-spin" />
+      </div>
+    )
+  }
+
+  if (isError) {
+    return (
+      <p className="text-center py-20 text-sm" style={{ color: '#ef4444' }}>
+        Failed to load contacts. Please refresh and try again.
+      </p>
+    )
+  }
+
+  if (contacts.length === 0) {
+    return (
+      <p className="text-center py-20 text-sm" style={{ color: '#9ca3af' }}>
+        No contacts found.
+      </p>
+    )
+  }
+
+  return (
+    <div className="bg-white rounded-2xl overflow-hidden" style={{ border: '1px solid #f0f0f0' }}>
+      <div className="overflow-x-auto">
+        <table className="w-full">
+          <thead>
+            <tr style={{ borderBottom: '1px solid #f3f4f6' }}>
+              <th className="px-4 py-3.5 w-10">
+                <input
+                  type="checkbox"
+                  checked={allSelected}
+                  onChange={onToggleSelectAll}
+                  className="rounded border-gray-300 cursor-pointer accent-[#2E9E52]"
+                />
+              </th>
+              <th className="px-4 py-3.5 text-left font-semibold text-xs tracking-wider" style={{ color: '#9ca3af' }}>
+                NAME
+              </th>
+              <th className="px-4 py-3.5 text-left font-semibold text-xs tracking-wider" style={{ color: '#9ca3af' }}>
+                PHONE
+              </th>
+              <th className="px-4 py-3.5 text-left font-semibold text-xs tracking-wider" style={{ color: '#9ca3af' }}>
+                STAGE
+              </th>
+              <th className="px-4 py-3.5 text-left font-semibold text-xs tracking-wider" style={{ color: '#9ca3af' }}>
+                SOURCE
+              </th>
+              <th className="px-4 py-3.5 text-left font-semibold text-xs tracking-wider" style={{ color: '#9ca3af' }}>
+                EVANGELIST
+              </th>
+              <th className="px-4 py-3.5 text-left font-semibold text-xs tracking-wider" style={{ color: '#9ca3af' }}>
+                LAST INTERACTION
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {contacts.map((contact) => {
+              const isSelected = selectedIds.has(contact.id)
+              return (
+                <tr
+                  key={contact.id}
+                  className="transition-colors duration-100 cursor-pointer"
+                  style={{
+                    borderBottom: '1px solid #f3f4f6',
+                    backgroundColor: isSelected ? '#f0fdf4' : 'transparent',
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isSelected) e.currentTarget.style.backgroundColor = '#f9fafb'
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isSelected) e.currentTarget.style.backgroundColor = 'transparent'
+                  }}
+                  onClick={() => {
+                    if (workspace) router.push(`/${workspace.id}/contacts/${contact.id}`)
+                  }}
+                >
+                  <td className="px-4 py-3.5 w-10" onClick={(e) => e.stopPropagation()}>
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() => onToggleSelect(contact.id)}
+                      className="rounded border-gray-300 cursor-pointer accent-[#2E9E52]"
+                    />
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div
+                        className="flex items-center justify-center rounded-full font-bold shrink-0"
+                        style={{ width: 36, height: 36, backgroundColor: '#e8f5ee', color: '#2E9E52', fontSize: 12 }}
+                      >
+                        {contact.initials}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-semibold truncate" style={{ fontSize: 14, color: '#111827' }}>
+                          {contact.name}
+                        </p>
+                        {contact.city && (
+                          <p className="truncate" style={{ fontSize: 12, color: '#9ca3af' }}>
+                            {contact.city}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3.5" style={{ color: '#6b7280', fontSize: 14 }}>
+                    {contact.phone || '—'}
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <StatusBadge stage={contact.stage} />
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <SourceTag source={contact.source} />
+                  </td>
+                  <td className="px-4 py-3.5">
+                    {contact.evangelist ? (
+                      <div className="flex items-center gap-2">
+                        <div
+                          className="flex items-center justify-center rounded-full font-bold shrink-0"
+                          style={{ width: 28, height: 28, backgroundColor: '#f3f4f6', color: '#6b7280', fontSize: 10 }}
+                        >
+                          {initials(contact.evangelist)}
+                        </div>
+                        <span style={{ fontSize: 14, color: '#374151' }}>{contact.evangelist}</span>
+                      </div>
+                    ) : (
+                      <span style={{ fontSize: 14, color: '#9ca3af' }}>—</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3.5" style={{ fontSize: 13, color: '#9ca3af', whiteSpace: 'nowrap' }}>
+                    {contact.lastInteraction}
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
