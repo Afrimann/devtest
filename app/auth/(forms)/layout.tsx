@@ -17,7 +17,7 @@ const textItemVariants = {
 
 export default function AuthFormsLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       <div
         className="fixed inset-0 -z-20"
         style={{
@@ -33,7 +33,7 @@ export default function AuthFormsLayout({ children }: { children: React.ReactNod
         aria-hidden="true"
       />
 
-      <div className="lg:min-h-screen lg:flex lg:items-center lg:justify-center">
+      <div className="lg:min-h-dvh lg:flex lg:items-center lg:justify-center">
         <div className="w-full lg:max-w-275 lg:overflow-hidden">
           <div className="flex flex-col lg:flex-row lg:items-center">
             {/* Left side — branding */}

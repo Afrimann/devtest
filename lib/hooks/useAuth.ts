@@ -23,6 +23,9 @@ export function useSignup() {
   return useMutation({
     mutationFn: authRepository.signup,
     onSuccess: (_, variables) => {
+      // Clear stale onboarding cookies so a new user can go through onboarding
+      document.cookie = 'onboarding_done=; path=/; max-age=0'
+      document.cookie = 'workspace_id=; path=/; max-age=0'
       setPendingEmail(variables.email)
       toast.success('Account created! Check your email to verify.')
       router.push('/auth/check-email')
@@ -40,6 +43,9 @@ export function useLogin() {
   return useMutation({
     mutationFn: authRepository.login,
     onSuccess: async (response) => {
+      // Clear stale onboarding cookies from a previous session
+      document.cookie = 'onboarding_done=; path=/; max-age=0'
+      document.cookie = 'workspace_id=; path=/; max-age=0'
       setAuth(response.token)
       useUserStore.getState().setUser(response.data)
       try {
@@ -139,6 +145,9 @@ export function useVerifyEmail() {
   return useMutation({
     mutationFn: authRepository.verifyEmail,
     onSuccess: (response) => {
+      // Clear any stale onboarding cookies from a previous session
+      document.cookie = 'onboarding_done=; path=/; max-age=0'
+      document.cookie = 'workspace_id=; path=/; max-age=0'
       setAuth(response.token)
       useUserStore.getState().setUser(response.data)
       toast.success('Email verified! Set up your workspace.')

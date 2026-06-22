@@ -117,7 +117,10 @@ export default function RegistrationForm() {
           </motion.div>
 
           {/* Actions */}
-          <motion.div className="flex flex-col gap-3 pt-1" variants={itemVariants}>
+          <motion.div
+            className="flex flex-col gap-3 pt-1"
+            variants={itemVariants}
+          >
             <motion.button
               type="submit"
               disabled={signup.isPending}

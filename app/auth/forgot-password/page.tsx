@@ -34,7 +34,7 @@ export default function ForgotPasswordPage() {
   }, []);
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       {/* Background image — full page, both mobile and desktop */}
       <div
         className="fixed inset-0 -z-20"
@@ -54,7 +54,7 @@ export default function ForgotPasswordPage() {
       />
 
       {/* Content */}
-      <div className="lg:min-h-screen lg:flex lg:items-center lg:justify-center">
+      <div className="lg:min-h-dvh lg:flex lg:items-center lg:justify-center">
         <div className="w-full lg:max-w-275 lg:overflow-hidden">
           <motion.div
             className="flex flex-col lg:flex-row lg:items-center"

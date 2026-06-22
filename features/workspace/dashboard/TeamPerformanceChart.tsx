@@ -53,7 +53,7 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
 
 export default function TeamPerformanceChart() {
   return (
-    <div className="bg-white rounded-2xl p-5 flex flex-col" style={{ border: '1px solid #f0f0f0' }}>
+    <div className="bg-white rounded-2xl p-5 md:flex flex-col hidden" style={{ border: '1px solid #f0f0f0' }}>
       <div className="flex items-start justify-between mb-1">
         <h3 className="font-bold" style={{ fontSize: 16, color: '#111827' }}>
           Team performance
@@ -64,7 +64,7 @@ export default function TeamPerformanceChart() {
           All teams <ArrowUpRight size={14} />
         </button>
       </div>
-      <div className="flex-1 mt-3" style={{ height: 200 }}>
+      <div className="mt-3" style={{ height: 200 }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 4, left: -20, bottom: 0 }} barGap={4} barCategoryGap="35%">
             <CartesianGrid strokeDasharray="4 4" stroke="#f3f4f6" vertical={false} />

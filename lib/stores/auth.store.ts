@@ -40,6 +40,8 @@ export const useAuthStore = create<AuthState>()(
 
       clearAuth: () => {
         removeCookie('auth_token')
+        removeCookie('onboarding_done')
+        removeCookie('workspace_id')
         set({ accessToken: null, isAuthenticated: false })
       },
 

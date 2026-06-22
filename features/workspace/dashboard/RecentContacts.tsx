@@ -33,7 +33,7 @@ export default function RecentContacts() {
         <h3 className="font-bold" style={{ fontSize: 16, color: '#111827' }}>
           Recent contacts
         </h3>
-        <button className="flex items-center gap-1 font-semibold text-[13px] text-gray-900 hover:text-[#2E9E52] transition-colors duration-150">
+        <button className="flex items-center gap-1 font-semibold text-[13px] text-[#1A7A3C] hover:text-[#2E9E52] transition-colors duration-150">
           View all <ArrowUpRight size={14} />
         </button>
       </div>

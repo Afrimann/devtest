@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import { toast } from 'sonner'
-import { Search, Filter, Download, Upload, Plus, ChevronDown } from 'lucide-react'
+import { Search, Filter, Download, Upload, ChevronDown } from 'lucide-react'
 import {
   Table,
   TableHeader,
@@ -12,7 +12,6 @@ import {
   TableCell,
 } from '@/components/ui/table'
 import { useContacts } from '@/lib/hooks/useContacts'
-import { useUIStore } from '@/lib/stores/ui.store'
 import { timeAgo, initials } from '@/lib/utils'
 import { ContactActions } from './ContactActions'
 import type { Contact } from '@/lib/types/contact.types'
@@ -114,7 +113,6 @@ function ContactRow({ contact }: { contact: Contact }) {
 export default function ContactsPage() {
   const [search, setSearch] = useState('')
   const [activeFilter, setActiveFilter] = useState<StageFilter>('All')
-  const openContactModal = useUIStore((state) => state.openContactModal)
   const { data, isLoading, isError } = useContacts()
 
   const contacts = data?.data ?? []
@@ -133,16 +131,11 @@ export default function ContactsPage() {
 
   return (
     <div className="p-4 sm:p-6 flex flex-col gap-5">
-      {/* Page header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="font-bold text-2xl sm:text-[26px]" style={{ color: '#111827' }}>
-            Contacts
-          </h1>
-          <p style={{ fontSize: 14, color: '#6b7280' }}>
-            {isLoading ? 'Loading…' : `${contacts.length} total contact${contacts.length !== 1 ? 's' : ''} in your workspace`}
-          </p>
-        </div>
+      {/* Subtitle + actions */}
+      <div className="flex items-center justify-between">
+        <p style={{ fontSize: 14, color: '#6b7280' }}>
+          {isLoading ? 'Loading…' : `${contacts.length} total contact${contacts.length !== 1 ? 's' : ''} in your workspace`}
+        </p>
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => toast.info('Export is not available yet.')}
@@ -157,13 +150,6 @@ export default function ContactsPage() {
           >
             <Upload size={15} />
             <span className="hidden sm:inline">Import</span>
-          </button>
-          <button
-            onClick={openContactModal}
-            className="flex items-center gap-1.5 rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 text-sm font-semibold text-white bg-[#2E9E52] hover:bg-[#268a47] transition-colors duration-150 whitespace-nowrap shrink-0"
-          >
-            <Plus size={15} strokeWidth={2.5} />
-            New contact
           </button>
         </div>
       </div>

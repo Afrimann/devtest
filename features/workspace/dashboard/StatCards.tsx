@@ -1,85 +1,53 @@
-import { Users, QrCode, TrendingUp, CheckCircle, type LucideIcon } from 'lucide-react'
+"use client";
 
-interface StatCard {
-  label: string
-  value: string
-  subtext: string
-  subtextColor: string
-  icon: LucideIcon
-  iconColor: string
-  iconBg: string
+import { motion } from "framer-motion";
+import { DEFAULT_STATS, StatCard, StatCardData, StatCardSkeleton } from "./stats";
+
+
+
+interface StatCardsProps {
+  stats?: StatCardData[];
+  isLoading?: boolean;
 }
 
-const stats: StatCard[] = [
-  {
-    label: 'TOTAL CONTACTS',
-    value: '30',
-    subtext: '+12 this week',
-    subtextColor: '#2E9E52',
-    icon: Users,
-    iconColor: '#2E9E52',
-    iconBg: '#e8f5ee',
-  },
-  {
-    label: 'QR SCANS (30D)',
-    value: '1,601',
-    subtext: '+34%',
-    subtextColor: '#2E9E52',
-    icon: QrCode,
-    iconColor: '#2E9E52',
-    iconBg: '#e8f5ee',
-  },
-  {
-    label: 'SUBMISSIONS',
-    value: '987',
-    subtext: '62% conv.',
-    subtextColor: '#2E9E52',
-    icon: TrendingUp,
-    iconColor: '#2E9E52',
-    iconBg: '#e8f5ee',
-  },
-  {
-    label: 'JOINED CHURCH',
-    value: '3',
-    subtext: '+3 this month',
-    subtextColor: '#6b7280',
-    icon: CheckCircle,
-    iconColor: '#9ca3af',
-    iconBg: '#f3f4f6',
-  },
-]
+const containerVariants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.06 } },
+};
 
-export default function StatCards() {
+const cardVariants = {
+  hidden: { opacity: 0, y: 8 },
+  visible: { opacity: 1, y: 0 },
+};
+
+/**
+ * Dashboard summary grid. Pass live `stats` from useDashboardStats once
+ * it's wired to your analytics endpoint - falls back to DEFAULT_STATS so
+ * this still renders sensibly on its own.
+ */
+export default function StatCards({ stats = DEFAULT_STATS, isLoading = false }: StatCardsProps) {
+  if (isLoading) {
+    return (
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <StatCardSkeleton key={index} />
+        ))}
+      </div>
+    );
+  }
+
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <motion.div
+      initial="hidden"
+      animate="visible"
+      variants={containerVariants}
+      className="grid grid-cols-2 gap-2 lg:grid-cols-4"
+    >
       {stats.map((stat) => (
-        <div
-          key={stat.label}
-          className="bg-white rounded-2xl p-4 sm:p-5"
-          style={{ border: '1px solid #f0f0f0' }}
-        >
-          <div className="flex items-start justify-between mb-3">
-            <p
-              className="font-semibold tracking-wide leading-tight"
-              style={{ fontSize: 11, color: '#6b7280', letterSpacing: '0.06em' }}
-            >
-              {stat.label}
-            </p>
-            <div
-              className="flex items-center justify-center rounded-xl shrink-0 ml-2"
-              style={{ width: 36, height: 36, backgroundColor: stat.iconBg }}
-            >
-              <stat.icon size={18} color={stat.iconColor} />
-            </div>
-          </div>
-          <p className="font-bold mb-1" style={{ fontSize: 28, color: '#111827', lineHeight: 1 }}>
-            {stat.value}
-          </p>
-          <p className="font-medium" style={{ fontSize: 13, color: stat.subtextColor }}>
-            {stat.subtext}
-          </p>
-        </div>
+        <motion.div key={stat.key} variants={cardVariants}>
+          <StatCard stat={stat} />
+        </motion.div>
       ))}
-    </div>
-  )
+    </motion.div>
+  );
 }
