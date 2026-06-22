@@ -131,12 +131,6 @@ export default function RegistrationForm() {
               {signup.isPending ? "Creating account…" : "Sign up"}
             </motion.button>
 
-            <div className="flex items-center gap-3">
-              <div className="h-px flex-1 bg-gray-200" />
-              <span className="text-xs text-gray-400">or</span>
-              <div className="h-px flex-1 bg-gray-200" />
-            </div>
-
             <OAuthButtons />
           </motion.div>
         </motion.form>
