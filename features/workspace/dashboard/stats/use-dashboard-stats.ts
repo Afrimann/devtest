@@ -2,8 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import type { StatCardData } from "@/components/dashboard/stat-cards/stat-card.types";
 import { Church, QrCode, TrendingUp, Users } from "lucide-react";
+import { StatCardData } from "./stat-card.types";
 
 interface DashboardAnalyticsResponse {
   totalContacts: number;
