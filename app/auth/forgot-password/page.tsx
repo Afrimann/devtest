@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -94,7 +94,7 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={forgotPassword.isPending}
-            className="mt-2 h-12 bg-[#2E9E52] text-white rounded-lg font-semibold hover:bg-[#248A45] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="mt-2 h-12 bg-[#1A7A3C] text-white rounded-lg font-semibold hover:bg-[#155c2d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {forgotPassword.isPending ? "Sending…" : "Send Reset Link"}
           </button>
@@ -157,7 +157,7 @@ export default function ForgotPasswordPage() {
 
               <a
                 href="/auth/login"
-                className="mt-6 block w-full h-12 leading-[48px] bg-[#2E9E52] text-white rounded-lg font-semibold hover:bg-[#248A45] transition-colors"
+                className="mt-6 block w-full h-12 leading-[48px] bg-[#1A7A3C] text-white rounded-lg font-semibold hover:bg-[#155c2d] transition-colors"
               >
                 Back to Login
               </a>

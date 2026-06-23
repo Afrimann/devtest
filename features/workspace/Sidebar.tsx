@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
@@ -123,7 +123,7 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
           >
             <div
               className="flex items-center justify-center rounded-lg shrink-0"
-              style={{ width: 32, height: 32, backgroundColor: '#2E9E52' }}
+              style={{ width: 32, height: 32, backgroundColor: '#1A7A3C' }}
             >
               <Wheat size={18} color="#ffffff" />
             </div>
@@ -288,7 +288,7 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
         <div className="flex items-center gap-2">
           <div
             className="flex items-center justify-center rounded-full shrink-0"
-            style={{ width: 28, height: 28, backgroundColor: '#2E9E52' }}
+            style={{ width: 28, height: 28, backgroundColor: '#1A7A3C' }}
           >
             <span className="text-white font-bold" style={{ fontSize: 10 }}>F</span>
           </div>

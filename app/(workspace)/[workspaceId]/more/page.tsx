@@ -44,7 +44,7 @@ export default function MorePage() {
         >
           <div
             className="flex items-center justify-center rounded-full font-bold text-white shrink-0"
-            style={{ width: 52, height: 52, backgroundColor: '#2E9E52', fontSize: 18 }}
+            style={{ width: 52, height: 52, backgroundColor: '#1A7A3C', fontSize: 18 }}
           >
             {initials}
           </div>

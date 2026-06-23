@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -175,7 +175,7 @@ function ResetPasswordInner() {
         <button
           type="submit"
           disabled={!passwordsMatch || resetPassword.isPending}
-          className="mt-2 h-12 bg-[#2E9E52] text-white rounded-lg font-semibold hover:bg-[#248A45] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="mt-2 h-12 bg-[#1A7A3C] text-white rounded-lg font-semibold hover:bg-[#155c2d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {resetPassword.isPending ? "Resetting…" : "Reset Password"}
         </button>

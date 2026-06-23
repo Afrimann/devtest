@@ -6,6 +6,7 @@ import RecentActivity from "@/features/workspace/dashboard/RecentActivity";
 import TeamPerformanceChart from "@/features/workspace/dashboard/TeamPerformanceChart";
 import UpcomingFollowUps from "@/features/workspace/dashboard/UpcomingFollowUps";
 import RecentContacts from "@/features/workspace/dashboard/RecentContacts";
+import { useDashboardStats } from "@/features/workspace/dashboard/stats/use-dashboard-stats";
 import { useUserStore } from "@/lib/stores/user.store";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 
@@ -13,6 +14,7 @@ export default function Dashboard() {
   const user = useUserStore((state) => state.user);
   const workspace = useWorkspaceStore((state) => state.workspace);
   const workspaceName = workspace?.name ?? user?.workspaceName;
+  const { data: stats, isLoading: statsLoading } = useDashboardStats();
   return (
     <>
       <DashboardHeader />
@@ -29,7 +31,7 @@ export default function Dashboard() {
             >
               Welcome back, {user?.username || user?.email || "User"}!
             </h1>
-            <p style={{ fontSize: 14, color: "#6b7280" }}>
+            <p className="text-base text-muted-foreground">
               Here&apos;s what&apos;s happening in the {workspaceName} workspace
               today.
             </p>
@@ -38,7 +40,7 @@ export default function Dashboard() {
 
         {/* Mobile layout */}
         <div className="flex flex-col gap-4 md:hidden">
-          <StatCards />
+          <StatCards stats={stats} isLoading={statsLoading} />
           <QRScansChart />
           <UpcomingFollowUps />
           <RecentActivity />
@@ -48,7 +50,7 @@ export default function Dashboard() {
         {/* Desktop layout */}
         <div className="hidden md:grid md:grid-cols-[1fr_280px] gap-4">
           <div className="flex flex-col gap-4">
-            <StatCards />
+            <StatCards stats={stats} isLoading={statsLoading} />
             <QRScansChart />
             <TeamPerformanceChart />
             <RecentContacts />

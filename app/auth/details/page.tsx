@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -67,16 +67,16 @@ export default function DetailsPage() {
           <div className="flex items-center gap-2 mb-6">
             <span
               className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white"
-              style={{ backgroundColor: "#2E9E52" }}
+              style={{ backgroundColor: "#1A7A3C" }}
             >
               ✓
             </span>
             <div className="flex-1 h-1 rounded-full" style={{ backgroundColor: "#e8f5ee" }}>
-              <div className="h-full w-1/2 rounded-full" style={{ backgroundColor: "#2E9E52" }} />
+              <div className="h-full w-1/2 rounded-full" style={{ backgroundColor: "#1A7A3C" }} />
             </div>
             <span
               className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white"
-              style={{ backgroundColor: "#2E9E52" }}
+              style={{ backgroundColor: "#1A7A3C" }}
             >
               2
             </span>
@@ -152,7 +152,7 @@ export default function DetailsPage() {
                     onClick={() => setAccountType(type)}
                     className={`py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 ${
                       accountType === type
-                        ? "bg-[#2E9E52] text-white shadow-sm"
+                        ? "bg-[#1A7A3C] text-white shadow-sm"
                         : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                     }`}
                   >

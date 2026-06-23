@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -22,7 +22,7 @@ function PermissionRow({
         <motion.div
           animate={
             checked
-              ? { backgroundColor: "#2E9E52", borderColor: "#2E9E52" }
+              ? { backgroundColor: "#1A7A3C", borderColor: "#1A7A3C" }
               : { backgroundColor: "#ffffff", borderColor: "#d1d5db" }
           }
           transition={{ duration: 0.15 }}
@@ -92,9 +92,9 @@ function PermissionGroupSection({
         <motion.div
           animate={
             allChecked
-              ? { backgroundColor: "#2E9E52", borderColor: "#2E9E52" }
+              ? { backgroundColor: "#1A7A3C", borderColor: "#1A7A3C" }
               : someChecked
-                ? { backgroundColor: "#d1fae5", borderColor: "#2E9E52" }
+                ? { backgroundColor: "#d1fae5", borderColor: "#1A7A3C" }
                 : { backgroundColor: "#ffffff", borderColor: "#d1d5db" }
           }
           transition={{ duration: 0.15 }}
@@ -106,7 +106,7 @@ function PermissionGroupSection({
         >
           {allChecked && <Check size={10} color="#ffffff" strokeWidth={3} />}
           {someChecked && !allChecked && (
-            <div className="w-1.5 h-1.5 rounded-sm" style={{ backgroundColor: "#2E9E52" }} />
+            <div className="w-1.5 h-1.5 rounded-sm" style={{ backgroundColor: "#1A7A3C" }} />
           )}
         </motion.div>
 

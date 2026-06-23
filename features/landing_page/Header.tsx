@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { ArrowRight, Leaf, Menu, X } from "lucide-react";
@@ -41,7 +41,7 @@ export default function Header() {
             className="flex items-center gap-2 group"
             aria-label="HarvestTrack home"
           >
-            <div className="w-7 h-7 rounded-lg bg-[#2E9E52] flex items-center justify-center shrink-0 group-hover:bg-[#268547] transition-colors duration-200">
+            <div className="w-7 h-7 rounded-lg bg-[#1A7A3C] flex items-center justify-center shrink-0 group-hover:bg-[#155c2d] transition-colors duration-200">
               <Leaf className="w-3.5 h-3.5 text-white" strokeWidth={2.5} />
             </div>
             <span className="text-[15px] font-extrabold tracking-tight text-gray-900">
@@ -60,7 +60,7 @@ export default function Header() {
                 {link.name}
                 {/* Underline slide-in on hover */}
                 <span
-                  className="absolute bottom-1.5 left-3.5 right-3.5 h-px bg-[#2E9E52] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-200"
+                  className="absolute bottom-1.5 left-3.5 right-3.5 h-px bg-[#1A7A3C] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-200"
                   aria-hidden="true"
                 />
               </Link>
@@ -78,8 +78,8 @@ export default function Header() {
             </Link>
             <Link
               href="/auth/select-workspace"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-[#2E9E52] text-white text-sm font-semibold rounded-lg
-                         hover:bg-[#268547] hover:shadow-md hover:shadow-green-500/20
+              className="inline-flex items-center gap-2 px-4 py-2 bg-[#1A7A3C] text-white text-sm font-semibold rounded-lg
+                         hover:bg-[#155c2d] hover:shadow-md hover:shadow-green-500/20
                          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E9E52] focus-visible:ring-offset-2
                          transition-all duration-200"
             >
@@ -141,7 +141,7 @@ export default function Header() {
                 <Link
                   href="/auth/select-workspace"
                   onClick={() => setIsOpen(false)}
-                  className="flex items-center justify-center gap-2 px-3 py-2.5 bg-[#2E9E52] text-white text-sm font-semibold rounded-lg hover:bg-[#268547] transition-colors duration-200"
+                  className="flex items-center justify-center gap-2 px-3 py-2.5 bg-[#1A7A3C] text-white text-sm font-semibold rounded-lg hover:bg-[#155c2d] transition-colors duration-200"
                 >
                   Open dashboard
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

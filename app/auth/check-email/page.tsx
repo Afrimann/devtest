@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -64,7 +64,7 @@ function CheckEmailInner() {
           <motion.span
             key={i}
             className="w-2 h-2 rounded-full"
-            style={{ backgroundColor: "#2E9E52" }}
+            style={{ backgroundColor: "#1A7A3C" }}
             animate={{ opacity: [0.3, 1, 0.3] }}
             transition={{ duration: 1.4, repeat: Infinity, delay }}
           />

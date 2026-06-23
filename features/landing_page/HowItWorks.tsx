@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRef, useState } from "react";
 import {
@@ -97,7 +97,7 @@ export default function HowItWorks() {
                 {/* Badge + heading */}
                 <div className="space-y-3">
                   <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-green-200 bg-white">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#2E9E52]" aria-hidden="true" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#1A7A3C]" aria-hidden="true" />
                     <span className="text-xs font-bold text-[#2E9E52] uppercase tracking-widest">
                       How it works
                     </span>

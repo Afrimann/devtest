@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRef } from "react";
 import { QrCode, Users, BarChart3 } from "lucide-react";
@@ -87,7 +87,7 @@ function FeatureCard({ feature }: { feature: Feature }) {
         {/* Tag pill — always visible, reinforces the key benefit */}
         <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-green-50 rounded-full border border-green-100">
           <span
-            className="w-1.5 h-1.5 rounded-full bg-[#2E9E52]"
+            className="w-1.5 h-1.5 rounded-full bg-[#1A7A3C]"
             aria-hidden="true"
           />
           <span className="text-xs font-semibold text-[#2E9E52]">
@@ -137,7 +137,7 @@ export default function Features() {
               variants={badgeVariants}
             >
               <span
-                className="w-1.5 h-1.5 rounded-full bg-[#2E9E52]"
+                className="w-1.5 h-1.5 rounded-full bg-[#1A7A3C]"
                 aria-hidden="true"
               />
               <span className="text-xs font-bold text-[#2E9E52] uppercase tracking-widest">

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { Check } from "lucide-react";
@@ -143,7 +143,7 @@ export default function ContactCaptureForm() {
                       onClick={() => setContactMethod(id)}
                       className={`py-2.5 rounded-xl text-sm font-semibold transition-all duration-150
                         ${contactMethod === id
-                          ? "bg-[#2E9E52] text-white shadow-sm"
+                          ? "bg-[#1A7A3C] text-white shadow-sm"
                           : "bg-gray-100 text-gray-500 hover:bg-gray-200"
                         }`}
                     >
@@ -172,8 +172,8 @@ export default function ContactCaptureForm() {
               {/* Submit */}
               <button
                 type="submit"
-                className="w-full py-3.5 rounded-xl bg-[#2E9E52] text-white font-semibold text-sm
-                           hover:bg-[#268547] hover:shadow-lg hover:shadow-green-500/25
+                className="w-full py-3.5 rounded-xl bg-[#1A7A3C] text-white font-semibold text-sm
+                           hover:bg-[#155c2d] hover:shadow-lg hover:shadow-green-500/25
                            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E9E52] focus-visible:ring-offset-2
                            transition-all duration-200"
               >

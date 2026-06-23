@@ -262,11 +262,7 @@ export function MemberCard({
       </div>
     </motion.div>
 
-    <AnimatePresence>
-      {editOpen && (
-        <EditPermissionsModal member={member} onClose={() => setEditOpen(false)} />
-      )}
-    </AnimatePresence>
+    <EditPermissionsModal member={member} open={editOpen} onClose={() => setEditOpen(false)} />
     </>
   );
 }

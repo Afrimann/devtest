@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { Dispatch, SetStateAction, useState } from "react";
 import { motion } from "framer-motion";
@@ -140,7 +140,7 @@ export default function UserDetailsForm({ setAuthStep }: UserDetailsFormProps) {
                   onClick={() => setAccountType(type)}
                   className={`py-2.5 rounded-xl text-sm font-semibold transition-all duration-150
                     ${accountType === type
-                      ? "bg-[#2E9E52] text-white shadow-sm"
+                      ? "bg-[#1A7A3C] text-white shadow-sm"
                       : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                     }`}
                 >

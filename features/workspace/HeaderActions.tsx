@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { useUserStore } from "@/lib/stores/user.store";
@@ -45,10 +45,10 @@ export default function HeaderActions() {
           padding: isMobile ? "8px" : "6px 12px",
         }}
         onMouseEnter={(e) =>
-          (e.currentTarget.style.backgroundColor = "#268a47")
+          (e.currentTarget.style.backgroundColor = "#155c2d")
         }
         onMouseLeave={(e) =>
-          (e.currentTarget.style.backgroundColor = "#2E9E52")
+          (e.currentTarget.style.backgroundColor = "#1A7A3C")
         }
         aria-label="New contact"
       >

@@ -1,4 +1,4 @@
-interface ActivityItem {
+﻿interface ActivityItem {
   title: string
   description: string
   time: string
@@ -44,7 +44,7 @@ export default function RecentActivity() {
             <div className="shrink-0 mt-1">
               <span
                 className="block rounded-full"
-                style={{ width: 8, height: 8, backgroundColor: '#2E9E52' }}
+                style={{ width: 8, height: 8, backgroundColor: '#1A7A3C' }}
               />
             </div>
             <div className="flex-1 min-w-0">

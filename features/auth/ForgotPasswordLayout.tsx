@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { ReactNode } from "react";
 import { motion } from "framer-motion";
@@ -60,7 +60,7 @@ export default function ForgotPasswordLayout({
           {/* Progress Bar */}
           <div className="h-1 bg-[#E5E7EB] rounded-full overflow-hidden">
             <motion.div
-              className="h-full bg-[#2E9E52]"
+              className="h-full bg-[#1A7A3C]"
               initial={{ width: "0%" }}
               animate={{ width: `${(currentStep / totalSteps) * 100}%` }}
               transition={{ duration: 0.5, ease: "easeInOut" }}
