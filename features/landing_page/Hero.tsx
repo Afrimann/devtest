@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useRef } from "react";
@@ -77,8 +77,8 @@ function HeroContent() {
       >
         <Link
           href="/dashboard"
-          className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[#2E9E52] text-white font-semibold rounded-xl
-                     hover:bg-[#268547] hover:shadow-2xl hover:shadow-green-600/30 hover:scale-[1.03]
+          className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[#1A7A3C] text-white font-semibold rounded-xl
+                     hover:bg-[#155c2d] hover:shadow-2xl hover:shadow-green-600/30 hover:scale-[1.03]
                      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white
                      focus-visible:ring-offset-2 focus-visible:ring-offset-black/60
                      transition-all duration-200"
@@ -106,7 +106,7 @@ function HeroContent() {
             {(["A", "D", "G", "M"] as const).map((initial, i) => (
               <div
                 key={i}
-                className="w-7 h-7 rounded-full border-2 border-black/30 bg-[#2E9E52] flex items-center justify-center text-[10px] font-bold text-white"
+                className="w-7 h-7 rounded-full border-2 border-black/30 bg-[#1A7A3C] flex items-center justify-center text-[10px] font-bold text-white"
               >
                 {initial}
               </div>

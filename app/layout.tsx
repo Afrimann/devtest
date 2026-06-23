@@ -97,7 +97,27 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <QueryProvider>
           {children}
-          <Toaster position="top-right" richColors closeButton />
+          <Toaster
+            position="top-right"
+            richColors
+            closeButton
+            style={
+              {
+                "--normal-bg": "#ffffff",
+                "--normal-text": "#111827",
+                "--normal-border": "#e5e7eb",
+                "--success-bg": "#e8f5ee",
+                "--success-text": "#166534",
+                "--success-border": "#2E9E52",
+                "--error-bg": "#fef2f2",
+                "--error-text": "#991b1b",
+                "--error-border": "#fca5a5",
+                "--info-bg": "#eff6ff",
+                "--info-text": "#1e40af",
+                "--info-border": "#93c5fd",
+              } as React.CSSProperties
+            }
+          />
         </QueryProvider>
       </body>
     </html>

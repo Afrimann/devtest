@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -84,14 +84,14 @@ export default function TeamPage() {
             onClick={() => setInviteOpen(true)}
             className="flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shrink-0 self-start sm:self-auto"
             style={{
-              backgroundColor: "#2E9E52",
+              backgroundColor: "#1A7A3C",
               boxShadow: "0 2px 8px rgba(46,158,82,0.30)",
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = "#268a47";
+              e.currentTarget.style.backgroundColor = "#155c2d";
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = "#2E9E52";
+              e.currentTarget.style.backgroundColor = "#1A7A3C";
             }}
           >
             <Plus size={15} strokeWidth={2.5} />
@@ -174,13 +174,10 @@ export default function TeamPage() {
             ))}
           </AnimatePresence>
 
-          {membersLoading && (
-            <div className="col-span-full flex justify-center py-20">
-              <p className="text-sm" style={{ color: "#9ca3af" }}>
-                Loading members…
-              </p>
-            </div>
-          )}
+          {membersLoading &&
+            Array.from({ length: 3 }).map((_, i) => (
+              <MemberCardSkeleton key={i} />
+            ))}
 
           {!membersLoading && filtered.length === 0 && (
             <motion.div
@@ -205,9 +202,38 @@ export default function TeamPage() {
         </div>
       </div>
 
-      <AnimatePresence>
-        {inviteOpen && <InviteModal onClose={() => setInviteOpen(false)} />}
-      </AnimatePresence>
+      <InviteModal open={inviteOpen} onClose={() => setInviteOpen(false)} />
     </>
   );
+}
+
+function MemberCardSkeleton() {
+  return (
+    <div
+      className="bg-white rounded-2xl p-5 flex flex-col gap-4"
+      style={{ border: "1px solid #f0f0f0" }}
+    >
+      {/* Header row */}
+      <div className="flex items-start gap-3">
+        <div className="rounded-full animate-pulse bg-gray-100 shrink-0" style={{ width: 44, height: 44 }} />
+        <div className="flex flex-col gap-2 flex-1">
+          <div className="rounded animate-pulse bg-gray-100" style={{ width: 120, height: 14 }} />
+          <div className="rounded animate-pulse bg-gray-100" style={{ width: 160, height: 11 }} />
+        </div>
+        <div className="rounded animate-pulse bg-gray-100" style={{ width: 24, height: 24 }} />
+      </div>
+      {/* Permission chips area */}
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center justify-between">
+          <div className="rounded animate-pulse bg-gray-100" style={{ width: 72, height: 11 }} />
+          <div className="rounded animate-pulse bg-gray-100" style={{ width: 56, height: 11 }} />
+        </div>
+        <div className="flex gap-1.5 flex-wrap">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="rounded-full animate-pulse bg-gray-100" style={{ width: [64, 80, 56][i], height: 22 }} />
+          ))}
+        </div>
+      </div>
+    </div>
+  )
 }

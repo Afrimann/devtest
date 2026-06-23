@@ -1,21 +1,34 @@
-'use client'
+﻿"use client";
 
-import { Search, Filter, X } from 'lucide-react'
+import { Search, Filter, X } from "lucide-react";
 
-export type StageFilter = 'All' | 'New Contact' | 'Contacted' | 'Interested' | 'Discipleship' | 'Joined Church'
+export type StageFilter =
+  | "All"
+  | "New Contact"
+  | "Contacted"
+  | "Interested"
+  | "Discipleship"
+  | "Joined Church";
 
 export const FILTER_STAGES: StageFilter[] = [
-  'All', 'New Contact', 'Contacted', 'Interested', 'Discipleship', 'Joined Church',
-]
+  "All",
+  "New Contact",
+  "Contacted",
+  "Interested",
+  "Discipleship",
+  "Joined Church",
+];
 
 interface ContactsToolbarProps {
-  search: string
-  onSearchChange: (v: string) => void
-  activeFilter: StageFilter
-  onFilterChange: (v: StageFilter) => void
-  stageCounts: Record<string, number>
-  selectedCount: number
-  onClearSelection: () => void
+  search: string;
+  onSearchChange: (v: string) => void;
+  activeFilter: StageFilter;
+  onFilterChange: (v: StageFilter) => void;
+  stageCounts: Record<string, number>;
+  selectedCount: number;
+  onClearSelection: () => void;
+  onBulkDelete: () => void;
+  isBulkDeleting?: boolean;
 }
 
 export default function ContactsToolbar({
@@ -26,17 +39,19 @@ export default function ContactsToolbar({
   stageCounts,
   selectedCount,
   onClearSelection,
+  onBulkDelete,
+  isBulkDeleting,
 }: ContactsToolbarProps) {
   return (
     <div className="flex flex-col gap-3">
       {/* Search + filter tabs */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-start">
         <div className="flex items-center gap-2">
           <div className="relative flex-1 sm:w-64">
             <Search
               size={15}
               className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-              style={{ color: '#9ca3af' }}
+              style={{ color: "#9ca3af" }}
             />
             <input
               type="text"
@@ -45,16 +60,16 @@ export default function ContactsToolbar({
               placeholder="Search by name, phone..."
               className="w-full rounded-lg py-2 pl-9 pr-4 text-sm outline-none border transition-all duration-150"
               style={{
-                backgroundColor: '#ffffff',
-                borderColor: search ? '#2E9E52' : '#e5e7eb',
-                boxShadow: search ? '0 0 0 3px rgba(46,158,82,0.1)' : 'none',
+                backgroundColor: "#ffffff",
+                borderColor: search ? "#2E9E52" : "#e5e7eb",
+                boxShadow: search ? "0 0 0 3px rgba(46,158,82,0.1)" : "none",
               }}
             />
             {search && (
               <button
-                onClick={() => onSearchChange('')}
+                onClick={() => onSearchChange("")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2"
-                style={{ color: '#9ca3af' }}
+                style={{ color: "#9ca3af" }}
               >
                 <X size={15} />
               </button>
@@ -62,7 +77,12 @@ export default function ContactsToolbar({
           </div>
           <button
             className="flex items-center justify-center rounded-lg border transition-colors duration-150 shrink-0"
-            style={{ width: 36, height: 36, color: '#6b7280', borderColor: '#e5e7eb' }}
+            style={{
+              width: 36,
+              height: 36,
+              color: "#6b7280",
+              borderColor: "#e5e7eb",
+            }}
             title="Advanced filters"
           >
             <Filter size={16} />
@@ -70,27 +90,33 @@ export default function ContactsToolbar({
         </div>
 
         {/* Filter tabs */}
-        <div className="flex items-center gap-1 overflow-x-auto pb-1">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
           {FILTER_STAGES.map((stage) => {
-            const isActive = stage === activeFilter
-            const count = stageCounts[stage] ?? 0
+            const isActive = stage === activeFilter;
+            const label =
+              stage === "All" ? `All (${stageCounts["All"] ?? 0})` : stage;
             return (
               <button
                 key={stage}
                 onClick={() => onFilterChange(stage)}
-                className="rounded-full px-3.5 py-1.5 font-medium whitespace-nowrap transition-colors duration-150 text-sm"
+                className="rounded-[8px] shadow-sm px-3.5 py-1.5 font-medium whitespace-nowrap transition-colors duration-150 text-[12px] border"
                 style={
                   isActive
-                    ? { backgroundColor: '#2E9E52', color: '#ffffff' }
-                    : { backgroundColor: '#ffffff', color: '#374151' }
+                    ? {
+                        backgroundColor: "#1A7A3C",
+                        color: "#ffffff",
+                        borderColor: "#1A7A3C",
+                      }
+                    : {
+                        backgroundColor: "#ffffff",
+                        color: "#444444",
+                        borderColor: "#e5e7eb",
+                      }
                 }
               >
-                {stage}
-                {stage !== 'All' && (
-                  <span style={{ marginLeft: 4, opacity: 0.7 }}>{count}</span>
-                )}
+                {label}
               </button>
-            )
+            );
           })}
         </div>
       </div>
@@ -98,48 +124,80 @@ export default function ContactsToolbar({
       {/* Bulk action bar */}
       {selectedCount > 0 && (
         <div
-          className="flex items-center justify-between rounded-xl px-4 py-3"
-          style={{ backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0' }}
+          className="flex items-center justify-between rounded-xl px-4 py-2.5 flex-wrap gap-2"
+          style={{ backgroundColor: "#f0fdf4", border: "1px solid #bbf7d0" }}
         >
-          <span style={{ fontSize: 14, color: '#166534', fontWeight: 500 }}>
-            {selectedCount} contact{selectedCount !== 1 ? 's' : ''} selected
-          </span>
-
-          <div className="flex items-center gap-2">
-            <button
-              className="rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-150"
-              style={{ backgroundColor: '#ffffff', color: '#374151', border: '1px solid #d1d5db' }}
-            >
-              Assign Missionary
-            </button>
-            <button
-              className="rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-150"
-              style={{ backgroundColor: '#ffffff', color: '#374151', border: '1px solid #d1d5db' }}
-            >
-              Change Stage
-            </button>
-            <button
-              className="rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-150"
-              style={{ backgroundColor: '#ffffff', color: '#374151', border: '1px solid #d1d5db' }}
-            >
-              Export
-            </button>
-            <button
-              className="rounded-lg px-3 py-1.5 text-sm font-semibold text-white transition-colors duration-150"
-              style={{ backgroundColor: '#dc2626' }}
-            >
-              Delete
-            </button>
-            <button
-              onClick={onClearSelection}
-              className="rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-150"
-              style={{ color: '#6b7280' }}
-            >
-              Clear
-            </button>
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="flex items-center gap-2">
+              <div
+                className="rounded-full shrink-0"
+                style={{ width: 8, height: 8, backgroundColor: "#1A7A3C" }}
+              />
+              <span style={{ fontSize: 14, color: "#166534", fontWeight: 500 }}>
+                {selectedCount} contact{selectedCount !== 1 ? "s" : ""} selected
+              </span>
+            </div>
           </div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <BulkBtn>Assign Missionary</BulkBtn>
+            <BulkBtn>Change Stage</BulkBtn>
+            <BulkBtn>Export Selected</BulkBtn>
+            <BulkBtn danger onClick={onBulkDelete} disabled={isBulkDeleting}>
+              {isBulkDeleting ? 'Deleting…' : 'Delete'}
+            </BulkBtn>
+          </div>
+
+          <button
+            onClick={onClearSelection}
+            className="flex items-center gap-1 text-[12px] font-medium transition-colors duration-150"
+            style={{ color: "#1A7A3C" }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = "#374151")}
+            onMouseLeave={(e) => (e.currentTarget.style.color = "#6b7280")}
+          >
+            <X size={13} />
+            Clear selection
+          </button>
         </div>
       )}
     </div>
-  )
+  );
+}
+
+function BulkBtn({
+  children,
+  danger,
+  onClick,
+  disabled,
+}: {
+  children: React.ReactNode;
+  danger?: boolean;
+  onClick?: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className="rounded-lg px-3 py-1.5 text-[12px] font-medium transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
+      style={
+        danger
+          ? {
+              backgroundColor: "#ffffff",
+              color: "#dc2626",
+              border: "1px solid #dc2626",
+            }
+          : {
+              backgroundColor: "#ffffff",
+              color: "#444444",
+              border: "1px solid #d1d5db",
+            }
+      }
+      onMouseEnter={(e) =>
+        (e.currentTarget.style.backgroundColor = danger ? "#fef2f2" : "#f9fafb")
+      }
+      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#ffffff")}
+    >
+      {children}
+    </button>
+  );
 }

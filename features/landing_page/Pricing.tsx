@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useRef } from "react";
@@ -149,7 +149,7 @@ export default function Pricing() {
                 className="absolute -top-3.5 left-1/2 -translate-x-1/2"
                 aria-label="Most popular plan"
               >
-                <span className="inline-flex items-center px-4 py-1.5 bg-[#2E9E52] rounded-full text-xs font-bold text-white shadow-sm whitespace-nowrap">
+                <span className="inline-flex items-center px-4 py-1.5 bg-[#1A7A3C] rounded-full text-xs font-bold text-white shadow-sm whitespace-nowrap">
                   Most popular
                 </span>
               </div>
@@ -171,8 +171,8 @@ export default function Pricing() {
 
               <Link
                 href="/dashboard"
-                className="block text-center px-6 py-3 rounded-xl bg-[#2E9E52] text-white text-sm font-semibold
-                           hover:bg-[#268547] hover:shadow-lg hover:shadow-green-500/30
+                className="block text-center px-6 py-3 rounded-xl bg-[#1A7A3C] text-white text-sm font-semibold
+                           hover:bg-[#155c2d] hover:shadow-lg hover:shadow-green-500/30
                            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E9E52] focus-visible:ring-offset-2
                            transition-all duration-200"
               >

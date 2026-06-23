@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -53,25 +53,25 @@ export default function WorkspacePage() {
           <div className="flex items-center gap-2 mb-6">
             <span
               className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white"
-              style={{ backgroundColor: "#2E9E52" }}
+              style={{ backgroundColor: "#1A7A3C" }}
             >
               ✓
             </span>
             <div className="flex-1 h-1 rounded-full" style={{ backgroundColor: "#e8f5ee" }}>
-              <div className="h-full w-full rounded-full" style={{ backgroundColor: "#2E9E52" }} />
+              <div className="h-full w-full rounded-full" style={{ backgroundColor: "#1A7A3C" }} />
             </div>
             <span
               className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white"
-              style={{ backgroundColor: "#2E9E52" }}
+              style={{ backgroundColor: "#1A7A3C" }}
             >
               ✓
             </span>
             <div className="flex-1 h-1 rounded-full" style={{ backgroundColor: "#e8f5ee" }}>
-              <div className="h-full w-full rounded-full" style={{ backgroundColor: "#2E9E52" }} />
+              <div className="h-full w-full rounded-full" style={{ backgroundColor: "#1A7A3C" }} />
             </div>
             <span
               className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white"
-              style={{ backgroundColor: "#2E9E52" }}
+              style={{ backgroundColor: "#1A7A3C" }}
             >
               3
             </span>

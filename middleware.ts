@@ -9,6 +9,7 @@ const PUBLIC_PATHS = [
   "/auth/signup",
   "/auth/check-email",
   "/auth/verify-email",
+  "/auth/reset-password",
   "/auth/forgot-password",
   "/auth/oauth/callback",
   "/qr",

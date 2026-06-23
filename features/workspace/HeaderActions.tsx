@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { useUserStore } from "@/lib/stores/user.store";
@@ -27,10 +27,10 @@ export default function HeaderActions() {
       <button
         className="flex items-center justify-center rounded-full font-bold text-[#1A7A3C] shrink-0"
         style={{
-          width: 36,
-          height: 36,
+          width: 30,
+          height: 30,
           backgroundColor: "#D6EDDE",
-          fontSize: 13,
+          fontSize: 11,
         }}
         aria-label="User menu"
       >
@@ -42,13 +42,13 @@ export default function HeaderActions() {
         style={{
           backgroundColor: "#1A7A3C",
           fontSize: 14,
-          padding: isMobile ? "8px" : "8px 16px",
+          padding: isMobile ? "8px" : "6px 12px",
         }}
         onMouseEnter={(e) =>
-          (e.currentTarget.style.backgroundColor = "#268a47")
+          (e.currentTarget.style.backgroundColor = "#155c2d")
         }
         onMouseLeave={(e) =>
-          (e.currentTarget.style.backgroundColor = "#2E9E52")
+          (e.currentTarget.style.backgroundColor = "#1A7A3C")
         }
         aria-label="New contact"
       >

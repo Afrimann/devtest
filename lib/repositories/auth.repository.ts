@@ -10,10 +10,12 @@ import type {
   ForgotPasswordRequest,
   VerifyOTPRequest,
   ResetPasswordRequest,
+  TokenResetPasswordRequest,
   MessageResponse,
   VerifyEmailResponse,
   WorkspaceSetup,
   WorkspaceSetupResponse,
+  MagicLinkResponse,
 } from "@/lib/types/auth.types";
 
 export const authRepository = {
@@ -31,14 +33,27 @@ export const authRepository = {
 
   me: (token: string) => apiRequest<User>("/api/auth/me", { token }),
 
+  authWithMagicLink: (email: string) =>
+    apiRequest<MagicLinkResponse>("/api/auth/magic-link", {
+      method: "POST",
+      body: { email },
+    }),
+
   updateProfile: (data: UserDetailsRequest, token: string) =>
-    apiRequest<UserDetailsResponse>("/api/users/me", { method: "PATCH", body: data, token }),
+    apiRequest<UserDetailsResponse>("/api/users/me", {
+      method: "PATCH",
+      body: data,
+      token,
+    }),
 
   workspaceSetup: (data: WorkspaceSetup, token: string) =>
-    apiRequest<WorkspaceSetupResponse>("/api/workspaces", { method: "POST", body: data, token }),
+    apiRequest<WorkspaceSetupResponse>("/api/workspaces", {
+      method: "POST",
+      body: data,
+      token,
+    }),
 
-  logout: () =>
-    apiRequest<void>("/api/auth/logout", { method: "POST"}),
+  logout: () => apiRequest<void>("/api/auth/logout", { method: "POST" }),
 
   forgotPassword: (data: ForgotPasswordRequest) =>
     apiRequest<MessageResponse>("/api/auth/forgot-password", {
@@ -64,8 +79,14 @@ export const authRepository = {
       body: { token },
     }),
 
+  resetPasswordWithToken: (data: TokenResetPasswordRequest) =>
+    apiRequest<MessageResponse>("/api/auth/reset-password", {
+      method: "POST",
+      body: data,
+    }),
+
   resendVerification: (email: string) =>
-    apiRequest<MessageResponse>("/api/auth/resend-verification", {
+    apiRequest<MessageResponse>("/api/auth/resend-email-verification", {
       method: "POST",
       body: { email },
     }),

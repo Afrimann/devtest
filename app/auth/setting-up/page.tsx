@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -160,7 +160,7 @@ export default function SettingUpPage() {
                       animate={{ scale: 1 }}
                       transition={{ type: "spring", stiffness: 400, damping: 20 }}
                       className="w-5 h-5 rounded-full flex items-center justify-center shrink-0"
-                      style={{ backgroundColor: "#2E9E52" }}
+                      style={{ backgroundColor: "#1A7A3C" }}
                     >
                       <svg
                         width="10"

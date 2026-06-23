@@ -3,38 +3,94 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
-  --primary-color: #1A7A3C;
-  --main-h2: 24px;
-  --main-h3: 20px;
-  --main-body-text: 17px;
-  --secondary-body-text: 15px;
-  --small-body-text: 13px;
-  --main-p: 16px;
-  --main-a: 16px;
-  --main-li: 16px;
-  --main-h1: 32px;
-  --form-label-font: 15px;
-  --form-input-placeholder: 13px;
-  --form-btn-text: 16px;
-  --error-text: 13px;
-  --border-color: #E5E5E5;
-  /* --error-color:  */
+
+  /* ── Typography scale ───────────────────────────────────────────────── */
+  --font-size-sm: 0.75rem;   /* 12px — captions, timestamps, badges */
+  --font-size-md: 0.875rem;  /* 14px — body text, table content, form fields */
+  --font-size-lg: 1rem;      /* 16px — section headings, card titles */
+
+  /* ── Color tokens ───────────────────────────────────────────────────── */
+  /* Brand */
+  --color-primary:       #1A7A3C;
+  --color-primary-dark:  #155c2d;
+
+  /* Text */
+  --color-heading:  #111827;   /* page/card titles */
+  --color-body:     #374151;   /* body text */
+  --color-muted:    #6b7280;   /* secondary labels */
+  --color-subtle:   #9ca3af;   /* timestamps, placeholders */
+
+  /* Surfaces */
+  --color-surface:         #ffffff;
+  --color-surface-muted:   #f9fafb;
+  --color-surface-hover:   #f3f4f6;
+  --color-surface-active:  #f0fdf4;  /* selected-row / bulk-action bg */
+
+  /* Borders */
+  --color-border:       #e5e7eb;   /* inputs, buttons */
+  --color-border-card:  #f0f0f0;   /* card outlines */
+  --color-border-subtle:#f3f4f6;   /* table rows */
+
+  /* Success / green accents */
+  --color-success-muted: #e8f5ee;  /* avatar bg, stat highlight bg */
+  --color-success-text:  #166534;  /* text on success-muted */
+  --color-success-ring:  #bbf7d0;  /* bulk-action bar border */
+
+  /* Destructive */
+  --color-destructive: #ef4444;
+
+  /* Legacy aliases kept for compatibility */
+  --primary-color: var(--color-primary-dark);
+  --border-color:  var(--color-border);
 }
 
-@theme inline{
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-primary: #2E9E52;
-  --color-primary-foreground: #ffffff;
-  --color-muted: #f9fafb;
-  --color-muted-foreground: #6b7280;
-  --color-destructive: #ef4444;
+@theme inline {
+  /* ── Map root vars into Tailwind tokens ─────────────────────────────── */
+  --color-background:             var(--background);
+  --color-foreground:             var(--foreground);
+
+  /* Typography — overrides Tailwind's defaults with our 3-step scale */
+  --text-sm:   var(--font-size-sm);
+  --text-base: var(--font-size-md);
+  --text-lg:   var(--font-size-lg);
+
+  /* Brand */
+  --color-primary:             var(--color-primary);
+  --color-primary-foreground:  #ffffff;
+  --color-primary-dark:        var(--color-primary-dark);
+
+  /* Text */
+  --color-heading:  var(--color-heading);
+  --color-body:     var(--color-body);
+  --color-muted-foreground: var(--color-muted);
+  --color-subtle:   var(--color-subtle);
+
+  /* Surfaces */
+  --color-muted:           var(--color-surface-muted);
+  --color-surface:         var(--color-surface);
+  --color-surface-hover:   var(--color-surface-hover);
+  --color-surface-active:  var(--color-surface-active);
+
+  /* Borders */
+  --color-border:        var(--color-border);
+  --color-border-card:   var(--color-border-card);
+  --color-border-subtle: var(--color-border-subtle);
+
+  /* Success */
+  --color-success-muted: var(--color-success-muted);
+  --color-success-text:  var(--color-success-text);
+  --color-success-ring:  var(--color-success-ring);
+
+  /* Destructive */
+  --color-destructive:            var(--color-destructive);
   --color-destructive-foreground: #ffffff;
-  --color-border: #e5e5e5;
-  --color-ring: #2E9E52;
+
+  /* Ring / focus */
+  --color-ring: var(--color-primary);
+
+  /* Font families */
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-lg: var(--main-h1);
 }
 
 body {
@@ -43,57 +99,66 @@ body {
   font-family: var(--font-plus-jakarta-sans), sans-serif;
 }
 
-.label{
-  font-size: 14px;
-  color: var(--primary-color);
+/* ── Shared primitives ────────────────────────────────────────────────── */
+.label {
+  font-size: var(--font-size-md);
+  color: var(--color-primary-dark);
   font-weight: 500;
 }
-.input{
+
+.input {
   width: 100%;
-  border: 1px solid #E5E5E5;
+  border: 1px solid var(--color-border);
   border-radius: 12px;
   padding: 12px 14px;
-  background: #ffffff;
+  background: var(--color-surface);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .input:focus {
   outline: none;
-  border-color: var(--primary-color);
+  border-color: var(--color-primary);
   box-shadow: 0 0 0 4px rgba(46, 158, 82, 0.12);
 }
-.input::placeholder{
-  font-size: 14px;
-  color: #9CA3AF;
+.input::placeholder {
+  font-size: var(--font-size-md);
+  color: var(--color-subtle);
 }
 
 .btn-primary {
-  background: var(--primary-color);
+  background: var(--color-primary);
   color: #ffffff;
   border: none;
   border-radius: 12px;
   font-weight: 600;
   padding: 12px 14px;
-  font-size: 14px;
+  font-size: var(--font-size-md);
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-
 .btn-primary:hover {
   box-shadow: 0 8px 16px rgba(46, 158, 82, 0.2);
 }
 
 .btn-secondary {
-  background: var(--primary-color);
+  background: var(--color-primary);
   color: #ffffff;
   border: none;
   border-radius: 12px;
   font-weight: 600;
   padding: 12px 14px;
-  font-size: 14px;
+  font-size: var(--font-size-md);
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-
 .btn-secondary:hover {
   box-shadow: 0 8px 16px rgba(46, 158, 82, 0.2);
+}
+
+/* ── Utility: hide scrollbar while keeping scroll behaviour ──────────── */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
 }

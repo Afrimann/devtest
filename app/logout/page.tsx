@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { motion } from 'framer-motion'
 import { useRouter } from 'next/navigation'
@@ -31,14 +31,14 @@ export default function LogoutPage() {
         style={{ backgroundColor: '#162a1e', border: '1px solid #1e3d29' }}
       >
         {/* Top accent bar */}
-        <div className="h-1 w-full" style={{ backgroundColor: '#2E9E52' }} />
+        <div className="h-1 w-full" style={{ backgroundColor: '#1A7A3C' }} />
 
         <div className="flex flex-col items-center px-8 pt-8 pb-9 gap-6">
           {/* Logo */}
           <div className="flex items-center gap-2 self-start">
             <div
               className="flex items-center justify-center rounded-lg"
-              style={{ width: 28, height: 28, backgroundColor: '#2E9E52' }}
+              style={{ width: 28, height: 28, backgroundColor: '#1A7A3C' }}
             >
               <Wheat size={15} color="#fff" />
             </div>
@@ -83,7 +83,7 @@ export default function LogoutPage() {
               disabled={isPending}
               className="flex items-center justify-center gap-2 w-full rounded-xl py-3 font-semibold text-sm transition-opacity"
               style={{
-                backgroundColor: '#2E9E52',
+                backgroundColor: '#1A7A3C',
                 color: '#ffffff',
                 opacity: isPending ? 0.8 : 1,
               }}

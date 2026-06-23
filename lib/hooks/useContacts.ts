@@ -99,3 +99,24 @@ export function useDeleteContact(workspaceId?: string) {
     },
   })
 }
+
+export function useBulkDeleteContacts() {
+  const workspace = useWorkspaceStore((state) => state.workspace)
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (contactIds: string[]) => {
+      const { accessToken } = useAuthStore.getState()
+      return Promise.all(
+        contactIds.map((id) => contactRepository.removeContact(workspace!.id, id, accessToken!)),
+      )
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['contacts', workspace?.id] })
+      toast.success(`${variables.length} contact${variables.length !== 1 ? 's' : ''} deleted.`)
+    },
+    onError: (error) => {
+      toast.error(errorMsg(error, 'Could not delete contacts. Please try again.'))
+    },
+  })
+}

@@ -1,293 +1,260 @@
-'use client'
+﻿'use client'
 
 import { useState, useMemo } from 'react'
 import { toast } from 'sonner'
-import { Search, Filter, Download, Upload, ChevronDown } from 'lucide-react'
+import { Download, Upload, Plus } from 'lucide-react'
+import { useContacts, useBulkDeleteContacts } from '@/lib/hooks/useContacts'
+import { useUIStore } from '@/lib/stores/ui.store'
+import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-} from '@/components/ui/table'
-import { useContacts } from '@/lib/hooks/useContacts'
-import { timeAgo, initials } from '@/lib/utils'
-import { ContactActions } from './ContactActions'
-import type { Contact } from '@/lib/types/contact.types'
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogFooter,
+  DialogTitle,
+  DialogDescription,
+  DialogCloseButton,
+} from '@/components/ui/dialog'
+import { initials, timeAgo } from '@/lib/utils'
+import ContactsStats from './ContactsStats'
+import ContactsToolbar, { FILTER_STAGES, type StageFilter } from './ContactsToolbar'
+import ContactsTable, { type TableContact } from './ContactsTable'
+import Pagination from './Pagination'
+import type { Contact, ContactStage, ContactSource } from '@/lib/types/contact.types'
 
-type StageFilter = 'All' | 'New Contact' | 'Contacted' | 'Interested' | 'Discipleship' | 'Joined Church'
-
-const filterStages: StageFilter[] = [
-  'All', 'New Contact', 'Contacted', 'Interested', 'Discipleship', 'Joined Church',
-]
-
-type Stage = Exclude<StageFilter, 'All'>
-
-const stageStyles: Record<Stage, { bg: string; dot: string; text: string }> = {
-  'New Contact':   { bg: '#f3f4f6', dot: '#6b7280', text: '#374151' },
-  'Contacted':     { bg: '#fefce8', dot: '#d97706', text: '#92400e' },
-  'Interested':    { bg: '#f0fdfa', dot: '#0d9488', text: '#0f766e' },
-  'Discipleship':  { bg: '#f5f3ff', dot: '#7c3aed', text: '#5b21b6' },
-  'Joined Church': { bg: '#e8f5ee', dot: '#2E9E52', text: '#166534' },
-}
-
-function StagePill({ stage }: { stage: Stage }) {
-  const s = stageStyles[stage]
-  return (
-    <span
-      className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium"
-      style={{ backgroundColor: s.bg, color: s.text, fontSize: 12 }}
-    >
-      <span className="rounded-full shrink-0" style={{ width: 6, height: 6, backgroundColor: s.dot }} />
-      {stage}
-    </span>
-  )
-}
-
-function SourceChip({ source }: { source: string }) {
-  return (
-    <span
-      className="inline-flex items-center rounded-full px-2.5 py-1 font-medium"
-      style={{ backgroundColor: '#f3f4f6', color: '#6b7280', fontSize: 11, letterSpacing: '0.04em' }}
-    >
-      {source}
-    </span>
-  )
-}
-
-function ContactRow({ contact }: { contact: Contact }) {
-  const abbr = initials(contact.firstName, contact.lastName)
-  const displayName = [contact.firstName, contact.lastName].filter(Boolean).join(' ')
-
-  return (
-    <TableRow style={{ borderColor: '#f3f4f6' }}>
-      {/* Name */}
-      <TableCell>
-        <div className="flex items-center gap-3 min-w-0">
-          <div
-            className="flex items-center justify-center rounded-full font-bold shrink-0"
-            style={{ width: 40, height: 40, backgroundColor: '#e8f5ee', color: '#2E9E52', fontSize: 13 }}
-          >
-            {abbr}
-          </div>
-          <span className="font-semibold truncate" style={{ fontSize: 14, color: '#111827' }}>
-            {displayName}
-          </span>
-        </div>
-      </TableCell>
-
-      {/* Phone */}
-      <TableCell style={{ color: '#6b7280', fontSize: 14 }}>
-        {contact.phone || '—'}
-      </TableCell>
-
-      {/* Stage */}
-      <TableCell>
-        <StagePill stage="New Contact" />
-      </TableCell>
-
-      {/* Source */}
-      <TableCell>
-        <SourceChip source="MANUAL" />
-      </TableCell>
-
-      {/* Evangelist */}
-      <TableCell style={{ color: '#374151', fontSize: 14 }}>
-        —
-      </TableCell>
-
-      {/* Last interaction */}
-      <TableCell style={{ color: '#9ca3af', fontSize: 14 }}>
-        {timeAgo(contact.createdAt)}
-      </TableCell>
-
-      {/* Actions */}
-      <TableCell>
-        <ContactActions contact={contact} />
-      </TableCell>
-    </TableRow>
-  )
+function toTableContact(c: Contact): TableContact {
+  const stage: ContactStage = (c as Contact & { stage?: ContactStage }).stage ?? 'New Contact'
+  const source: ContactSource = (c as Contact & { source?: ContactSource }).source ?? 'MANUAL'
+  const evangelist: string | undefined = (c as Contact & { evangelist?: string }).evangelist
+  return {
+    id: c.id,
+    name: [c.firstName, c.lastName].filter(Boolean).join(' '),
+    initials: initials(c.firstName, c.lastName),
+    city: c.city,
+    phone: c.phone,
+    stage,
+    source,
+    evangelist,
+    lastInteraction: timeAgo(c.createdAt),
+    rawContact: c,
+  }
 }
 
 export default function ContactsPage() {
   const [search, setSearch] = useState('')
   const [activeFilter, setActiveFilter] = useState<StageFilter>('All')
-  const { data, isLoading, isError } = useContacts()
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const [currentPage, setCurrentPage] = useState(1)
+  const [rowsPerPage, setRowsPerPage] = useState(25)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
 
+  const openContactModal = useUIStore((state) => state.openContactModal)
+  const workspace = useWorkspaceStore((state) => state.workspace)
+  const { data, isLoading, isError } = useContacts()
+  const bulkDelete = useBulkDeleteContacts()
   const contacts = data?.data ?? []
+
+  const stageCounts = useMemo(() => {
+    const counts: Record<string, number> = { All: contacts.length }
+    for (const stage of FILTER_STAGES.filter((s) => s !== 'All')) {
+      const s = stage as ContactStage
+      counts[stage] = contacts.filter(
+        (c) => ((c as Contact & { stage?: ContactStage }).stage ?? 'New Contact') === s,
+      ).length
+    }
+    return counts
+  }, [contacts])
+
+  const stats = useMemo(
+    () => [
+      { label: 'Total', value: contacts.length },
+      { label: 'New Contact', value: stageCounts['New Contact'] ?? 0 },
+      { label: 'Contacted', value: stageCounts['Contacted'] ?? 0 },
+      { label: 'Interested', value: stageCounts['Interested'] ?? 0 },
+      { label: 'Discipleship', value: stageCounts['Discipleship'] ?? 0 },
+      { label: 'Joined Church', value: stageCounts['Joined Church'] ?? 0 },
+    ],
+    [contacts.length, stageCounts],
+  )
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase()
     return contacts.filter((c) => {
       const name = [c.firstName, c.lastName].filter(Boolean).join(' ').toLowerCase()
-      const matchesSearch = name.includes(q) || (c.phone ?? '').includes(q)
-      // contacts currently default to 'New Contact' until API provides a stage field
-      const contactStage: Stage = 'New Contact'
-      const matchesStage = activeFilter === 'All' || activeFilter === contactStage
+      const matchesSearch = !q || name.includes(q) || (c.phone ?? '').includes(q)
+      const stage: ContactStage =
+        (c as Contact & { stage?: ContactStage }).stage ?? 'New Contact'
+      const matchesStage = activeFilter === 'All' || stage === activeFilter
       return matchesSearch && matchesStage
     })
   }, [contacts, search, activeFilter])
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / rowsPerPage))
+  const safeCurrentPage = Math.min(currentPage, totalPages)
+  const startIndex = (safeCurrentPage - 1) * rowsPerPage
+  const endIndex = startIndex + rowsPerPage
+  const paginated = filtered.slice(startIndex, endIndex)
+  const tableContacts: TableContact[] = paginated.map(toTableContact)
+
+  function handleToggleSelect(id: string) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev)
+      next.has(id) ? next.delete(id) : next.add(id)
+      return next
+    })
+  }
+
+  function handleToggleSelectAll() {
+    if (selectedIds.size === tableContacts.length && tableContacts.length > 0) {
+      setSelectedIds(new Set())
+    } else {
+      setSelectedIds(new Set(tableContacts.map((c) => c.id)))
+    }
+  }
+
+  function handlePageChange(page: number) {
+    setCurrentPage(page)
+    setSelectedIds(new Set())
+  }
+
+  function handleRowsPerPageChange(rows: number) {
+    setRowsPerPage(rows)
+    setCurrentPage(1)
+    setSelectedIds(new Set())
+  }
+
+  function handleFilterChange(filter: StageFilter) {
+    setActiveFilter(filter)
+    setCurrentPage(1)
+    setSelectedIds(new Set())
+  }
+
+  function handleBulkDelete() {
+    bulkDelete.mutate([...selectedIds], {
+      onSuccess: () => {
+        setSelectedIds(new Set())
+        setShowDeleteConfirm(false)
+      },
+    })
+  }
+
+  const workspaceName = workspace?.name ?? 'your workspace'
+
   return (
-    <div className="p-4 sm:p-6 flex flex-col gap-5">
-      {/* Subtitle + actions */}
-      <div className="flex items-center justify-between">
-        <p style={{ fontSize: 14, color: '#6b7280' }}>
-          {isLoading ? 'Loading…' : `${contacts.length} total contact${contacts.length !== 1 ? 's' : ''} in your workspace`}
-        </p>
+    <div className="p-4 md:p-6 flex flex-col gap-5">
+      {/* Page title + action buttons */}
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="font-bold" style={{ fontSize: 22, color: '#111827' }}>
+            Contacts
+          </h1>
+          <p style={{ fontSize: 13, color: '#6b7280', marginTop: 2 }}>
+            {isLoading
+              ? 'Loading…'
+              : `${contacts.length} contact${contacts.length !== 1 ? 's' : ''} in ${workspaceName} workspace`}
+          </p>
+        </div>
+
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => toast.info('Export is not available yet.')}
-            className="flex items-center gap-2 rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 text-sm font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 transition-colors duration-150"
+            className="flex items-center gap-2 rounded-lg px-3 py-2 text-[12px] font-semibold border transition-colors duration-150 hover:bg-gray-50"
+            style={{ color: '#444444', borderColor: '#e5e7eb', backgroundColor: '#ffffff' }}
           >
-            <Download size={15} />
+            <Download size={13} />
             <span className="hidden sm:inline">Export</span>
           </button>
           <button
             onClick={() => toast.info('Import is not available yet.')}
-            className="flex items-center gap-2 rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 text-sm font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 transition-colors duration-150"
+            className="flex items-center gap-2 rounded-lg px-3 py-2 text-[12px] font-semibold border transition-colors duration-150 hover:bg-gray-50"
+            style={{ color: '#444444', borderColor: '#e5e7eb', backgroundColor: '#ffffff' }}
           >
-            <Upload size={15} />
+            <Upload size={13} />
             <span className="hidden sm:inline">Import</span>
           </button>
-        </div>
-      </div>
-
-      {/* Search + stage filters */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        {/* Search row — on mobile includes dropdown */}
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1 sm:flex-none sm:w-60">
-            <Search
-              size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-              style={{ color: '#9ca3af' }}
-            />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by name or phone..."
-              className="w-full rounded-full py-2.5 pl-9 pr-4 text-sm outline-none transition-all duration-150 border"
-              style={{
-                backgroundColor: '#f9fafb',
-                borderColor: search ? '#2E9E52' : '#e5e7eb',
-                boxShadow: search ? '0 0 0 3px rgba(46,158,82,0.1)' : 'none',
-              }}
-            />
-          </div>
-
-          {/* Mobile filter dropdown */}
-          <div className="sm:hidden relative shrink-0">
-            <select
-              value={activeFilter}
-              onChange={(e) => setActiveFilter(e.target.value as StageFilter)}
-              className="appearance-none rounded-full py-2.5 pl-4 pr-8 text-sm font-medium outline-none border transition-all duration-150 cursor-pointer"
-              style={{
-                backgroundColor: activeFilter !== 'All' ? '#e8f5ee' : '#ffffff',
-                borderColor: activeFilter !== 'All' ? '#2E9E52' : '#e5e7eb',
-                color: activeFilter !== 'All' ? '#166534' : '#374151',
-              }}
-            >
-              {filterStages.map((stage) => (
-                <option key={stage} value={stage}>
-                  {stage === 'All' ? 'All stages' : stage}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              size={14}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
-              style={{ color: activeFilter !== 'All' ? '#2E9E52' : '#9ca3af' }}
-            />
-          </div>
-
           <button
-            className="hidden sm:flex items-center justify-center rounded-full transition-colors duration-150 shrink-0"
-            style={{ width: 36, height: 36, color: '#6b7280' }}
-            title="Advanced filters"
+            onClick={openContactModal}
+            className="flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold text-white transition-all duration-150"
+            style={{ backgroundColor: '#1A7A3C' }}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#155c2d')}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#1A7A3C')}
           >
-            <Filter size={16} />
+            <Plus size={15} strokeWidth={2.5} />
+            <span>New Contact</span>
           </button>
         </div>
+      </div>
 
-        {/* Desktop: pill buttons */}
-        <div className="hidden sm:flex items-center gap-2 flex-wrap">
-          {filterStages.map((stage) => (
+      {/* Stats strip */}
+      <ContactsStats stats={stats} isLoading={isLoading} />
+
+      {/* Search + filter tabs + bulk action bar */}
+      <ContactsToolbar
+        search={search}
+        onSearchChange={setSearch}
+        activeFilter={activeFilter}
+        onFilterChange={handleFilterChange}
+        stageCounts={stageCounts}
+        selectedCount={selectedIds.size}
+        onClearSelection={() => setSelectedIds(new Set())}
+        onBulkDelete={() => setShowDeleteConfirm(true)}
+        isBulkDeleting={bulkDelete.isPending}
+      />
+
+      {/* Bulk delete confirm dialog */}
+      <Dialog open={showDeleteConfirm} onOpenChange={(v) => !v && setShowDeleteConfirm(false)}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Delete contacts</DialogTitle>
+            <DialogCloseButton />
+          </DialogHeader>
+          <div className="px-6 py-4">
+            <DialogDescription>
+              Delete <strong>{selectedIds.size}</strong> contact{selectedIds.size !== 1 ? 's' : ''}?
+              This cannot be undone.
+            </DialogDescription>
+          </div>
+          <DialogFooter>
             <button
-              key={stage}
-              onClick={() => setActiveFilter(stage)}
-              className="rounded-full px-4 py-1.5 font-medium transition-colors duration-150 whitespace-nowrap"
-              style={
-                activeFilter === stage
-                  ? { backgroundColor: '#2E9E52', color: '#ffffff', border: '1px solid #2E9E52', fontSize: 12 }
-                  : { backgroundColor: '#ffffff', color: '#374151', border: '1px solid #e5e7eb', fontSize: 12 }
-              }
+              onClick={() => setShowDeleteConfirm(false)}
+              className="rounded-xl px-4 py-2.5 text-sm font-semibold border border-border bg-surface text-body hover:bg-surface-hover transition-colors duration-150"
             >
-              {stage}
+              Cancel
             </button>
-          ))}
-        </div>
-      </div>
+            <button
+              onClick={handleBulkDelete}
+              disabled={bulkDelete.isPending}
+              className="rounded-xl px-4 py-2.5 text-sm font-semibold text-white bg-destructive hover:opacity-90 transition-opacity duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {bulkDelete.isPending ? 'Deleting…' : `Delete ${selectedIds.size}`}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-      {/* Table — horizontal scroll on mobile */}
-      <div className="bg-white rounded-2xl overflow-x-auto" style={{ border: '1px solid #f0f0f0' }}>
-        <Table className="min-w-175">
-          <TableHeader style={{ borderColor: '#f3f4f6' }}>
-            <TableRow style={{ borderColor: '#f3f4f6' }}>
-              {['NAME', 'PHONE', 'STAGE', 'SOURCE', 'EVANGELIST', 'LAST INTERACTION', ''].map((col) => (
-                <TableHead
-                  key={col}
-                  style={{ fontSize: 11, color: '#9ca3af', letterSpacing: '0.06em' }}
-                >
-                  {col}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
+      {/* Table */}
+      <ContactsTable
+        contacts={tableContacts}
+        selectedIds={selectedIds}
+        onToggleSelect={handleToggleSelect}
+        onToggleSelectAll={handleToggleSelectAll}
+        isLoading={isLoading}
+        isError={isError}
+      />
 
-          <TableBody>
-            {isLoading && (
-              <TableRow>
-                <TableCell colSpan={6}>
-                  <div className="flex justify-center py-12">
-                    <div className="w-7 h-7 rounded-full border-4 border-[#e8f5ee] border-t-[#2E9E52] animate-spin" />
-                  </div>
-                </TableCell>
-              </TableRow>
-            )}
-
-            {isError && (
-              <TableRow>
-                <TableCell colSpan={6}>
-                  <p className="text-center py-12 text-sm" style={{ color: '#ef4444' }}>
-                    Failed to load contacts. Please refresh and try again.
-                  </p>
-                </TableCell>
-              </TableRow>
-            )}
-
-            {!isLoading && !isError && filtered.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={6}>
-                  <p className="text-center py-12 text-sm" style={{ color: '#9ca3af' }}>
-                    {contacts.length === 0
-                      ? 'No contacts yet. Add your first one.'
-                      : activeFilter !== 'All'
-                        ? `No contacts in the "${activeFilter}" stage.`
-                        : 'No contacts match your search.'}
-                  </p>
-                </TableCell>
-              </TableRow>
-            )}
-
-            {!isLoading && filtered.map((contact) => (
-              <ContactRow key={contact.id} contact={contact} />
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+      {/* Pagination */}
+      {!isLoading && !isError && filtered.length > 0 && (
+        <Pagination
+          currentPage={safeCurrentPage}
+          totalPages={totalPages}
+          totalItems={filtered.length}
+          rowsPerPage={rowsPerPage}
+          startIndex={startIndex}
+          endIndex={endIndex}
+          onPageChange={handlePageChange}
+          onRowsPerPageChange={handleRowsPerPageChange}
+        />
+      )}
     </div>
   )
 }

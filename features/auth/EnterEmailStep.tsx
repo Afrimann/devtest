@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { Dispatch, SetStateAction, useState } from "react";
 import { motion } from "framer-motion";
@@ -89,7 +89,7 @@ export default function EnterEmailStep({ setStep }: EnterEmailStepProps) {
         <motion.button
           type="submit"
           disabled={forgotPassword.isPending}
-          className="mt-4 h-12 bg-[#2E9E52] text-white rounded-lg font-semibold hover:bg-[#248A45] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="mt-4 h-12 bg-[#1A7A3C] text-white rounded-lg font-semibold hover:bg-[#155c2d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           variants={itemVariants}
         >
           {forgotPassword.isPending ? "Sending OTP…" : "Send OTP"}

@@ -99,6 +99,7 @@ export default function ContactDetailPage() {
   )
 
   return (
+    <div className="flex-1 overflow-y-auto" style={{ backgroundColor: '#f9fafb' }}>
     <div className="p-4 sm:p-6 max-w-4xl mx-auto flex flex-col gap-5">
       {/* Back */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -329,6 +330,7 @@ export default function ContactDetailPage() {
       )}
 
       <EditContactModal />
+    </div>
     </div>
   )
 }
