@@ -15,6 +15,7 @@ import {
   UserCheck,
   Wheat,
   CreditCard,
+  Settings,
   type LucideIcon,
   LogOut,
   ChevronsUpDown,
@@ -62,6 +63,7 @@ function buildNavSections(workspaceId: string): NavSection[] {
       items: [
         { label: 'Team', icon: UserCheck, href: `${base}/team` },
         { label: 'Billing', icon: CreditCard, href: `${base}/billing` },
+        { label: 'Settings', icon: Settings, href: `${base}/more` },
         { label: 'Signout', icon: LogOut, href: '/logout' },
       ],
     },

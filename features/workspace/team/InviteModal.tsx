@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import type { ApiPermission } from "@/lib/types/team.types";
+import { HttpError } from "@/lib/types/api.types";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 import { useInviteMember } from "@/lib/hooks/useTeams";
 import { PRESETS } from "./types";
@@ -66,7 +67,7 @@ export function InviteModal({
           toast.success("Invite link sent successfully.");
           onClose();
         },
-        onError: () => toast.error("Failed to send invite."),
+        onError: (error) => toast.error(error instanceof HttpError ? error.message : "Failed to send invite."),
       },
     );
   }

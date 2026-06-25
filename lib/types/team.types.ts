@@ -57,3 +57,9 @@ export interface InviteMemberRequest {
 export interface UpdatePermissionsRequest {
   permissions: ApiPermission[];
 }
+
+export interface AcceptInviteResponse {
+  success: boolean;
+  message: string;
+  data: MemberRecord;
+}

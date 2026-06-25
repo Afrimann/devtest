@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, UserPlus } from "lucide-react";
 import { useSignup } from "@/lib/hooks/useAuth";
 import OAuthButtons from "@/features/auth/OAuthButtons";
 import { HttpError } from "@/lib/types/api.types";
@@ -21,11 +21,21 @@ const itemVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.3 } },
 };
 
-export default function RegistrationForm() {
+interface Props {
+  invitationToken?: string;
+}
+
+export default function RegistrationForm({ invitationToken }: Props) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const signup = useSignup();
+
+  useEffect(() => {
+    if (invitationToken) {
+      try { localStorage.setItem("pending_invite_token", invitationToken); } catch { /* ignore */ }
+    }
+  }, [invitationToken]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,7 +61,9 @@ export default function RegistrationForm() {
             Create your account
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            We&apos;re delighted to have you on board.
+            {invitationToken
+              ? "Complete your account to accept the workspace invitation."
+              : "We’re delighted to have you on board."}
           </p>
         </motion.div>
 
@@ -62,6 +74,19 @@ export default function RegistrationForm() {
           animate="visible"
           onSubmit={handleSubmit}
         >
+          {/* Invitation banner */}
+          {invitationToken && (
+            <motion.div
+              className="flex items-start gap-3 bg-green-50 border border-green-200 rounded-lg px-3 py-2.5"
+              variants={itemVariants}
+            >
+              <UserPlus size={16} className="text-[#2E9E52] mt-0.5 shrink-0" />
+              <p className="text-sm text-green-800">
+                You&apos;ve been invited to join a workspace — create your account to accept.
+              </p>
+            </motion.div>
+          )}
+
           {/* API error */}
           {signup.error && (
             <motion.p
