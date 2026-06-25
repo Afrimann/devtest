@@ -74,10 +74,15 @@ export const authRepository = {
     }),
 
   verifyEmail: (token: string) =>
-    apiRequest<VerifyEmailResponse>(`/api/auth/verify`, {
+    apiRequest<VerifyEmailResponse>(`/api/auth/verify-email`, {
       method: "POST",
       body: { token },
     }),
+
+  verifyMagicLink: (token: string) =>
+    apiRequest<VerifyEmailResponse>(
+      `/api/auth/verify?token=${encodeURIComponent(token)}`,
+    ),
 
   resetPasswordWithToken: (data: TokenResetPasswordRequest) =>
     apiRequest<MessageResponse>("/api/auth/reset-password", {

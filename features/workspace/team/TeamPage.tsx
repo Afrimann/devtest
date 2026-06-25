@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Plus, Users, Shield, UserCheck } from "lucide-react";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
+import { useUserStore } from "@/lib/stores/user.store";
 import { usePermissions, useMembers } from "@/lib/hooks/useTeams";
 import { TeamMember, MemberStatus } from "./types";
 import { MemberCard } from "./MemberCard";
@@ -24,6 +25,7 @@ export default function TeamPage() {
   const [search, setSearch] = useState("");
   const [inviteOpen, setInviteOpen] = useState(false);
   const workspace = useWorkspaceStore((state) => state.workspace);
+  const currentUserEmail = useUserStore((state) => state.user?.email);
 
   usePermissions();
   const { data: membersData, isLoading: membersLoading } = useMembers(
@@ -38,10 +40,11 @@ export default function TeamPage() {
         email: m.email,
         image: m.image,
         isOwner: m.isOwner,
+        isSelf: m.email === currentUserEmail,
         status: "active" as MemberStatus,
         permissions: m.permissions,
       })) ?? [],
-    [membersData],
+    [membersData, currentUserEmail],
   );
 
   const filtered = useMemo(() => {

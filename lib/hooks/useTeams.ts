@@ -1,6 +1,18 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { teamRepository } from "../repositories/team.repository";
-import type { InviteMemberRequest, UpdatePermissionsRequest } from "../types/team.types";
+import { workspaceRepository } from "../repositories/workspace.repository";
+import { useWorkspaceStore } from "../stores/workspace.store";
+import { HttpError } from "../types/api.types";
+import type {
+  InviteMemberRequest,
+  UpdatePermissionsRequest,
+} from "../types/team.types";
+
+function getErrorMessage(error: unknown, fallback: string) {
+  return error instanceof HttpError ? error.message : fallback;
+}
 
 export function usePermissions() {
   return useQuery({
@@ -33,7 +45,10 @@ export function useUpdatePermissions(workspaceId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ userId, ...body }: UpdatePermissionsRequest & { userId: string }) =>
+    mutationFn: ({
+      userId,
+      ...body
+    }: UpdatePermissionsRequest & { userId: string }) =>
       teamRepository.updatePermissions(workspaceId, userId, body),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["members", workspaceId] });
@@ -49,6 +64,44 @@ export function useRemoveMember(workspaceId: string) {
       teamRepository.removeMember(workspaceId, userId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["members", workspaceId] });
+    },
+    onError: (error) => {
+      toast.error(
+        getErrorMessage(
+          error,
+          "Failed to remove member",
+        ),
+      );
+    }
+  });
+}
+
+export function useAcceptInvite() {
+  const router = useRouter();
+
+  return useMutation({
+    mutationFn: ({ token, command }: { token: string; command: string }) =>
+      teamRepository.acceptInvite( token, command),
+    onSuccess: async (response) => {
+      const workspaceId = response.data.workspaceId;
+      try {
+        const ws = await workspaceRepository.getById(workspaceId);
+        useWorkspaceStore.getState().setWorkspace(ws.data);
+      } catch {
+        // store update failed — navigation still proceeds
+      }
+      document.cookie = `workspace_id=${workspaceId}; path=/; max-age=31536000; SameSite=Lax`;
+      document.cookie = 'onboarding_done=1; path=/; max-age=31536000; SameSite=Lax';
+      toast.success("You've joined the workspace!");
+      router.push(`/${workspaceId}/dashboard`);
+    },
+    onError: (error) => {
+      toast.error(
+        getErrorMessage(
+          error,
+          "Could not accept invitation. The link may have expired.",
+        ),
+      );
     },
   });
 }

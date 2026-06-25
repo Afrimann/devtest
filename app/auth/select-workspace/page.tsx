@@ -13,9 +13,9 @@ export default function SelectWorkspacePage() {
   const { data: workspaces, isLoading, isError } = useWorkspaces();
   const activate = useActivateWorkspace();
 
-  // If only one workspace came back, skip this page entirely
   useEffect(() => {
     if (workspaces?.length === 1) activate(workspaces[0]);
+    if (workspaces?.length === 0) router.replace("/auth/workspace");
   }, [workspaces]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (

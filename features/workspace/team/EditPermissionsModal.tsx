@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Mail } from "lucide-react";
 import { toast } from "sonner";
 import type { ApiPermission } from "@/lib/types/team.types";
+import { HttpError } from "@/lib/types/api.types";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 import { useUpdatePermissions } from "@/lib/hooks/useTeams";
 import type { TeamMember } from "./types";
@@ -94,7 +95,7 @@ export function EditPermissionsModal({
             onClick={() =>
               updatePerms(
                 { userId: member.id, permissions: [...selected] },
-                { onSuccess: onClose, onError: () => toast.error("Failed to update permissions.") },
+                { onSuccess: onClose, onError: (error: unknown) => toast.error(error instanceof HttpError ? error.message : "Failed to update permissions.") },
               )
             }
             disabled={isPending}

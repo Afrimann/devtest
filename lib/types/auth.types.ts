@@ -22,6 +22,7 @@ export type User = {
 export type SignupRequest = {
   email: string;
   password: string;
+  invitation?: string;
 };
 
 export type SignupResponse = {

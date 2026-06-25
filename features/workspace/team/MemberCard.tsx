@@ -110,7 +110,6 @@ export function MemberCard({
         if (removing) return;
         removeMember(member.id, {
           onSuccess: () => setMenuOpen(false),
-          onError: () => toast.error("Failed to remove member."),
         });
       },
     },
@@ -151,7 +150,7 @@ export function MemberCard({
               className="font-bold leading-snug truncate"
               style={{ fontSize: 14, color: "#111827" }}
             >
-              {member.name}
+              {member.isSelf ? "You" : member.name}
             </p>
             {member.isOwner && (
               <span

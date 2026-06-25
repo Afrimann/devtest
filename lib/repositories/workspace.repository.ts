@@ -10,4 +10,7 @@ export const workspaceRepository = {
 
   getById: (workspaceId: string) =>
     apiRequest<WorkspaceSetupResponse>(`/api/workspaces/${workspaceId}`),
+
+  deleteWorkspace: (workspaceId: string) =>
+    apiRequest<void>(`/api/workspaces/${workspaceId}`, { method: 'DELETE' }),
 }

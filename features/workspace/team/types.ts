@@ -131,6 +131,7 @@ export interface TeamMember {
   email: string;
   image: string | null;
   isOwner: boolean;
+  isSelf: boolean;
   status: MemberStatus;
   permissions: ApiPermission[];
 }

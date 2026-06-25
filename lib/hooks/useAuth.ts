@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { authRepository } from "@/lib/repositories/auth.repository";
+import { teamRepository } from "@/lib/repositories/team.repository";
+import { workspaceRepository } from "@/lib/repositories/workspace.repository";
 import { useAuthStore } from "@/lib/stores/auth.store";
 import { useUserStore } from "@/lib/stores/user.store";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
@@ -12,8 +14,34 @@ import type { UserDetailsRequest } from "@/lib/types/auth.types";
 import { HttpError } from "@/lib/types/api.types";
 import { apiRequest } from "../api/api-client";
 
+const PENDING_INVITE_KEY = "pending_invite_token";
+
 function getErrorMessage(error: unknown, fallback: string) {
   return error instanceof HttpError ? error.message : fallback;
+}
+
+function getPendingInviteToken(): string | null {
+  try { return localStorage.getItem(PENDING_INVITE_KEY); } catch { return null; }
+}
+
+function clearPendingInviteToken() {
+  try { localStorage.removeItem(PENDING_INVITE_KEY); } catch { /* ignore */ }
+}
+
+async function consumePendingInvite(authToken: string): Promise<string | null> {
+  const inviteToken = getPendingInviteToken();
+  if (!inviteToken) return null;
+  clearPendingInviteToken();
+  try {
+    const res = await teamRepository.acceptInvite(inviteToken, "accept", authToken);
+    const wsId = res.data.workspaceId;
+    const wsRes = await workspaceRepository.getById(wsId);
+    useWorkspaceStore.getState().setWorkspace(wsRes.data);
+    document.cookie = `workspace_id=${wsId}; path=/; max-age=31536000; SameSite=Lax`;
+    return wsId;
+  } catch {
+    return null;
+  }
 }
 
 export function useSignup() {
@@ -23,7 +51,6 @@ export function useSignup() {
   return useMutation({
     mutationFn: authRepository.signup,
     onSuccess: (_, variables) => {
-      // Clear stale onboarding cookies so a new user can go through onboarding
       document.cookie = "onboarding_done=; path=/; max-age=0";
       document.cookie = "workspace_id=; path=/; max-age=0";
       setPendingEmail(variables.email);
@@ -43,13 +70,20 @@ export function useLogin() {
   return useMutation({
     mutationFn: authRepository.login,
     onSuccess: async (response) => {
-      // Clear stale onboarding cookies from a previous session
       document.cookie = "onboarding_done=; path=/; max-age=0";
       document.cookie = "workspace_id=; path=/; max-age=0";
       setAuth(response.token);
       useUserStore.getState().setUser(response.data);
+      const wsId = await consumePendingInvite(response.token);
+      if (wsId) {
+        document.cookie = "onboarding_done=1; path=/; max-age=31536000; SameSite=Lax";
+        toast.success("You've joined the workspace!");
+        router.push(`/${wsId}/dashboard`);
+        return;
+      }
+      const emptyFallback = response.data.username ? "/auth/workspace" : "/auth/details";
       try {
-        await resolveWorkspaces(response.token, router);
+        await resolveWorkspaces(response.token, router, emptyFallback);
       } catch {
         toast.error("Could not load your workspaces. Please try again.");
       }
@@ -70,9 +104,14 @@ export function useUserDetails() {
       const { accessToken } = useAuthStore.getState();
       return authRepository.updateProfile(data, accessToken!);
     },
-    onSuccess: (response) => {
+    onSuccess: async (response) => {
       useUserStore.getState().setUser(response.data);
-      router.push("/auth/workspace");
+      const { accessToken } = useAuthStore.getState();
+      try {
+        await resolveWorkspaces(accessToken!, router, "/auth/workspace");
+      } catch {
+        router.push("/auth/workspace");
+      }
     },
     onError: (error) => {
       toast.error(
@@ -92,6 +131,7 @@ export function useLogout() {
   return useMutation({
     mutationFn: () => authRepository.logout(),
     onSettled: () => {
+      clearPendingInviteToken();
       clearAuth();
       useUserStore.getState().clearUser();
       useWorkspaceStore.getState().clearWorkspace();
@@ -145,27 +185,39 @@ export function useVerifyEmail() {
   return useMutation({
     mutationFn: authRepository.verifyEmail,
     onSuccess: async (response) => {
-      // Clear any stale onboarding cookies from a previous session
       document.cookie = "onboarding_done=; path=/; max-age=0";
       document.cookie = "workspace_id=; path=/; max-age=0";
       setAuth(response.token);
       useUserStore.getState().setUser(response.data);
 
-      const emailVerified = response.data.emailVerified;
-      const isNewUser = !emailVerified;
+      const profileComplete = !!response.data.username;
+      const wsId = await consumePendingInvite(response.token);
 
-      if (isNewUser) {
-        toast.success("Email verified! Set up your workspace.");
+      if (wsId && !profileComplete) {
+        toast.success("Email verified! Complete your profile to get started.");
+        router.push("/auth/details");
+        return;
+      }
+
+      if (wsId) {
+        document.cookie = "onboarding_done=1; path=/; max-age=31536000; SameSite=Lax";
+        toast.success("You've joined the workspace!");
+        router.push(`/${wsId}/dashboard`);
+        return;
+      }
+
+      if (!profileComplete) {
+        toast.success("Email verified! Set up your profile.");
         router.push("/auth/details");
         return;
       }
 
       toast.success("Signed in!");
       try {
-        await resolveWorkspaces(response.token, router);
+        await resolveWorkspaces(response.token, router, "/auth/workspace");
       } catch {
         toast.error("Could not load your workspaces. Please try again.");
-        router.push("/auth/details");
+        router.push("/auth/workspace");
       }
     },
     onError: (error) => {
@@ -175,7 +227,7 @@ export function useVerifyEmail() {
           "Verification failed. The link may have expired.",
         ),
       );
-      router.push("/auth");
+      router.push("/auth/signup");
     },
   });
 }
@@ -247,8 +299,9 @@ export function useOAuthCallback() {
     onSuccess: async ({ user, token }) => {
       setAuth(token);
       useUserStore.getState().setUser(user);
+      const emptyFallback = user.username ? "/auth/workspace" : "/auth/details";
       try {
-        await resolveWorkspaces(token, router);
+        await resolveWorkspaces(token, router, emptyFallback);
       } catch {
         toast.error("Sign-in failed. Please try again.");
         router.push("/auth/login");
@@ -257,6 +310,60 @@ export function useOAuthCallback() {
     onError: () => {
       toast.error("Sign-in failed. Please try again.");
       router.push("/auth/login");
+    },
+  });
+}
+
+export function useVerifyMagicLink() {
+  const { setAuth } = useAuthStore();
+  const router = useRouter();
+
+  return useMutation({
+    mutationFn: authRepository.verifyMagicLink,
+    onSuccess: async (response) => {
+      document.cookie = "onboarding_done=; path=/; max-age=0";
+      document.cookie = "workspace_id=; path=/; max-age=0";
+      setAuth(response.token);
+      useUserStore.getState().setUser(response.data);
+
+      const profileComplete = !!response.data.username;
+      const wsId = await consumePendingInvite(response.token);
+
+      if (wsId && !profileComplete) {
+        toast.success("Email verified! Complete your profile to get started.");
+        router.push("/auth/details");
+        return;
+      }
+
+      if (wsId) {
+        document.cookie = "onboarding_done=1; path=/; max-age=31536000; SameSite=Lax";
+        toast.success("You've joined the workspace!");
+        router.push(`/${wsId}/dashboard`);
+        return;
+      }
+
+      if (!profileComplete) {
+        toast.success("Email verified! Set up your profile.");
+        router.push("/auth/details");
+        return;
+      }
+
+      toast.success("Signed in!");
+      try {
+        await resolveWorkspaces(response.token, router, "/auth/workspace");
+      } catch {
+        toast.error("Could not load your workspaces. Please try again.");
+        router.push("/auth/workspace");
+      }
+    },
+    onError: (error) => {
+      toast.error(
+        getErrorMessage(
+          error,
+          "Verification failed. The link may have expired.",
+        ),
+      );
+      router.push("/auth");
     },
   });
 }
@@ -324,10 +431,25 @@ export function useCreateWorkspace() {
   });
 }
 
-export function deleteAllUsers() {
+export function useDeleteAllUsers() {
   const router = useRouter();
   return useMutation({
     mutationFn: () => apiRequest("/api/auth/users/all", { method: "DELETE" }),
+    onSuccess: () => {
+      router.replace("/auth/signup");
+    },
+    onError: (error) => {
+      toast.error(
+        getErrorMessage(error, "Could not delete users. Please try again"),
+      );
+    },
+  });
+}
+
+export function useDeleteUser() {
+  const router = useRouter();
+  return useMutation({
+    mutationFn: (ids: string[]) => apiRequest("/api/auth/users", { method: "DELETE", body: { ids } }),
     onSuccess: () => {
       router.replace("/auth/signup");
     },
