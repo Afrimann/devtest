@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Search, Plus, Users, Shield, UserCheck } from "lucide-react";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 import { useUserStore } from "@/lib/stores/user.store";
-import { usePermissions, useMembers } from "@/lib/hooks/useTeams";
+import { usePermissions, useMembers, useCurrentMember } from "@/lib/hooks/useTeams";
 import { TeamMember, MemberStatus } from "./types";
 import { MemberCard } from "./MemberCard";
 import { InviteModal } from "./InviteModal";
@@ -31,6 +31,10 @@ export default function TeamPage() {
   const { data: membersData, isLoading: membersLoading } = useMembers(
     workspace?.id,
   );
+  const currentMember = useCurrentMember();
+  const canInvite =
+    currentMember?.isOwner ||
+    currentMember?.permissions.includes("MEMBER_INVITE");
 
   const members: TeamMember[] = useMemo(
     () =>
@@ -81,25 +85,27 @@ export default function TeamPage() {
             </span>
           </p>
 
-          <motion.button
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={() => setInviteOpen(true)}
-            className="flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shrink-0 self-start sm:self-auto"
-            style={{
-              backgroundColor: "#1A7A3C",
-              boxShadow: "0 2px 8px rgba(46,158,82,0.30)",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = "#155c2d";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = "#1A7A3C";
-            }}
-          >
-            <Plus size={15} strokeWidth={2.5} />
-            Invite member
-          </motion.button>
+          {canInvite && (
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={() => setInviteOpen(true)}
+              className="flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shrink-0 self-start sm:self-auto"
+              style={{
+                backgroundColor: "#1A7A3C",
+                boxShadow: "0 2px 8px rgba(46,158,82,0.30)",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = "#155c2d";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = "#1A7A3C";
+              }}
+            >
+              <Plus size={15} strokeWidth={2.5} />
+              Invite member
+            </motion.button>
+          )}
         </motion.div>
 
         {/* Summary stats */}

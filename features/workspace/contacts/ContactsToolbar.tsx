@@ -29,6 +29,8 @@ interface ContactsToolbarProps {
   onClearSelection: () => void;
   onBulkDelete: () => void;
   isBulkDeleting?: boolean;
+  canUpdate?: boolean;
+  canDelete?: boolean;
 }
 
 export default function ContactsToolbar({
@@ -41,6 +43,8 @@ export default function ContactsToolbar({
   onClearSelection,
   onBulkDelete,
   isBulkDeleting,
+  canUpdate = true,
+  canDelete = true,
 }: ContactsToolbarProps) {
   return (
     <div className="flex flex-col gap-3">
@@ -139,12 +143,14 @@ export default function ContactsToolbar({
             </div>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
-            <BulkBtn>Assign Missionary</BulkBtn>
-            <BulkBtn>Change Stage</BulkBtn>
+            {canUpdate && <BulkBtn>Assign Missionary</BulkBtn>}
+            {canUpdate && <BulkBtn>Change Stage</BulkBtn>}
             <BulkBtn>Export Selected</BulkBtn>
-            <BulkBtn danger onClick={onBulkDelete} disabled={isBulkDeleting}>
-              {isBulkDeleting ? 'Deleting…' : 'Delete'}
-            </BulkBtn>
+            {canDelete && (
+              <BulkBtn danger onClick={onBulkDelete} disabled={isBulkDeleting}>
+                {isBulkDeleting ? 'Deleting…' : 'Delete'}
+              </BulkBtn>
+            )}
           </div>
 
           <button

@@ -6,7 +6,7 @@ import { MoreHorizontal, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { initials } from "@/lib/utils";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
-import { useRemoveMember } from "@/lib/hooks/useTeams";
+import { useRemoveMember, useCurrentMember } from "@/lib/hooks/useTeams";
 import { EditPermissionsModal } from "./EditPermissionsModal";
 import {
   TeamMember,
@@ -68,6 +68,10 @@ export function MemberCard({
 
   const workspace = useWorkspaceStore((state) => state.workspace);
   const { mutate: removeMember, isPending: removing } = useRemoveMember(workspace?.id ?? "");
+  const self = useCurrentMember();
+  const selfIsPrivileged = !self || self.isOwner;
+  const canAssignPermissions = selfIsPrivileged || self.permissions.includes("MEMBER_ASSIGN_PERMISSIONS");
+  const canRemove = selfIsPrivileged || self.permissions.includes("MEMBER_REMOVE");
   const nameParts = member.name.split(" ");
   const abbr = initials(nameParts[0], nameParts[nameParts.length - 1]);
   const colorSet = avatarPalette[index % avatarPalette.length];
@@ -87,21 +91,21 @@ export function MemberCard({
   }, [menuOpen]);
 
   const menuItems = [
-    {
+    canAssignPermissions && {
       id: "edit",
       label: "Edit permissions",
       danger: false,
       disabled: false,
       onClick: () => { setEditOpen(true); setMenuOpen(false); },
     },
-    {
+    canRemove && {
       id: "deactivate",
       label: isDeactivated ? "Reactivate" : "Deactivate",
       danger: !isDeactivated,
       disabled: false,
       onClick: () => { toast.info("Not available yet."); setMenuOpen(false); },
     },
-    {
+    canRemove && {
       id: "remove",
       label: removing ? "Removing…" : "Remove member",
       danger: true,
@@ -113,7 +117,7 @@ export function MemberCard({
         });
       },
     },
-  ];
+  ].filter(Boolean) as { id: string; label: string; danger: boolean; disabled: boolean; onClick: () => void }[];
 
   return (
     <>
@@ -169,50 +173,52 @@ export function MemberCard({
           </div>
         </div>
 
-        {/* 3-dot menu */}
-        <div className="relative shrink-0" ref={menuRef}>
-          <button
-            onClick={() => setMenuOpen((v) => !v)}
-            className="flex items-center justify-center rounded-lg p-1.5 transition-colors duration-150 text-[#9ca3af] hover:bg-gray-100 hover:text-gray-700"
-          >
-            <MoreHorizontal size={15} />
-          </button>
+        {/* 3-dot menu — hidden for owners and when current user has no permissions */}
+        {!member.isOwner && menuItems.length > 0 && (
+          <div className="relative shrink-0" ref={menuRef}>
+            <button
+              onClick={() => setMenuOpen((v) => !v)}
+              className="flex items-center justify-center rounded-lg p-1.5 transition-colors duration-150 text-[#9ca3af] hover:bg-gray-100 hover:text-gray-700"
+            >
+              <MoreHorizontal size={15} />
+            </button>
 
-          <AnimatePresence>
-            {menuOpen && (
-              <motion.div
-                variants={dropdownVariant}
-                initial="hidden"
-                animate="visible"
-                exit="exit"
-                className="absolute right-0 top-full mt-1.5 z-20 rounded-xl overflow-hidden py-1"
-                style={{
-                  backgroundColor: "#ffffff",
-                  border: "1px solid #f0f0f0",
-                  boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
-                  minWidth: 172,
-                }}
-              >
-                {menuItems.map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={item.onClick}
-                    disabled={item.disabled}
-                    className={`w-full text-left px-4 py-2.5 text-sm font-medium transition-colors duration-100 ${
-                      item.disabled
-                        ? "text-gray-400 cursor-not-allowed"
-                        : item.danger
-                          ? "text-red-500 hover:bg-red-50 cursor-pointer"
-                          : "text-[#374151] hover:bg-gray-50 cursor-pointer"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+            <AnimatePresence>
+              {menuOpen && (
+                <motion.div
+                  variants={dropdownVariant}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                  className="absolute right-0 top-full mt-1.5 z-20 rounded-xl overflow-hidden py-1"
+                  style={{
+                    backgroundColor: "#ffffff",
+                    border: "1px solid #f0f0f0",
+                    boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
+                    minWidth: 172,
+                  }}
+                >
+                  {menuItems.map((item) => (
+                    <button
+                      key={item.id}
+                      onClick={item.onClick}
+                      disabled={item.disabled}
+                      className={`w-full text-left px-4 py-2.5 text-sm font-medium transition-colors duration-100 ${
+                        item.disabled
+                          ? "text-gray-400 cursor-not-allowed"
+                          : item.danger
+                            ? "text-red-500 hover:bg-red-50 cursor-pointer"
+                            : "text-[#374151] hover:bg-gray-50 cursor-pointer"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
       </div>
 
       {/* Permission groups */}

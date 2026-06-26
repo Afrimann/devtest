@@ -1,9 +1,11 @@
+import { useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { teamRepository } from "../repositories/team.repository";
 import { workspaceRepository } from "../repositories/workspace.repository";
 import { useWorkspaceStore } from "../stores/workspace.store";
+import { useUserStore } from "../stores/user.store";
 import { HttpError } from "../types/api.types";
 import type {
   InviteMemberRequest,
@@ -74,6 +76,17 @@ export function useRemoveMember(workspaceId: string) {
       );
     }
   });
+}
+
+export function useCurrentMember() {
+  const workspace = useWorkspaceStore((s) => s.workspace);
+  const currentUserEmail = useUserStore((s) => s.user?.email);
+  const { data: membersData } = useMembers(workspace?.id);
+
+  return useMemo(
+    () => membersData?.data.find((m) => m.email === currentUserEmail),
+    [membersData, currentUserEmail],
+  );
 }
 
 export function useAcceptInvite() {

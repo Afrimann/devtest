@@ -4,14 +4,14 @@ import { Suspense, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { UserPlus, CheckCircle, Loader2 } from "lucide-react";
+import { UserPlus, CheckCircle, Loader2, XCircle } from "lucide-react";
 import { useAcceptInvite } from "@/lib/hooks/useTeams";
 import { useAuthStore } from "@/lib/stores/auth.store";
 import { HttpError } from "@/lib/types/api.types";
 
 const PENDING_INVITE_KEY = "pending_invite_token";
 
-function AcceptInviteInner() {
+function InviteInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const token = searchParams.get("token");
@@ -19,6 +19,7 @@ function AcceptInviteInner() {
   const acceptInvite = useAcceptInvite();
   const accepted = useRef(false);
   const [done, setDone] = useState(false);
+  const [declined, setDeclined] = useState(false);
 
   function storeAndGo(path: string) {
     if (token) {
@@ -34,6 +35,11 @@ function AcceptInviteInner() {
       onSuccess: () => setDone(true),
       onError: () => { accepted.current = false; },
     });
+  };
+
+  const handleDecline = () => {
+    setDeclined(true);
+    router.push("/auth/login");
   };
 
   return (
@@ -97,7 +103,7 @@ function AcceptInviteInner() {
         <>
           <h2 className="text-xl font-semibold text-gray-900 mb-2">Workspace invitation</h2>
           <p className="text-sm text-gray-400 mb-6">
-            You&apos;ve been invited to join a workspace on HarvestTrack. Accept to get started.
+            You&apos;ve been invited to join a workspace on HarvestTrack.
           </p>
 
           {acceptInvite.error && (
@@ -108,19 +114,30 @@ function AcceptInviteInner() {
             </p>
           )}
 
-          <button
-            onClick={handleAccept}
-            disabled={acceptInvite.isPending}
-            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold text-white disabled:opacity-60 disabled:cursor-not-allowed"
-            style={{ backgroundColor: "#2E9E52" }}
-          >
-            {acceptInvite.isPending ? (
-              <Loader2 size={18} className="animate-spin" />
-            ) : (
-              <UserPlus size={18} />
-            )}
-            {acceptInvite.isPending ? "Accepting…" : "Accept invitation"}
-          </button>
+          <div className="flex flex-col gap-3">
+            <button
+              onClick={handleAccept}
+              disabled={acceptInvite.isPending || declined}
+              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold text-white disabled:opacity-60 disabled:cursor-not-allowed"
+              style={{ backgroundColor: "#2E9E52" }}
+            >
+              {acceptInvite.isPending ? (
+                <Loader2 size={18} className="animate-spin" />
+              ) : (
+                <UserPlus size={18} />
+              )}
+              {acceptInvite.isPending ? "Accepting…" : "Accept invitation"}
+            </button>
+
+            <button
+              onClick={handleDecline}
+              disabled={acceptInvite.isPending || declined}
+              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <XCircle size={18} />
+              Decline
+            </button>
+          </div>
         </>
       )}
     </motion.div>
@@ -135,7 +152,7 @@ const fallback = (
   </div>
 );
 
-export default function AcceptInvitePage() {
+export default function WorkspaceInvitePage() {
   return (
     <div className="min-h-dvh flex items-center justify-center px-4">
       <div
@@ -152,7 +169,7 @@ export default function AcceptInvitePage() {
         aria-hidden="true"
       />
       <Suspense fallback={fallback}>
-        <AcceptInviteInner />
+        <InviteInner />
       </Suspense>
     </div>
   );
