@@ -29,6 +29,8 @@ interface ContactsTableProps {
   isLoading: boolean
   isError: boolean
   canEdit?: boolean
+  canUpdate?: boolean
+  canDelete?: boolean
 }
 
 export default function ContactsTable({
@@ -39,6 +41,8 @@ export default function ContactsTable({
   isLoading,
   isError,
   canEdit = true,
+  canUpdate = true,
+  canDelete = true,
 }: ContactsTableProps) {
   const router = useRouter()
   const workspace = useWorkspaceStore((s) => s.workspace)
@@ -181,7 +185,13 @@ export default function ContactsTable({
                   </td>
                   {canEdit && (
                     <td className="px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
-                      {contact.rawContact && <ContactActions contact={contact.rawContact} />}
+                      {contact.rawContact && (
+                        <ContactActions
+                          contact={contact.rawContact}
+                          canUpdate={canUpdate}
+                          canDelete={canDelete}
+                        />
+                      )}
                     </td>
                   )}
                 </tr>

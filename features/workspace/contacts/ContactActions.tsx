@@ -11,9 +11,11 @@ import type { Contact } from '@/lib/types/contact.types'
 
 interface Props {
   contact: Contact
+  canUpdate?: boolean
+  canDelete?: boolean
 }
 
-export function ContactActions({ contact }: Props) {
+export function ContactActions({ contact, canUpdate = true, canDelete = true }: Props) {
   const [open, setOpen] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [pos, setPos] = useState({ top: 0, left: 0 })
@@ -122,18 +124,24 @@ export function ContactActions({ contact }: Props) {
             label="View contact"
             onClick={() => { close(); router.push(`/${workspace?.id}/contacts/${contact.id}`) }}
           />
-          <MenuItem
-            icon={<Pencil size={14} />}
-            label="Edit contact"
-            onClick={() => { close(); openEditContact(contact) }}
-          />
-          <div style={{ height: 1, backgroundColor: '#f3f4f6', margin: '2px 8px' }} />
-          <MenuItem
-            icon={<Trash2 size={14} />}
-            label="Delete contact"
-            danger
-            onClick={() => setConfirmDelete(true)}
-          />
+          {canUpdate && (
+            <MenuItem
+              icon={<Pencil size={14} />}
+              label="Edit contact"
+              onClick={() => { close(); openEditContact(contact) }}
+            />
+          )}
+          {canDelete && (
+            <>
+              <div style={{ height: 1, backgroundColor: '#f3f4f6', margin: '2px 8px' }} />
+              <MenuItem
+                icon={<Trash2 size={14} />}
+                label="Delete contact"
+                danger
+                onClick={() => setConfirmDelete(true)}
+              />
+            </>
+          )}
         </div>
       )}
     </div>

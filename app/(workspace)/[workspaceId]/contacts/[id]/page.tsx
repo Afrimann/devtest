@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { useContact, useDeleteContact } from '@/lib/hooks/useContacts'
 import { useUIStore } from '@/lib/stores/ui.store'
+import { useCurrentMember } from '@/lib/hooks/useTeams'
 import { timeAgo, initials } from '@/lib/utils'
 import EditContactModal from '@/features/workspace/contacts/EditContactModal'
 
@@ -77,6 +78,10 @@ export default function ContactDetailPage() {
   const { data, isLoading, isError } = useContact(id, workspaceId)
   const deleteContact = useDeleteContact(workspaceId)
   const openEditContact = useUIStore((state) => state.openEditContact)
+  const currentMember = useCurrentMember()
+  const isOwnerOrNoData = !currentMember || currentMember.isOwner
+  const canUpdate = isOwnerOrNoData || currentMember.permissions.includes('CONTACT_UPDATE')
+  const canDelete = isOwnerOrNoData || currentMember.permissions.includes('CONTACT_DELETE')
 
   const contact = data?.data
 
@@ -114,29 +119,33 @@ export default function ContactDetailPage() {
           Back to contacts
         </button>
 
-        {contact && (
+        {contact && (canUpdate || canDelete) && (
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => openEditContact(contact)}
-              className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold border transition-colors duration-150"
-              style={{ color: '#374151', borderColor: '#e5e7eb', backgroundColor: '#ffffff' }}
-              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f9fafb')}
-              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#ffffff')}
-            >
-              <Pencil size={14} />
-              Edit
-            </button>
-            <button
-              onClick={handleDelete}
-              disabled={deleteContact.isPending}
-              className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition-colors duration-150 disabled:opacity-50"
-              style={{ color: '#ef4444', backgroundColor: '#fef2f2', border: '1px solid #fecaca' }}
-              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#fee2e2')}
-              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#fef2f2')}
-            >
-              <Trash2 size={14} />
-              {deleteContact.isPending ? 'Deleting…' : 'Delete'}
-            </button>
+            {canUpdate && (
+              <button
+                onClick={() => openEditContact(contact)}
+                className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold border transition-colors duration-150"
+                style={{ color: '#374151', borderColor: '#e5e7eb', backgroundColor: '#ffffff' }}
+                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f9fafb')}
+                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#ffffff')}
+              >
+                <Pencil size={14} />
+                Edit
+              </button>
+            )}
+            {canDelete && (
+              <button
+                onClick={handleDelete}
+                disabled={deleteContact.isPending}
+                className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition-colors duration-150 disabled:opacity-50"
+                style={{ color: '#ef4444', backgroundColor: '#fef2f2', border: '1px solid #fecaca' }}
+                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#fee2e2')}
+                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#fef2f2')}
+              >
+                <Trash2 size={14} />
+                {deleteContact.isPending ? 'Deleting…' : 'Delete'}
+              </button>
+            )}
           </div>
         )}
       </div>

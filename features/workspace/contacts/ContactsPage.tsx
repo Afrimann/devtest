@@ -53,12 +53,11 @@ export default function ContactsPage() {
   const workspace = useWorkspaceStore((state) => state.workspace)
   const { data, isLoading, isError } = useContacts()
   const currentMember = useCurrentMember()
-  const canEditContacts =
-    !currentMember ||
-    currentMember.isOwner ||
-    currentMember.permissions.some(
-      (p) => p === 'CONTACT_CREATE' || p === 'CONTACT_UPDATE' || p === 'CONTACT_DELETE',
-    )
+  const isOwnerOrNoData = !currentMember || currentMember.isOwner
+  const canCreate = isOwnerOrNoData || currentMember.permissions.includes('CONTACT_CREATE')
+  const canUpdate = isOwnerOrNoData || currentMember.permissions.includes('CONTACT_UPDATE')
+  const canDelete = isOwnerOrNoData || currentMember.permissions.includes('CONTACT_DELETE')
+  const canEditContacts = canUpdate || canDelete
   const bulkDelete = useBulkDeleteContacts()
   const contacts = data?.data ?? []
 
@@ -172,24 +171,28 @@ export default function ContactsPage() {
             <Download size={13} />
             <span className="hidden sm:inline">Export</span>
           </button>
-          <button
-            onClick={() => toast.info('Import is not available yet.')}
-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-[12px] font-semibold border transition-colors duration-150 hover:bg-gray-50"
-            style={{ color: '#444444', borderColor: '#e5e7eb', backgroundColor: '#ffffff' }}
-          >
-            <Upload size={13} />
-            <span className="hidden sm:inline">Import</span>
-          </button>
-          <button
-            onClick={openContactModal}
-            className="flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold text-white transition-all duration-150"
-            style={{ backgroundColor: '#1A7A3C' }}
-            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#155c2d')}
-            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#1A7A3C')}
-          >
-            <Plus size={15} strokeWidth={2.5} />
-            <span>New Contact</span>
-          </button>
+          {canCreate && (
+            <button
+              onClick={() => toast.info('Import is not available yet.')}
+              className="flex items-center gap-2 rounded-lg px-3 py-2 text-[12px] font-semibold border transition-colors duration-150 hover:bg-gray-50"
+              style={{ color: '#444444', borderColor: '#e5e7eb', backgroundColor: '#ffffff' }}
+            >
+              <Upload size={13} />
+              <span className="hidden sm:inline">Import</span>
+            </button>
+          )}
+          {canCreate && (
+            <button
+              onClick={openContactModal}
+              className="flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold text-white transition-all duration-150"
+              style={{ backgroundColor: '#1A7A3C' }}
+              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#155c2d')}
+              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#1A7A3C')}
+            >
+              <Plus size={15} strokeWidth={2.5} />
+              <span>New Contact</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -207,6 +210,8 @@ export default function ContactsPage() {
         onClearSelection={() => setSelectedIds(new Set())}
         onBulkDelete={() => setShowDeleteConfirm(true)}
         isBulkDeleting={bulkDelete.isPending}
+        canUpdate={canUpdate}
+        canDelete={canDelete}
       />
 
       {/* Bulk delete confirm dialog */}
@@ -249,6 +254,8 @@ export default function ContactsPage() {
         isLoading={isLoading}
         isError={isError}
         canEdit={canEditContacts}
+        canUpdate={canUpdate}
+        canDelete={canDelete}
       />
 
       {/* Pagination */}

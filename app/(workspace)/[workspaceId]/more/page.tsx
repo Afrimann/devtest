@@ -33,6 +33,7 @@ import { useUserStore } from '@/lib/stores/user.store'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { useLogout } from '@/lib/hooks/useAuth'
 import { useDeleteWorkspace } from '@/lib/hooks/useWorkspace'
+import { useCurrentMember } from '@/lib/hooks/useTeams'
 
 interface NavItem {
   icon: LucideIcon
@@ -121,8 +122,11 @@ export default function MorePage() {
   const params = useParams<{ workspaceId: string }>()
   const sections = buildSections(params.workspaceId)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
-
-  const isOwner = !!user?.id && !!workspace?.ownerId && user.id === workspace.ownerId
+  const currentMember = useCurrentMember()
+  const canDeleteWorkspace =
+    !currentMember ||
+    currentMember.isOwner ||
+    currentMember.permissions.includes('WORKSPACE_DELETE')
 
   const initials = user?.email
     ? user.email.split('@')[0].split('.').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2)
@@ -205,8 +209,8 @@ export default function MorePage() {
           <span>{isPending ? 'Signing out…' : 'Sign out'}</span>
         </motion.button>
 
-        {/* Danger Zone — owners only */}
-        {isOwner && (
+        {/* Danger Zone */}
+        {canDeleteWorkspace && (
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}

@@ -6,7 +6,7 @@ import { MoreHorizontal, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { initials } from "@/lib/utils";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
-import { useRemoveMember } from "@/lib/hooks/useTeams";
+import { useRemoveMember, useCurrentMember } from "@/lib/hooks/useTeams";
 import { EditPermissionsModal } from "./EditPermissionsModal";
 import {
   TeamMember,
@@ -68,6 +68,10 @@ export function MemberCard({
 
   const workspace = useWorkspaceStore((state) => state.workspace);
   const { mutate: removeMember, isPending: removing } = useRemoveMember(workspace?.id ?? "");
+  const self = useCurrentMember();
+  const selfIsPrivileged = !self || self.isOwner;
+  const canAssignPermissions = selfIsPrivileged || self.permissions.includes("MEMBER_ASSIGN_PERMISSIONS");
+  const canRemove = selfIsPrivileged || self.permissions.includes("MEMBER_REMOVE");
   const nameParts = member.name.split(" ");
   const abbr = initials(nameParts[0], nameParts[nameParts.length - 1]);
   const colorSet = avatarPalette[index % avatarPalette.length];
@@ -87,21 +91,21 @@ export function MemberCard({
   }, [menuOpen]);
 
   const menuItems = [
-    {
+    canAssignPermissions && {
       id: "edit",
       label: "Edit permissions",
       danger: false,
       disabled: false,
       onClick: () => { setEditOpen(true); setMenuOpen(false); },
     },
-    {
+    canRemove && {
       id: "deactivate",
       label: isDeactivated ? "Reactivate" : "Deactivate",
       danger: !isDeactivated,
       disabled: false,
       onClick: () => { toast.info("Not available yet."); setMenuOpen(false); },
     },
-    {
+    canRemove && {
       id: "remove",
       label: removing ? "Removing…" : "Remove member",
       danger: true,
@@ -113,7 +117,7 @@ export function MemberCard({
         });
       },
     },
-  ];
+  ].filter(Boolean) as { id: string; label: string; danger: boolean; disabled: boolean; onClick: () => void }[];
 
   return (
     <>
@@ -169,8 +173,8 @@ export function MemberCard({
           </div>
         </div>
 
-        {/* 3-dot menu — hidden for owners */}
-        {!member.isOwner && (
+        {/* 3-dot menu — hidden for owners and when current user has no permissions */}
+        {!member.isOwner && menuItems.length > 0 && (
           <div className="relative shrink-0" ref={menuRef}>
             <button
               onClick={() => setMenuOpen((v) => !v)}
