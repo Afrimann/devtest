@@ -6,6 +6,7 @@ import { Download, Upload, Plus } from 'lucide-react'
 import { useContacts, useBulkDeleteContacts } from '@/lib/hooks/useContacts'
 import { useUIStore } from '@/lib/stores/ui.store'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
+import { useCurrentMember } from '@/lib/hooks/useTeams'
 import {
   Dialog,
   DialogContent,
@@ -51,6 +52,13 @@ export default function ContactsPage() {
   const openContactModal = useUIStore((state) => state.openContactModal)
   const workspace = useWorkspaceStore((state) => state.workspace)
   const { data, isLoading, isError } = useContacts()
+  const currentMember = useCurrentMember()
+  const canEditContacts =
+    !currentMember ||
+    currentMember.isOwner ||
+    currentMember.permissions.some(
+      (p) => p === 'CONTACT_CREATE' || p === 'CONTACT_UPDATE' || p === 'CONTACT_DELETE',
+    )
   const bulkDelete = useBulkDeleteContacts()
   const contacts = data?.data ?? []
 
@@ -240,6 +248,7 @@ export default function ContactsPage() {
         onToggleSelectAll={handleToggleSelectAll}
         isLoading={isLoading}
         isError={isError}
+        canEdit={canEditContacts}
       />
 
       {/* Pagination */}

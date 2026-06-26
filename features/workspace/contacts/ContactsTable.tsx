@@ -28,6 +28,7 @@ interface ContactsTableProps {
   onToggleSelectAll: () => void
   isLoading: boolean
   isError: boolean
+  canEdit?: boolean
 }
 
 export default function ContactsTable({
@@ -37,6 +38,7 @@ export default function ContactsTable({
   onToggleSelectAll,
   isLoading,
   isError,
+  canEdit = true,
 }: ContactsTableProps) {
   const router = useRouter()
   const workspace = useWorkspaceStore((s) => s.workspace)
@@ -68,14 +70,16 @@ export default function ContactsTable({
         <table className="w-full">
           <thead>
             <tr style={{ borderBottom: '1px solid #f3f4f6' }}>
-              <th className="px-4 py-3.5 w-10">
-                <input
-                  type="checkbox"
-                  checked={allSelected}
-                  onChange={onToggleSelectAll}
-                  className="rounded border-gray-300 cursor-pointer accent-[#2E9E52]"
-                />
-              </th>
+              {canEdit && (
+                <th className="px-4 py-3.5 w-10">
+                  <input
+                    type="checkbox"
+                    checked={allSelected}
+                    onChange={onToggleSelectAll}
+                    className="rounded border-gray-300 cursor-pointer accent-[#2E9E52]"
+                  />
+                </th>
+              )}
               <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: '#9ca3af' }}>
                 NAME
               </th>
@@ -94,7 +98,7 @@ export default function ContactsTable({
               <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: '#9ca3af' }}>
                 LAST INTERACTION
               </th>
-              <th className="px-4 py-3.5 w-10" />
+              {canEdit && <th className="px-4 py-3.5 w-10" />}
             </tr>
           </thead>
           <tbody>
@@ -118,14 +122,16 @@ export default function ContactsTable({
                     if (workspace) router.push(`/${workspace.id}/contacts/${contact.id}`)
                   }}
                 >
-                  <td className="px-4 py-3.5 w-10" onClick={(e) => e.stopPropagation()}>
-                    <input
-                      type="checkbox"
-                      checked={isSelected}
-                      onChange={() => onToggleSelect(contact.id)}
-                      className="rounded border-gray-300 cursor-pointer accent-[#2E9E52]"
-                    />
-                  </td>
+                  {canEdit && (
+                    <td className="px-4 py-3.5 w-10" onClick={(e) => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => onToggleSelect(contact.id)}
+                        className="rounded border-gray-300 cursor-pointer accent-[#2E9E52]"
+                      />
+                    </td>
+                  )}
                   <td className="px-4 py-3.5">
                     <div className="flex items-center gap-3 min-w-0">
                       <div
@@ -173,9 +179,11 @@ export default function ContactsTable({
                   <td className="px-4 py-3.5" style={{ fontSize: 13, color: '#9ca3af', whiteSpace: 'nowrap' }}>
                     {contact.lastInteraction}
                   </td>
-                  <td className="px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
-                    {contact.rawContact && <ContactActions contact={contact.rawContact} />}
-                  </td>
+                  {canEdit && (
+                    <td className="px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
+                      {contact.rawContact && <ContactActions contact={contact.rawContact} />}
+                    </td>
+                  )}
                 </tr>
               )
             })}
