@@ -17,6 +17,7 @@ import { useContact, useDeleteContact } from '@/lib/hooks/useContacts'
 import { useUIStore } from '@/lib/stores/ui.store'
 import { useCurrentMember } from '@/lib/hooks/useTeams'
 import { timeAgo, initials } from '@/lib/utils'
+import { WhatsAppButton } from '@/components/ui/whatsapp-button'
 
 function ContactSkeleton() {
   return (
@@ -118,8 +119,15 @@ export default function ContactDetailPage() {
           Back to contacts
         </button>
 
-        {contact && (canUpdate || canDelete) && (
+        {contact && (contact.phone || canUpdate || canDelete) && (
           <div className="flex items-center gap-2">
+            {contact.phone && (
+              <WhatsAppButton
+                phone={contact.phone}
+                contactName={displayName}
+                variant="full"
+              />
+            )}
             {canUpdate && (
               <button
                 onClick={() => openEditContact(contact)}

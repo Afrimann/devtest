@@ -128,10 +128,44 @@ export default function ContactsToolbar({
       {/* Bulk action bar */}
       {selectedCount > 0 && (
         <div
-          className="flex items-center justify-between rounded-xl px-4 py-2.5 flex-wrap gap-2"
+          className="rounded-xl px-4 py-3"
           style={{ backgroundColor: "#f0fdf4", border: "1px solid #bbf7d0" }}
         >
-          <div className="flex items-center gap-3 flex-wrap">
+          {/* Mobile layout: count + clear on one row, actions scroll below */}
+          <div className="sm:hidden">
+            <div className="flex items-center justify-between mb-2.5">
+              <div className="flex items-center gap-2">
+                <div
+                  className="rounded-full shrink-0"
+                  style={{ width: 8, height: 8, backgroundColor: "#1A7A3C" }}
+                />
+                <span style={{ fontSize: 14, color: "#166534", fontWeight: 500 }}>
+                  {selectedCount} contact{selectedCount !== 1 ? "s" : ""} selected
+                </span>
+              </div>
+              <button
+                onClick={onClearSelection}
+                className="flex items-center gap-1 text-[12px] font-medium"
+                style={{ color: "#6b7280" }}
+              >
+                <X size={13} />
+                Clear
+              </button>
+            </div>
+            <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-hide">
+              {canUpdate && <BulkBtn>Assign Missionary</BulkBtn>}
+              {canUpdate && <BulkBtn>Change Stage</BulkBtn>}
+              <BulkBtn>Export Selected</BulkBtn>
+              {canDelete && (
+                <BulkBtn danger onClick={onBulkDelete} disabled={isBulkDeleting}>
+                  {isBulkDeleting ? "Deleting…" : "Delete"}
+                </BulkBtn>
+              )}
+            </div>
+          </div>
+
+          {/* Desktop layout: single row */}
+          <div className="hidden sm:flex sm:items-center sm:justify-between sm:gap-2 sm:flex-wrap">
             <div className="flex items-center gap-2">
               <div
                 className="rounded-full shrink-0"
@@ -141,28 +175,27 @@ export default function ContactsToolbar({
                 {selectedCount} contact{selectedCount !== 1 ? "s" : ""} selected
               </span>
             </div>
+            <div className="flex items-center gap-2 flex-wrap">
+              {canUpdate && <BulkBtn>Assign Missionary</BulkBtn>}
+              {canUpdate && <BulkBtn>Change Stage</BulkBtn>}
+              <BulkBtn>Export Selected</BulkBtn>
+              {canDelete && (
+                <BulkBtn danger onClick={onBulkDelete} disabled={isBulkDeleting}>
+                  {isBulkDeleting ? "Deleting…" : "Delete"}
+                </BulkBtn>
+              )}
+            </div>
+            <button
+              onClick={onClearSelection}
+              className="flex items-center gap-1 text-[12px] font-medium transition-colors duration-150"
+              style={{ color: "#1A7A3C" }}
+              onMouseEnter={(e) => (e.currentTarget.style.color = "#374151")}
+              onMouseLeave={(e) => (e.currentTarget.style.color = "#6b7280")}
+            >
+              <X size={13} />
+              Clear selection
+            </button>
           </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            {canUpdate && <BulkBtn>Assign Missionary</BulkBtn>}
-            {canUpdate && <BulkBtn>Change Stage</BulkBtn>}
-            <BulkBtn>Export Selected</BulkBtn>
-            {canDelete && (
-              <BulkBtn danger onClick={onBulkDelete} disabled={isBulkDeleting}>
-                {isBulkDeleting ? 'Deleting…' : 'Delete'}
-              </BulkBtn>
-            )}
-          </div>
-
-          <button
-            onClick={onClearSelection}
-            className="flex items-center gap-1 text-[12px] font-medium transition-colors duration-150"
-            style={{ color: "#1A7A3C" }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = "#374151")}
-            onMouseLeave={(e) => (e.currentTarget.style.color = "#6b7280")}
-          >
-            <X size={13} />
-            Clear selection
-          </button>
         </div>
       )}
     </div>

@@ -22,19 +22,11 @@ interface ContactsStatsProps {
 export default function ContactsStats({ stats, isLoading }: ContactsStatsProps) {
   if (isLoading) {
     return (
-      <div className="flex items-center overflow-x-auto scrollbar-hide">
+      <div className="grid grid-cols-3 gap-x-4 gap-y-3 sm:flex sm:items-center sm:overflow-x-auto sm:scrollbar-hide sm:gap-8">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="flex items-center shrink-0">
-            {i > 0 && (
-              <div
-                className="shrink-0"
-                style={{ width: 1, height: 36, backgroundColor: 'var(--color-border)', margin: '0 20px' }}
-              />
-            )}
-            <div className="flex flex-col gap-1.5">
-              <div className="rounded animate-pulse bg-surface-hover" style={{ width: 32, height: 22 }} />
-              <div className="rounded animate-pulse bg-surface-hover" style={{ width: 72, height: 11 }} />
-            </div>
+          <div key={i} className="flex flex-col gap-1.5">
+            <div className="rounded animate-pulse bg-surface-hover" style={{ width: 32, height: 22 }} />
+            <div className="rounded animate-pulse bg-surface-hover" style={{ width: 72, height: 11 }} />
           </div>
         ))}
       </div>
@@ -42,20 +34,18 @@ export default function ContactsStats({ stats, isLoading }: ContactsStatsProps) 
   }
 
   return (
-    <div className="flex items-center gap-8 justify-between overflow-x-auto scrollbar-hide">
+    <div className="grid grid-cols-3 gap-x-4 gap-y-3 sm:flex sm:items-center sm:overflow-x-auto sm:scrollbar-hide sm:justify-between sm:gap-8">
       {stats.map((s) => (
-        <div key={s.label} className="flex items-center shrink-0">
-          <div className="flex flex-col">
-            <span
-              className="font-bold leading-none"
-              style={{ fontSize: 22, color: STAT_COLORS[s.label] ?? 'var(--color-heading)' }}
-            >
-              {s.value}
-            </span>
-            <span className="text-sm font-medium text-muted-foreground" style={{ marginTop: 3 }}>
-              {s.label}
-            </span>
-          </div>
+        <div key={s.label} className="flex flex-col">
+          <span
+            className="font-bold leading-none"
+            style={{ fontSize: 22, color: STAT_COLORS[s.label] ?? 'var(--color-heading)' }}
+          >
+            {s.value}
+          </span>
+          <span className="text-sm font-medium text-muted-foreground" style={{ marginTop: 3 }}>
+            {s.label}
+          </span>
         </div>
       ))}
     </div>

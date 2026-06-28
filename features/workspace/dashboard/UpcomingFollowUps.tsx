@@ -1,16 +1,18 @@
 import { ArrowUpRight } from "lucide-react";
+import { WhatsAppButton } from "@/components/ui/whatsapp-button";
 
 interface FollowUp {
   task: string;
   person: string;
   date: string;
+  phone?: string;
 }
 
 const followUps: FollowUp[] = [
-  { task: "Invite to service", person: "Michael Dlamini", date: "May 22" },
-  { task: "Pray together", person: "Joseph Banda", date: "May 24" },
+  { task: "Invite to service", person: "Michael Dlamini", date: "May 22", phone: "08012345678" },
+  { task: "Pray together", person: "Joseph Banda", date: "May 24", phone: "08023456789" },
   { task: "Send Bible passage", person: "Ruth Achieng", date: "May 25" },
-  { task: "Pray together", person: "Hannah Osei", date: "May 25" },
+  { task: "Pray together", person: "Hannah Osei", date: "May 25", phone: "07034567890" },
   { task: "Home visit", person: "Lydia Ofori", date: "May 25" },
 ];
 
@@ -52,12 +54,17 @@ export default function UpcomingFollowUps() {
                 {item.person}
               </p>
             </div>
-            <p
-              className="font-medium shrink-0 ml-4"
-              style={{ fontSize: 13, color: "#9ca3af" }}
-            >
-              {item.date}
-            </p>
+            <div className="flex items-center gap-2 shrink-0 ml-4">
+              {item.phone && (
+                <WhatsAppButton phone={item.phone} contactName={item.person} variant="icon" />
+              )}
+              <p
+                className="font-medium"
+                style={{ fontSize: 13, color: "#9ca3af" }}
+              >
+                {item.date}
+              </p>
+            </div>
           </div>
         ))}
       </div>
