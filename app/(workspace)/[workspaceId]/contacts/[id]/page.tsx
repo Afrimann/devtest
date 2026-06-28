@@ -17,7 +17,6 @@ import { useContact, useDeleteContact } from '@/lib/hooks/useContacts'
 import { useUIStore } from '@/lib/stores/ui.store'
 import { useCurrentMember } from '@/lib/hooks/useTeams'
 import { timeAgo, initials } from '@/lib/utils'
-import EditContactModal from '@/features/workspace/contacts/EditContactModal'
 
 function ContactSkeleton() {
   return (
@@ -78,10 +77,10 @@ export default function ContactDetailPage() {
   const { data, isLoading, isError } = useContact(id, workspaceId)
   const deleteContact = useDeleteContact(workspaceId)
   const openEditContact = useUIStore((state) => state.openEditContact)
-  const currentMember = useCurrentMember()
-  const isOwnerOrNoData = !currentMember || currentMember.isOwner
-  const canUpdate = isOwnerOrNoData || currentMember.permissions.includes('CONTACT_UPDATE')
-  const canDelete = isOwnerOrNoData || currentMember.permissions.includes('CONTACT_DELETE')
+  const { member: currentMember, isLoading: memberLoading } = useCurrentMember()
+  const isOwner = !memberLoading && (!currentMember || currentMember.isOwner)
+  const canUpdate = isOwner || (!memberLoading && !!currentMember?.permissions.includes('CONTACT_UPDATE'))
+  const canDelete = isOwner || (!memberLoading && !!currentMember?.permissions.includes('CONTACT_DELETE'))
 
   const contact = data?.data
 
@@ -338,7 +337,6 @@ export default function ContactDetailPage() {
         </motion.div>
       )}
 
-      <EditContactModal />
     </div>
     </div>
   )

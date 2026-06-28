@@ -3,7 +3,6 @@ import { NextRequest, NextResponse } from "next/server";
 // Routes anyone can visit without a token
 const PUBLIC_PATHS = [
   "/",
-  "/delete",
   "/auth",
   "/auth/login",
   "/auth/signup",

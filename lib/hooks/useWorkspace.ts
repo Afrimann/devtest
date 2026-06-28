@@ -1,6 +1,7 @@
 'use client'
 
-import { useQuery, useMutation } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { workspaceRepository } from '@/lib/repositories/workspace.repository'
@@ -8,6 +9,18 @@ import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { useAuthStore } from '@/lib/stores/auth.store'
 import { HttpError } from '@/lib/types/api.types'
 import type { Workspace } from '@/lib/types/auth.types'
+
+function useAuthStoreHydrated() {
+  const [hydrated, setHydrated] = useState(() => useAuthStore.persist.hasHydrated())
+  useEffect(() => {
+    if (useAuthStore.persist.hasHydrated()) {
+      setHydrated(true)
+      return
+    }
+    return useAuthStore.persist.onFinishHydration(() => setHydrated(true))
+  }, [])
+  return hydrated
+}
 
 function setOnboardingCookie() {
   document.cookie = 'onboarding_done=1; path=/; max-age=31536000; SameSite=Lax'
@@ -53,8 +66,9 @@ export async function resolveWorkspaces(
 // Used on the select-workspace page to list all available workspaces.
 export function useWorkspaces() {
   const token = useAuthStore((state) => state.accessToken)
+  const hydrated = useAuthStoreHydrated()
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ['workspaces'],
     queryFn: async () => {
       const [owned, joined] = await Promise.all([
@@ -63,9 +77,11 @@ export function useWorkspaces() {
       ])
       return [...owned.data, ...joined.data]
     },
-    enabled: !!token,
+    enabled: hydrated && !!token,
     staleTime: 2 * 60 * 1000,
   })
+
+  return { ...query, isLoading: !hydrated || query.isLoading }
 }
 
 // Silently keeps the Zustand workspace store in sync with the server.
@@ -74,24 +90,12 @@ export function useWorkspaceSync() {
   const { workspace, setWorkspace, clearWorkspace } = useWorkspaceStore()
   const router = useRouter()
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ['workspace', workspace?.id],
     queryFn: async () => {
-      try {
-        const res = await workspaceRepository.getById(workspace!.id)
-        setWorkspace(res.data)
-        return res.data
-      } catch (error) {
-        if (error instanceof HttpError && (error.statusCode === 404 || error.statusCode === 403)) {
-          clearWorkspace()
-          document.cookie = 'workspace_id=; path=/; max-age=0'
-          document.cookie = 'onboarding_done=; path=/; max-age=0'
-          toast.error('This workspace no longer exists.')
-          router.replace('/auth/select-workspace')
-          return null
-        }
-        throw error
-      }
+      const token = useAuthStore.getState().accessToken
+      const res = await workspaceRepository.getById(workspace!.id, token ?? undefined)
+      return res.data
     },
     enabled: !!workspace?.id,
     staleTime: 2 * 60 * 1000,
@@ -99,21 +103,42 @@ export function useWorkspaceSync() {
       !(error instanceof HttpError && (error.statusCode === 404 || error.statusCode === 403)) &&
       failureCount < 1,
   })
+
+  useEffect(() => {
+    if (query.data) setWorkspace(query.data)
+  }, [query.data, setWorkspace])
+
+  useEffect(() => {
+    if (!query.error) return
+    if (query.error instanceof HttpError && (query.error.statusCode === 404 || query.error.statusCode === 403)) {
+      clearWorkspace()
+      document.cookie = 'workspace_id=; path=/; max-age=0'
+      document.cookie = 'onboarding_done=; path=/; max-age=0'
+      toast.error('This workspace no longer exists.')
+      router.replace('/auth/select-workspace')
+    }
+  }, [query.error, clearWorkspace, router])
+
+  return query
 }
 
 export function useDeleteWorkspace() {
   const router = useRouter()
+  const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (workspaceId: string) => workspaceRepository.deleteWorkspace(workspaceId),
+    mutationFn: (workspaceId: string) => {
+      const token = useAuthStore.getState().accessToken!
+      return workspaceRepository.deleteWorkspace(workspaceId, token)
+    },
     onSuccess: async () => {
       useWorkspaceStore.getState().clearWorkspace()
+      queryClient.removeQueries({ queryKey: ['workspaces'] })
       document.cookie = 'workspace_id=; path=/; max-age=0'
       document.cookie = 'onboarding_done=; path=/; max-age=0'
       toast.success('Workspace deleted.')
       const { accessToken } = useAuthStore.getState()
       try {
-        // Routes to the next workspace if one exists, or /auth/workspace to create a new one.
         await resolveWorkspaces(accessToken!, router, '/auth/workspace')
       } catch {
         router.push('/auth/workspace')

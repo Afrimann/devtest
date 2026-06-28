@@ -68,10 +68,10 @@ export function MemberCard({
 
   const workspace = useWorkspaceStore((state) => state.workspace);
   const { mutate: removeMember, isPending: removing } = useRemoveMember(workspace?.id ?? "");
-  const self = useCurrentMember();
-  const selfIsPrivileged = !self || self.isOwner;
-  const canAssignPermissions = selfIsPrivileged || self.permissions.includes("MEMBER_ASSIGN_PERMISSIONS");
-  const canRemove = selfIsPrivileged || self.permissions.includes("MEMBER_REMOVE");
+  const { member: self, isLoading: selfLoading } = useCurrentMember();
+  const selfIsPrivileged = !selfLoading && (!self || self.isOwner);
+  const canAssignPermissions = selfIsPrivileged || (!selfLoading && !!self?.permissions.includes("MEMBER_ASSIGN_PERMISSIONS"));
+  const canRemove = selfIsPrivileged || (!selfLoading && !!self?.permissions.includes("MEMBER_REMOVE"));
   const nameParts = member.name.split(" ");
   const abbr = initials(nameParts[0], nameParts[nameParts.length - 1]);
   const colorSet = avatarPalette[index % avatarPalette.length];

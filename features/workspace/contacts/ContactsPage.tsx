@@ -52,11 +52,11 @@ export default function ContactsPage() {
   const openContactModal = useUIStore((state) => state.openContactModal)
   const workspace = useWorkspaceStore((state) => state.workspace)
   const { data, isLoading, isError } = useContacts()
-  const currentMember = useCurrentMember()
-  const isOwnerOrNoData = !currentMember || currentMember.isOwner
-  const canCreate = isOwnerOrNoData || currentMember.permissions.includes('CONTACT_CREATE')
-  const canUpdate = isOwnerOrNoData || currentMember.permissions.includes('CONTACT_UPDATE')
-  const canDelete = isOwnerOrNoData || currentMember.permissions.includes('CONTACT_DELETE')
+  const { member: currentMember, isLoading: memberLoading } = useCurrentMember()
+  const isOwner = !memberLoading && (!currentMember || currentMember.isOwner)
+  const canCreate = isOwner || (!memberLoading && !!currentMember?.permissions.includes('CONTACT_CREATE'))
+  const canUpdate = isOwner || (!memberLoading && !!currentMember?.permissions.includes('CONTACT_UPDATE'))
+  const canDelete = isOwner || (!memberLoading && !!currentMember?.permissions.includes('CONTACT_DELETE'))
   const canEditContacts = canUpdate || canDelete
   const bulkDelete = useBulkDeleteContacts()
   const contacts = data?.data ?? []
@@ -183,6 +183,7 @@ export default function ContactsPage() {
           )}
           {canCreate && (
             <button
+              data-testid="create-contact-btn"
               onClick={openContactModal}
               className="flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold text-white transition-all duration-150"
               style={{ backgroundColor: '#1A7A3C' }}
