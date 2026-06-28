@@ -122,11 +122,10 @@ export default function MorePage() {
   const params = useParams<{ workspaceId: string }>()
   const sections = buildSections(params.workspaceId)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
-  const currentMember = useCurrentMember()
+  const { member: currentMember, isLoading: memberLoading } = useCurrentMember()
   const canDeleteWorkspace =
-    !currentMember ||
-    currentMember.isOwner ||
-    currentMember.permissions.includes('WORKSPACE_DELETE')
+    !memberLoading &&
+    (!currentMember || currentMember.isOwner || currentMember.permissions.includes('WORKSPACE_DELETE'))
 
   const initials = user?.email
     ? user.email.split('@')[0].split('.').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2)

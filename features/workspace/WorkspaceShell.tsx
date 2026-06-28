@@ -41,11 +41,11 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
   useWorkspaceSync()
 
   useEffect(() => {
-    if (useAuthStore.persist.hasHydrated()) {
+    if (useAuthStore.persist?.hasHydrated()) {
       setStoreHydrated(true)
       return
     }
-    return useAuthStore.persist.onFinishHydration(() => setStoreHydrated(true))
+    return useAuthStore.persist?.onFinishHydration(() => setStoreHydrated(true))
   }, [])
 
   useEffect(() => {

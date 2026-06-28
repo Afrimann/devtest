@@ -8,9 +8,9 @@ export const workspaceRepository = {
   getJoined: (token: string) =>
     apiRequest<WorkspaceListResponse>('/api/workspaces/joined', { token }),
 
-  getById: (workspaceId: string) =>
-    apiRequest<WorkspaceSetupResponse>(`/api/workspaces/${workspaceId}`),
+  getById: (workspaceId: string, token?: string) =>
+    apiRequest<WorkspaceSetupResponse>(`/api/workspaces/${workspaceId}`, token ? { token } : {}),
 
-  deleteWorkspace: (workspaceId: string) =>
-    apiRequest<void>(`/api/workspaces/${workspaceId}`, { method: 'DELETE' }),
+  deleteWorkspace: (workspaceId: string, token: string) =>
+    apiRequest<void>(`/api/workspaces/${workspaceId}`, { method: 'DELETE', token }),
 }

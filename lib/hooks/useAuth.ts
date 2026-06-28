@@ -35,7 +35,7 @@ async function consumePendingInvite(authToken: string): Promise<string | null> {
   try {
     const res = await teamRepository.acceptInvite(inviteToken, "accept", authToken);
     const wsId = res.data.workspaceId;
-    const wsRes = await workspaceRepository.getById(wsId);
+    const wsRes = await workspaceRepository.getById(wsId, authToken);
     useWorkspaceStore.getState().setWorkspace(wsRes.data);
     document.cookie = `workspace_id=${wsId}; path=/; max-age=31536000; SameSite=Lax`;
     return wsId;
@@ -431,32 +431,3 @@ export function useCreateWorkspace() {
   });
 }
 
-export function useDeleteAllUsers() {
-  const router = useRouter();
-  return useMutation({
-    mutationFn: () => apiRequest("/api/auth/users/all", { method: "DELETE" }),
-    onSuccess: () => {
-      router.replace("/auth/signup");
-    },
-    onError: (error) => {
-      toast.error(
-        getErrorMessage(error, "Could not delete users. Please try again"),
-      );
-    },
-  });
-}
-
-export function useDeleteUser() {
-  const router = useRouter();
-  return useMutation({
-    mutationFn: (ids: string[]) => apiRequest("/api/auth/users", { method: "DELETE", body: { ids } }),
-    onSuccess: () => {
-      router.replace("/auth/signup");
-    },
-    onError: (error) => {
-      toast.error(
-        getErrorMessage(error, "Could not delete users. Please try again"),
-      );
-    },
-  });
-}

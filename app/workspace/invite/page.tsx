@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import Link from "next/link";
@@ -16,7 +16,16 @@ function InviteInner() {
   const router = useRouter();
   const token = searchParams.get("token");
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const [hydrated, setHydrated] = useState(() => useAuthStore.persist?.hasHydrated() ?? false);
   const acceptInvite = useAcceptInvite();
+
+  useEffect(() => {
+    if (useAuthStore.persist?.hasHydrated()) {
+      setHydrated(true);
+      return;
+    }
+    return useAuthStore.persist?.onFinishHydration(() => setHydrated(true));
+  }, []);
   const accepted = useRef(false);
   const [done, setDone] = useState(false);
   const [declined, setDeclined] = useState(false);
@@ -77,7 +86,7 @@ function InviteInner() {
           <h2 className="text-xl font-semibold text-gray-900 mb-2">You&apos;re in!</h2>
           <p className="text-sm text-gray-400">Redirecting you to your workspace…</p>
         </>
-      ) : !isAuthenticated ? (
+      ) : !hydrated || !isAuthenticated ? (
         <>
           <h2 className="text-xl font-semibold text-gray-900 mb-2">Workspace invitation</h2>
           <p className="text-sm text-gray-400 mb-6">

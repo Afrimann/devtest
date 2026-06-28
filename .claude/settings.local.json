@@ -16,7 +16,9 @@
       "mcp__figma__get_design_context",
       "mcp__claude_ai_Figma__get_design_context",
       "mcp__claude_ai_Figma__get_screenshot",
-      "Bash(dir \"c:\\\\Users\\\\machine\\\\harvest-track\\\\app\\\\\\(workspace\\)\\\\[workspaceId]\\\\\")"
+      "Bash(dir \"c:\\\\Users\\\\machine\\\\harvest-track\\\\app\\\\\\(workspace\\)\\\\[workspaceId]\\\\\")",
+      "Bash(xargs grep -l \"workspace.*name\\\\|workspace.*settings\\\\|workspace.*update\")",
+      "Bash(git add *)"
     ],
     "additionalDirectories": [
       "c:\\Users\\machine\\harvest-track\\app\\(workspace)\\workspace\\contacts\\[id]"

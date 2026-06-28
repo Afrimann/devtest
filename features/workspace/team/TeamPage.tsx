@@ -31,10 +31,10 @@ export default function TeamPage() {
   const { data: membersData, isLoading: membersLoading } = useMembers(
     workspace?.id,
   );
-  const currentMember = useCurrentMember();
+  const { member: currentMember, isLoading: memberLoading } = useCurrentMember();
   const canInvite =
-    currentMember?.isOwner ||
-    currentMember?.permissions.includes("MEMBER_INVITE");
+    !memberLoading &&
+    (currentMember?.isOwner || currentMember?.permissions.includes("MEMBER_INVITE"));
 
   const members: TeamMember[] = useMemo(
     () =>
