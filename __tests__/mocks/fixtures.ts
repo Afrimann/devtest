@@ -1,5 +1,5 @@
 import type { Workspace } from '@/lib/types/auth.types'
-import type { User } from '@/lib/types/api.types'
+import type { User } from '@/lib/types/auth.types'
 import type { Contact } from '@/lib/types/contact.types'
 import type { WorkspaceMember } from '@/lib/types/team.types'
 

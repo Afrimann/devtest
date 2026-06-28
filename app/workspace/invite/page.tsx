@@ -16,15 +16,15 @@ function InviteInner() {
   const router = useRouter();
   const token = searchParams.get("token");
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const [hydrated, setHydrated] = useState(() => useAuthStore.persist.hasHydrated());
+  const [hydrated, setHydrated] = useState(() => useAuthStore.persist?.hasHydrated() ?? false);
   const acceptInvite = useAcceptInvite();
 
   useEffect(() => {
-    if (useAuthStore.persist.hasHydrated()) {
+    if (useAuthStore.persist?.hasHydrated()) {
       setHydrated(true);
       return;
     }
-    return useAuthStore.persist.onFinishHydration(() => setHydrated(true));
+    return useAuthStore.persist?.onFinishHydration(() => setHydrated(true));
   }, []);
   const accepted = useRef(false);
   const [done, setDone] = useState(false);

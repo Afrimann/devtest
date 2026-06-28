@@ -11,13 +11,13 @@ import { HttpError } from '@/lib/types/api.types'
 import type { Workspace } from '@/lib/types/auth.types'
 
 function useAuthStoreHydrated() {
-  const [hydrated, setHydrated] = useState(() => useAuthStore.persist.hasHydrated())
+  const [hydrated, setHydrated] = useState(() => useAuthStore.persist?.hasHydrated() ?? false)
   useEffect(() => {
-    if (useAuthStore.persist.hasHydrated()) {
+    if (useAuthStore.persist?.hasHydrated()) {
       setHydrated(true)
       return
     }
-    return useAuthStore.persist.onFinishHydration(() => setHydrated(true))
+    return useAuthStore.persist?.onFinishHydration(() => setHydrated(true))
   }, [])
   return hydrated
 }

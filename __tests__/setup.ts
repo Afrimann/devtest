@@ -10,7 +10,7 @@ afterAll(() => server.close())
 // Mock next/navigation — components use these but we don't need real routing in unit tests
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
-  usePathname: () => `/${import.meta.env.NEXT_PUBLIC_API_URL ?? ''}/dashboard`,
+  usePathname: () => '/ws-test-123/dashboard',
   useParams: () => ({ workspaceId: 'ws-test-123', id: 'c-1' }),
   useSearchParams: () => new URLSearchParams(),
 }))
