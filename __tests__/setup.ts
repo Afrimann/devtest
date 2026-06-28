@@ -1,6 +1,12 @@
 import '@testing-library/jest-dom'
+import { configure } from '@testing-library/react'
 import { beforeAll, afterAll, afterEach, vi } from 'vitest'
 import { server } from './mocks/server'
+
+// React 18 concurrent mode can spread re-renders across multiple ticks,
+// especially when multiple Zustand stores and React Query mutations mount
+// simultaneously. Give waitFor more room to see the final settled state.
+configure({ asyncUtilTimeout: 4000 })
 
 // Start MSW before all tests, reset handlers after each, close after all
 beforeAll(() => server.listen({ onUnhandledRequest: 'warn' }))

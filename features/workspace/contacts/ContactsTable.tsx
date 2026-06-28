@@ -7,6 +7,7 @@ import StatusBadge from './StatusBadge'
 import SourceTag from './SourceTag'
 import { ContactActions } from './ContactActions'
 import type { Contact } from '@/lib/types/contact.types'
+import { WhatsAppButton } from '@/components/ui/whatsapp-button'
 
 export interface TableContact {
   id: string
@@ -48,8 +49,17 @@ export default function ContactsTable({
   const workspace = useWorkspaceStore((s) => s.workspace)
   const allSelected = contacts.length > 0 && selectedIds.size === contacts.length
 
+  function navigate(contact: TableContact) {
+    if (workspace) router.push(`/${workspace.id}/contacts/${contact.id}`)
+  }
+
   if (isLoading) {
-    return <ContactsTableSkeleton />
+    return (
+      <>
+        <div className="sm:hidden"><MobileContactsSkeleton /></div>
+        <div className="hidden sm:block"><ContactsTableSkeleton /></div>
+      </>
+    )
   }
 
   if (isError) {
@@ -69,137 +79,280 @@ export default function ContactsTable({
   }
 
   return (
-    <div className="bg-white rounded-2xl overflow-hidden" style={{ border: '1px solid #f0f0f0' }}>
-      <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead>
-            <tr style={{ borderBottom: '1px solid #f3f4f6' }}>
-              {canEdit && (
-                <th className="px-4 py-3.5 w-10">
-                  <input
-                    type="checkbox"
-                    checked={allSelected}
-                    onChange={onToggleSelectAll}
-                    className="rounded border-gray-300 cursor-pointer accent-[#2E9E52]"
-                  />
+    <>
+      {/* Mobile: card list */}
+      <div className="sm:hidden flex flex-col gap-2">
+        {contacts.map((contact) => (
+          <MobileContactCard
+            key={contact.id}
+            contact={contact}
+            isSelected={selectedIds.has(contact.id)}
+            onToggleSelect={() => onToggleSelect(contact.id)}
+            onNavigate={() => navigate(contact)}
+            canEdit={canEdit}
+            canUpdate={canUpdate}
+            canDelete={canDelete}
+          />
+        ))}
+      </div>
+
+      {/* Desktop: table */}
+      <div className="hidden sm:block bg-white rounded-2xl overflow-hidden" style={{ border: '1px solid #f0f0f0' }}>
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr style={{ borderBottom: '1px solid #f3f4f6' }}>
+                {canEdit && (
+                  <th className="px-4 py-3.5 w-10">
+                    <input
+                      type="checkbox"
+                      checked={allSelected}
+                      onChange={onToggleSelectAll}
+                      className="rounded border-gray-300 cursor-pointer accent-[#2E9E52]"
+                    />
+                  </th>
+                )}
+                <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: '#9ca3af' }}>
+                  NAME
                 </th>
-              )}
-              <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: '#9ca3af' }}>
-                NAME
-              </th>
-              <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: '#9ca3af' }}>
-                PHONE
-              </th>
-              <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: '#9ca3af' }}>
-                STAGE
-              </th>
-              <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: '#9ca3af' }}>
-                SOURCE
-              </th>
-              <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: '#9ca3af' }}>
-                EVANGELIST
-              </th>
-              <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: '#9ca3af' }}>
-                LAST INTERACTION
-              </th>
-              {canEdit && <th className="px-4 py-3.5 w-10" />}
-            </tr>
-          </thead>
-          <tbody>
-            {contacts.map((contact) => {
-              const isSelected = selectedIds.has(contact.id)
-              return (
-                <tr
-                  key={contact.id}
-                  className="transition-colors duration-100 cursor-pointer"
-                  style={{
-                    borderBottom: '1px solid #f3f4f6',
-                    backgroundColor: isSelected ? '#f0fdf4' : 'transparent',
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isSelected) e.currentTarget.style.backgroundColor = '#f9fafb'
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isSelected) e.currentTarget.style.backgroundColor = 'transparent'
-                  }}
-                  onClick={() => {
-                    if (workspace) router.push(`/${workspace.id}/contacts/${contact.id}`)
-                  }}
-                >
-                  {canEdit && (
-                    <td className="px-4 py-3.5 w-10" onClick={(e) => e.stopPropagation()}>
-                      <input
-                        type="checkbox"
-                        checked={isSelected}
-                        onChange={() => onToggleSelect(contact.id)}
-                        className="rounded border-gray-300 cursor-pointer accent-[#2E9E52]"
-                      />
-                    </td>
-                  )}
-                  <td className="px-4 py-3.5">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div
-                        className="flex items-center justify-center rounded-full font-bold shrink-0"
-                        style={{ width: 36, height: 36, backgroundColor: '#e8f5ee', color: '#2E9E52', fontSize: 12 }}
-                      >
-                        {contact.initials}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-semibold truncate" style={{ fontSize: 14, color: '#111827' }}>
-                          {contact.name}
-                        </p>
-                        {contact.city && (
-                          <p className="truncate" style={{ fontSize: 12, color: '#9ca3af' }}>
-                            {contact.city}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3.5" style={{ color: '#6b7280', fontSize: 14 }}>
-                    {contact.phone || '—'}
-                  </td>
-                  <td className="px-4 py-3.5">
-                    <StatusBadge stage={contact.stage} />
-                  </td>
-                  <td className="px-4 py-3.5">
-                    <SourceTag source={contact.source} />
-                  </td>
-                  <td className="px-4 py-3.5">
-                    {contact.evangelist ? (
-                      <div className="flex items-center gap-2">
+                <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: '#9ca3af' }}>
+                  PHONE
+                </th>
+                <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: '#9ca3af' }}>
+                  STAGE
+                </th>
+                <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: '#9ca3af' }}>
+                  SOURCE
+                </th>
+                <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: '#9ca3af' }}>
+                  EVANGELIST
+                </th>
+                <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: '#9ca3af' }}>
+                  LAST INTERACTION
+                </th>
+                {canEdit && <th className="px-4 py-3.5 w-10" />}
+              </tr>
+            </thead>
+            <tbody>
+              {contacts.map((contact) => {
+                const isSelected = selectedIds.has(contact.id)
+                return (
+                  <tr
+                    key={contact.id}
+                    className="transition-colors duration-100 cursor-pointer"
+                    style={{
+                      borderBottom: '1px solid #f3f4f6',
+                      backgroundColor: isSelected ? '#f0fdf4' : 'transparent',
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!isSelected) e.currentTarget.style.backgroundColor = '#f9fafb'
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!isSelected) e.currentTarget.style.backgroundColor = 'transparent'
+                    }}
+                    onClick={() => navigate(contact)}
+                  >
+                    {canEdit && (
+                      <td className="px-4 py-3.5 w-10" onClick={(e) => e.stopPropagation()}>
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => onToggleSelect(contact.id)}
+                          className="rounded border-gray-300 cursor-pointer accent-[#2E9E52]"
+                        />
+                      </td>
+                    )}
+                    <td className="px-4 py-3.5">
+                      <div className="flex items-center gap-3 min-w-0">
                         <div
                           className="flex items-center justify-center rounded-full font-bold shrink-0"
-                          style={{ width: 28, height: 28, backgroundColor: '#f3f4f6', color: '#6b7280', fontSize: 10 }}
+                          style={{ width: 36, height: 36, backgroundColor: '#e8f5ee', color: '#2E9E52', fontSize: 12 }}
                         >
-                          {initials(contact.evangelist)}
+                          {contact.initials}
                         </div>
-                        <span style={{ fontSize: 14, color: '#374151' }}>{contact.evangelist}</span>
+                        <div className="min-w-0">
+                          <p className="font-semibold truncate" style={{ fontSize: 14, color: '#111827' }}>
+                            {contact.name}
+                          </p>
+                          {contact.city && (
+                            <p className="truncate" style={{ fontSize: 12, color: '#9ca3af' }}>
+                              {contact.city}
+                            </p>
+                          )}
+                        </div>
                       </div>
-                    ) : (
-                      <span style={{ fontSize: 14, color: '#9ca3af' }}>—</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3.5" style={{ fontSize: 13, color: '#9ca3af', whiteSpace: 'nowrap' }}>
-                    {contact.lastInteraction}
-                  </td>
-                  {canEdit && (
-                    <td className="px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
-                      {contact.rawContact && (
-                        <ContactActions
-                          contact={contact.rawContact}
-                          canUpdate={canUpdate}
-                          canDelete={canDelete}
-                        />
+                    </td>
+                    <td className="px-4 py-3.5" style={{ color: '#6b7280', fontSize: 14 }}>
+                      {contact.phone || '—'}
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <StatusBadge stage={contact.stage} />
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <SourceTag source={contact.source} />
+                    </td>
+                    <td className="px-4 py-3.5">
+                      {contact.evangelist ? (
+                        <div className="flex items-center gap-2">
+                          <div
+                            className="flex items-center justify-center rounded-full font-bold shrink-0"
+                            style={{ width: 28, height: 28, backgroundColor: '#f3f4f6', color: '#6b7280', fontSize: 10 }}
+                          >
+                            {initials(contact.evangelist)}
+                          </div>
+                          <span style={{ fontSize: 14, color: '#374151' }}>{contact.evangelist}</span>
+                        </div>
+                      ) : (
+                        <span style={{ fontSize: 14, color: '#9ca3af' }}>—</span>
                       )}
                     </td>
-                  )}
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
+                    <td className="px-4 py-3.5" style={{ fontSize: 13, color: '#9ca3af', whiteSpace: 'nowrap' }}>
+                      {contact.lastInteraction}
+                    </td>
+                    {canEdit && (
+                      <td className="px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
+                        {contact.rawContact && (
+                          <ContactActions
+                            contact={contact.rawContact}
+                            canUpdate={canUpdate}
+                            canDelete={canDelete}
+                          />
+                        )}
+                      </td>
+                    )}
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
+    </>
+  )
+}
+
+// ─── Mobile card ────────────────────────────────────────────────────────────
+
+function MobileContactCard({
+  contact,
+  isSelected,
+  onToggleSelect,
+  onNavigate,
+  canEdit,
+  canUpdate,
+  canDelete,
+}: {
+  contact: TableContact
+  isSelected: boolean
+  onToggleSelect: () => void
+  onNavigate: () => void
+  canEdit: boolean
+  canUpdate: boolean
+  canDelete: boolean
+}) {
+  return (
+    <div
+      className="rounded-xl overflow-hidden cursor-pointer"
+      style={{
+        border: `1px solid ${isSelected ? '#bbf7d0' : '#f0f0f0'}`,
+        backgroundColor: isSelected ? '#f0fdf4' : '#ffffff',
+      }}
+      onClick={onNavigate}
+    >
+      {/* Identity row */}
+      <div className="flex items-center gap-3 px-4 pt-3.5 pb-3">
+        {canEdit && (
+          <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
+            <input
+              type="checkbox"
+              checked={isSelected}
+              onChange={onToggleSelect}
+              className="rounded border-gray-300 cursor-pointer accent-[#2E9E52]"
+            />
+          </div>
+        )}
+
+        <div
+          className="flex items-center justify-center rounded-full font-bold shrink-0"
+          style={{ width: 40, height: 40, backgroundColor: '#e8f5ee', color: '#2E9E52', fontSize: 13 }}
+        >
+          {contact.initials}
+        </div>
+
+        <div className="flex-1 min-w-0">
+          <p className="font-semibold truncate" style={{ fontSize: 14, color: '#111827' }}>
+            {contact.name}
+          </p>
+          <p style={{ fontSize: 13, color: '#6b7280', marginTop: 2 }}>
+            {contact.phone || '—'}
+          </p>
+        </div>
+
+        {canEdit && contact.rawContact && (
+          <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
+            <ContactActions
+              contact={contact.rawContact}
+              canUpdate={canUpdate}
+              canDelete={canDelete}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Metadata strip */}
+      <div
+        className="flex items-center justify-between gap-2 px-4 py-2.5"
+        style={{ borderTop: '1px solid #f3f4f6' }}
+      >
+        <div className="flex items-center gap-1.5 min-w-0">
+          <StatusBadge stage={contact.stage} />
+          <SourceTag source={contact.source} />
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          {contact.phone && (
+            <WhatsAppButton phone={contact.phone} contactName={contact.name} variant="icon" />
+          )}
+          <span style={{ fontSize: 12, color: '#9ca3af' }}>
+            {contact.lastInteraction}
+          </span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ─── Skeletons ───────────────────────────────────────────────────────────────
+
+function MobileContactsSkeleton() {
+  return (
+    <div className="flex flex-col gap-2">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div
+          key={i}
+          className="rounded-xl overflow-hidden"
+          style={{ border: '1px solid #f0f0f0', backgroundColor: '#ffffff' }}
+        >
+          <div className="flex items-center gap-3 px-4 pt-3.5 pb-3">
+            <div className="w-4 h-4 rounded animate-pulse bg-gray-100 shrink-0" />
+            <div className="rounded-full animate-pulse bg-gray-100 shrink-0" style={{ width: 40, height: 40 }} />
+            <div className="flex-1 flex flex-col gap-1.5">
+              <div className="rounded animate-pulse bg-gray-100" style={{ width: '55%', height: 14 }} />
+              <div className="rounded animate-pulse bg-gray-100" style={{ width: '35%', height: 13 }} />
+            </div>
+            <div className="rounded animate-pulse bg-gray-100 shrink-0" style={{ width: 28, height: 28 }} />
+          </div>
+          <div
+            className="flex items-center justify-between px-4 py-2.5"
+            style={{ borderTop: '1px solid #f3f4f6' }}
+          >
+            <div className="flex items-center gap-1.5">
+              <div className="rounded-full animate-pulse bg-gray-100" style={{ width: 86, height: 22 }} />
+              <div className="rounded-full animate-pulse bg-gray-100" style={{ width: 52, height: 22 }} />
+            </div>
+            <div className="rounded animate-pulse bg-gray-100" style={{ width: 48, height: 12 }} />
+          </div>
+        </div>
+      ))}
     </div>
   )
 }
@@ -233,7 +386,6 @@ function ContactsTableSkeleton() {
                 <td className="px-4 py-3.5 w-10">
                   <div className="w-4 h-4 rounded animate-pulse bg-gray-100" />
                 </td>
-                {/* Name */}
                 <td className="px-4 py-3.5">
                   <div className="flex items-center gap-3">
                     <div className="rounded-full animate-pulse bg-gray-100 shrink-0" style={{ width: 36, height: 36 }} />
@@ -243,30 +395,24 @@ function ContactsTableSkeleton() {
                     </div>
                   </div>
                 </td>
-                {/* Phone */}
                 <td className="px-4 py-3.5">
                   <div className="rounded animate-pulse bg-gray-100" style={{ width: 96, height: 13 }} />
                 </td>
-                {/* Stage pill */}
                 <td className="px-4 py-3.5">
                   <div className="rounded-full animate-pulse bg-gray-100" style={{ width: 90, height: 24 }} />
                 </td>
-                {/* Source chip */}
                 <td className="px-4 py-3.5">
                   <div className="rounded-full animate-pulse bg-gray-100" style={{ width: 52, height: 22 }} />
                 </td>
-                {/* Evangelist */}
                 <td className="px-4 py-3.5">
                   <div className="flex items-center gap-2">
                     <div className="rounded-full animate-pulse bg-gray-100 shrink-0" style={{ width: 28, height: 28 }} />
                     <div className="rounded animate-pulse bg-gray-100" style={{ width: 80, height: 13 }} />
                   </div>
                 </td>
-                {/* Last interaction */}
                 <td className="px-4 py-3.5">
                   <div className="rounded animate-pulse bg-gray-100" style={{ width: 64, height: 13 }} />
                 </td>
-                {/* Actions */}
                 <td className="px-4 py-3.5">
                   <div className="rounded animate-pulse bg-gray-100" style={{ width: 28, height: 28 }} />
                 </td>

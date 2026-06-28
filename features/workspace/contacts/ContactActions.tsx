@@ -19,7 +19,6 @@ export function ContactActions({ contact, canUpdate = true, canDelete = true }: 
   const [open, setOpen] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [pos, setPos] = useState({ top: 0, left: 0 })
-  const [mounted, setMounted] = useState(false)
   const btnRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   const router = useRouter()
@@ -27,7 +26,6 @@ export function ContactActions({ contact, canUpdate = true, canDelete = true }: 
   const openEditContact = useUIStore((state) => state.openEditContact)
   const workspace = useWorkspaceStore((state) => state.workspace)
 
-  useEffect(() => { setMounted(true) }, [])
 
   function openMenu() {
     if (!btnRef.current) return
@@ -161,7 +159,7 @@ export function ContactActions({ contact, canUpdate = true, canDelete = true }: 
         <MoreHorizontal size={16} />
       </button>
 
-      {mounted && open && createPortal(menu, document.body)}
+      {open && typeof document !== 'undefined' && createPortal(menu, document.body)}
     </>
   )
 }

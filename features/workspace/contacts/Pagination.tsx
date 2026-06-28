@@ -1,6 +1,13 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface PaginationProps {
   currentPage: number;
@@ -40,102 +47,96 @@ export default function Pagination({
     pages.push(totalPages);
   }
 
-  return (
-    <div className="flex items-center justify-between flex-wrap gap-3">
-      <div className="flex items-center gap-3">
-        <span style={{ fontSize: 13, color: "#6b7280" }}>
-          Showing {startIndex + 1}–{Math.min(endIndex, totalItems)} of{" "}
-          {totalItems} contacts
-        </span>
-      </div>
+  const RowsSelect = () => (
+    <Select
+      value={String(rowsPerPage)}
+      onValueChange={(v) => onRowsPerPageChange(Number(v))}
+    >
+      <SelectTrigger className="h-8 w-36 text-xs">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {[10, 25, 50, 100].map((n) => (
+          <SelectItem key={n} value={String(n)} className="text-xs">
+            Show {n} rows
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
 
-      <div className="flex items-center gap-1 ">
-        <div className="relative">
-          <select
-            value={rowsPerPage}
-            onChange={(e) => onRowsPerPageChange(Number(e.target.value))}
-            className="appearance-none rounded-lg border pl-3 pr-8 py-1.5 text-sm outline-none cursor-pointer transition-colors duration-150"
-            style={{
-              borderColor: "#e5e7eb",
-              color: "#374151",
-              backgroundColor: "#ffffff",
-            }}
+  const PageButtons = () => (
+    <>
+      <button
+        disabled={currentPage === 1}
+        onClick={() => onPageChange(currentPage - 1)}
+        className="flex items-center justify-center rounded-lg transition-colors duration-150 disabled:opacity-40"
+        style={{ width: 32, height: 32, border: "1px solid #e5e7eb", color: "#374151" }}
+      >
+        <ChevronLeft size={14} />
+      </button>
+
+      {pages.map((p, i) =>
+        p === "..." ? (
+          <span
+            key={`ellipsis-${i}`}
+            className="flex items-center justify-center"
+            style={{ width: 32, height: 32, color: "#9ca3af", fontSize: 14 }}
           >
-            {[10, 25, 50, 100].map((n) => (
-              <option key={n} value={n}>
-                Show: {n} rows
-              </option>
-            ))}
-          </select>
-          <ChevronRight
-            size={12}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none rotate-90"
-            style={{ color: "#9ca3af" }}
-          />
+            …
+          </span>
+        ) : (
+          <button
+            key={p}
+            onClick={() => onPageChange(p as number)}
+            className="flex items-center justify-center rounded-lg text-sm font-medium transition-colors duration-150"
+            style={
+              p === currentPage
+                ? { width: 32, height: 32, backgroundColor: "#1A7A3C", color: "#ffffff" }
+                : { width: 32, height: 32, border: "1px solid #e5e7eb", color: "#374151" }
+            }
+          >
+            {p}
+          </button>
+        ),
+      )}
+
+      <button
+        disabled={currentPage === totalPages}
+        onClick={() => onPageChange(currentPage + 1)}
+        className="flex items-center justify-center rounded-lg transition-colors duration-150 disabled:opacity-40"
+        style={{ width: 32, height: 32, border: "1px solid #e5e7eb", color: "#374151" }}
+      >
+        <ChevronRight size={14} />
+      </button>
+    </>
+  );
+
+  return (
+    <>
+      {/* Mobile: info + rows select on one line, page nav centred below */}
+      <div className="flex flex-col gap-3 sm:hidden">
+        <div className="flex items-center justify-between">
+          <span style={{ fontSize: 13, color: "#6b7280" }}>
+            Showing {startIndex + 1}–{Math.min(endIndex, totalItems)} of {totalItems}
+          </span>
+          <RowsSelect />
         </div>
-        <button
-          disabled={currentPage === 1}
-          onClick={() => onPageChange(currentPage - 1)}
-          className="flex items-center justify-center rounded-lg transition-colors duration-150 disabled:opacity-40"
-          style={{
-            width: 32,
-            height: 32,
-            border: "1px solid #e5e7eb",
-            color: "#374151",
-          }}
-        >
-          <ChevronLeft size={14} />
-        </button>
-
-        {pages.map((p, i) =>
-          p === "..." ? (
-            <span
-              key={`ellipsis-${i}`}
-              className="flex items-center justify-center"
-              style={{ width: 32, height: 32, color: "#9ca3af", fontSize: 14 }}
-            >
-              …
-            </span>
-          ) : (
-            <button
-              key={p}
-              onClick={() => onPageChange(p as number)}
-              className="flex items-center justify-center rounded-lg text-sm font-medium transition-colors duration-150"
-              style={
-                p === currentPage
-                  ? {
-                      width: 32,
-                      height: 32,
-                      backgroundColor: "#1A7A3C",
-                      color: "#ffffff",
-                    }
-                  : {
-                      width: 32,
-                      height: 32,
-                      border: "1px solid #e5e7eb",
-                      color: "#374151",
-                    }
-              }
-            >
-              {p}
-            </button>
-          ),
-        )}
-
-        <button
-          disabled={currentPage === totalPages}
-          onClick={() => onPageChange(currentPage + 1)}
-          className="flex items-center justify-center rounded-lg transition-colors duration-150 disabled:opacity-40"
-          style={{
-            width: 32,
-            height: 32,
-            border: "1px solid #e5e7eb",
-            color: "#374151",
-          }}
-        >
-          <ChevronRight size={14} />
-        </button>
+        <div className="flex items-center justify-center gap-1">
+          <PageButtons />
+        </div>
       </div>
-    </div>
+
+      {/* Desktop: single row */}
+      <div className="hidden sm:flex sm:items-center sm:justify-between">
+        <span style={{ fontSize: 13, color: "#6b7280" }}>
+          Showing {startIndex + 1}–{Math.min(endIndex, totalItems)} of {totalItems} contacts
+        </span>
+        <div className="flex items-center gap-1">
+          <RowsSelect />
+          <PageButtons />
+        </div>
+      </div>
+    </>
   );
 }
