@@ -59,7 +59,6 @@ export default function LandingPage() {
         <Hero />
         <Features />
         <HowItWorks />
-        <Pricing />
       </main>
       <Footer />
     </div>
