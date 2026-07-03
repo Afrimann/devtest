@@ -16,6 +16,7 @@ import {
   Wheat,
   CreditCard,
   Settings,
+  HelpCircle,
   type LucideIcon,
   LogOut,
   ChevronsUpDown,
@@ -63,6 +64,7 @@ function buildNavSections(workspaceId: string): NavSection[] {
       items: [
         { label: 'Team', icon: UserCheck, href: `${base}/team` },
         { label: 'Billing', icon: CreditCard, href: `${base}/billing` },
+        { label: 'Help & Support', icon: HelpCircle, href: `${base}/help` },
         { label: 'Settings', icon: Settings, href: `${base}/more` },
         { label: 'Signout', icon: LogOut, href: '/logout' },
       ],

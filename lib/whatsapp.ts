@@ -40,3 +40,48 @@ export function buildWhatsAppLink({
 
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`
 }
+
+export interface EventInviteLinkParams {
+  phone: string
+  contactName: string
+  evangelistName: string
+  churchName: string
+  eventName: string
+  date: string
+  time: string
+  location: string
+  /** Override the default template. Supports [Contact Name], [Evangelist Name], [Church Name], [Event Name], [Date], [Time], [Location]. */
+  templateText?: string
+}
+
+export const EVENT_INVITE_TEMPLATE_MAX_LENGTH = 200
+
+export const DEFAULT_EVENT_INVITE_TEMPLATE =
+  "Hi [Contact Name], this is [Evangelist Name] from [Church Name]. Join us for [Event Name] on [Date] at [Time] at [Location]. We'd love to have you with us!"
+
+export function renderEventInviteMessage({
+  contactName,
+  evangelistName,
+  churchName,
+  eventName,
+  date,
+  time,
+  location,
+  templateText = DEFAULT_EVENT_INVITE_TEMPLATE,
+}: Omit<EventInviteLinkParams, 'phone'>): string {
+  return templateText
+    .replace(/\[Contact Name\]/g, contactName)
+    .replace(/\[Evangelist Name\]/g, evangelistName)
+    .replace(/\[Church Name\]/g, churchName)
+    .replace(/\[Event Name\]/g, eventName)
+    .replace(/\[Date\]/g, date)
+    .replace(/\[Time\]/g, time)
+    .replace(/\[Location\]/g, location)
+    .trim()
+}
+
+export function buildEventInviteLink(params: EventInviteLinkParams): string {
+  const cleanPhone = sanitizePhone(params.phone)
+  const message = renderEventInviteMessage(params)
+  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`
+}

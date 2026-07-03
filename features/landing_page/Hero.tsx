@@ -70,7 +70,7 @@ function HeroContent() {
         </p>
       </motion.div>
 
-      {/* Primary CTAs */}
+      {/* Primary CTAs
       <motion.div
         className="flex flex-col sm:flex-row gap-3"
         variants={buttonVariants}
@@ -96,7 +96,7 @@ function HeroContent() {
         >
           See a public QR form
         </Link>
-      </motion.div>
+      </motion.div> */}
 
       {/* Social proof + download links */}
       <motion.div className="space-y-4 pt-1" variants={itemVariants}>

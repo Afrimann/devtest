@@ -17,6 +17,8 @@ const pageTitleMap: Record<string, string> = {
   team: 'Team',
   more: 'More',
   qr: 'QR',
+  help: 'Help & Support',
+  events: 'Events',
 }
 
 function derivePageTitle(pathname: string): string {
