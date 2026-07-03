@@ -1,13 +1,7 @@
 "use client";
 
-import ComingSoon from "@/features/workspace/ComingSoon";
+import EventsPage from "@/features/workspace/events/EventsPage";
 
-export default function EventsPage() {
-  return (
-    <ComingSoon
-      badge="Coming Soon"
-      title="Events"
-      description="Schedule outreach events, crusades, and follow-up meetings. Attach contacts to events and track attendance to measure real-world impact."
-    />
-  );
+export default function Page() {
+  return <EventsPage />;
 }

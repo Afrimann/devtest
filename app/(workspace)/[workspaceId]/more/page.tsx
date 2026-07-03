@@ -74,12 +74,15 @@ function buildSections(workspaceId: string): NavSection[] {
   ]
 }
 
-const settings: NavItem[] = [
-  { icon: User, label: 'Profile', href: '#' },
-  { icon: Bell, label: 'Notifications', href: '#' },
-  { icon: Shield, label: 'Privacy & Security', href: '#' },
-  { icon: HelpCircle, label: 'Help & Support', href: '#' },
-]
+function buildSettings(workspaceId: string): NavItem[] {
+  const base = `/${workspaceId}`
+  return [
+    { icon: User, label: 'Profile', href: '#' },
+    { icon: Bell, label: 'Notifications', href: '#' },
+    { icon: Shield, label: 'Privacy & Security', href: '#' },
+    { icon: HelpCircle, label: 'Help & Support', href: `${base}/help` },
+  ]
+}
 
 function NavGroup({ section, delay, router }: { section: NavSection; delay: number; router: ReturnType<typeof useRouter> }) {
   return (
@@ -121,6 +124,7 @@ export default function MorePage() {
   const router = useRouter()
   const params = useParams<{ workspaceId: string }>()
   const sections = buildSections(params.workspaceId)
+  const settings = buildSettings(params.workspaceId)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const { member: currentMember, isLoading: memberLoading } = useCurrentMember()
   const canDeleteWorkspace =
