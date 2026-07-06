@@ -2,10 +2,11 @@
 
 import { useState, useMemo } from 'react'
 import { toast } from 'sonner'
-import { Download, Upload, Plus } from 'lucide-react'
+import { Download, Upload, Plus, UserPen, QrCode } from 'lucide-react'
 import { useContacts, useBulkDeleteContacts } from '@/lib/hooks/useContacts'
 import { useUIStore } from '@/lib/stores/ui.store'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
+import { useUserStore } from '@/lib/stores/user.store'
 import { useCurrentMember } from '@/lib/hooks/useTeams'
 import {
   Dialog,
@@ -16,11 +17,13 @@ import {
   DialogDescription,
   DialogCloseButton,
 } from '@/components/ui/dialog'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { initials, timeAgo } from '@/lib/utils'
 import ContactsStats from './ContactsStats'
 import ContactsToolbar, { FILTER_STAGES, type StageFilter } from './ContactsToolbar'
 import ContactsTable, { type TableContact } from './ContactsTable'
 import Pagination from './Pagination'
+import ContactQrModal from './ContactQrModal'
 import type { Contact, ContactStage, ContactSource } from '@/lib/types/contact.types'
 
 function toTableContact(c: Contact): TableContact {
@@ -48,9 +51,12 @@ export default function ContactsPage() {
   const [currentPage, setCurrentPage] = useState(1)
   const [rowsPerPage, setRowsPerPage] = useState(25)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [addContactOpen, setAddContactOpen] = useState(false)
+  const [showQrModal, setShowQrModal] = useState(false)
 
   const openContactModal = useUIStore((state) => state.openContactModal)
   const workspace = useWorkspaceStore((state) => state.workspace)
+  const user = useUserStore((state) => state.user)
   const { data, isLoading, isError } = useContacts()
   const { member: currentMember, isLoading: memberLoading } = useCurrentMember()
   const isOwner = !memberLoading && (!currentMember || currentMember.isOwner)
@@ -146,6 +152,7 @@ export default function ContactsPage() {
   }
 
   const workspaceName = workspace?.name ?? 'your workspace'
+  const evangelistId = currentMember?.id ?? user?.id
 
   return (
     <div className="p-4 md:p-6 flex flex-col gap-5">
@@ -182,17 +189,46 @@ export default function ContactsPage() {
             </button>
           )}
           {canCreate && (
-            <button
-              data-testid="create-contact-btn"
-              onClick={openContactModal}
-              className="flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold text-white transition-all duration-150"
-              style={{ backgroundColor: '#1A7A3C' }}
-              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#155c2d')}
-              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#1A7A3C')}
-            >
-              <Plus size={15} strokeWidth={2.5} />
-              <span>New Contact</span>
-            </button>
+            <Popover open={addContactOpen} onOpenChange={setAddContactOpen}>
+              <PopoverTrigger asChild>
+                <button
+                  data-testid="create-contact-btn"
+                  className="flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold text-white transition-all duration-150"
+                  style={{ backgroundColor: '#1A7A3C' }}
+                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#155c2d')}
+                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#1A7A3C')}
+                >
+                  <Plus size={15} strokeWidth={2.5} />
+                  <span>New Contact</span>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="end">
+                <button
+                  type="button"
+                  data-testid="add-contact-manually-btn"
+                  onClick={() => {
+                    setAddContactOpen(false)
+                    openContactModal()
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-body transition-colors hover:bg-surface-hover"
+                >
+                  <UserPen size={16} className="text-muted-foreground" />
+                  Add manually
+                </button>
+                <button
+                  type="button"
+                  data-testid="add-contact-qr-btn"
+                  onClick={() => {
+                    setAddContactOpen(false)
+                    setShowQrModal(true)
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-body transition-colors hover:bg-surface-hover"
+                >
+                  <QrCode size={16} className="text-muted-foreground" />
+                  Use QR Code
+                </button>
+              </PopoverContent>
+            </Popover>
           )}
         </div>
       </div>
@@ -213,6 +249,13 @@ export default function ContactsPage() {
         isBulkDeleting={bulkDelete.isPending}
         canUpdate={canUpdate}
         canDelete={canDelete}
+      />
+
+      <ContactQrModal
+        open={showQrModal}
+        onOpenChange={setShowQrModal}
+        workspaceId={workspace?.id}
+        evangelistId={evangelistId}
       />
 
       {/* Bulk delete confirm dialog */}

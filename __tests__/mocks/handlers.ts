@@ -1,4 +1,4 @@
-import { http, HttpResponse } from 'msw'
+import { http, HttpResponse } from "msw";
 import {
   WORKSPACE,
   WORKSPACE_ID,
@@ -6,39 +6,32 @@ import {
   CONTACTS,
   OWNER_MEMBER,
   RESTRICTED_MEMBER,
-} from './fixtures'
+} from "./fixtures";
 
-const BASE = 'https://harvest-track-backend.onrender.com'
+const BASE = "https://harvest-track-backend.onrender.com";
 
 export const handlers = [
   // ── Auth ────────────────────────────────────────────────────────────────
   http.post(`${BASE}/api/auth/login`, () =>
-    HttpResponse.json({ success: true, data: OWNER_USER, token: 'test-token-abc' }),
+    HttpResponse.json({ success: true, data: OWNER_USER, token: "test-token-abc" }),
   ),
 
-  http.get(`${BASE}/api/auth/me`, () =>
-    HttpResponse.json({ data: OWNER_USER }),
-  ),
+  http.get(`${BASE}/api/auth/me`, () => HttpResponse.json({ data: OWNER_USER })),
 
   http.post(`${BASE}/api/auth/logout`, () =>
-    HttpResponse.json({ success: true, message: 'Logged out' }),
+    HttpResponse.json({ success: true, message: "Logged out" }),
   ),
 
   // ── Workspaces ──────────────────────────────────────────────────────────
-  http.get(`${BASE}/api/workspaces`, () =>
-    HttpResponse.json({ data: [WORKSPACE] }),
-  ),
+  http.get(`${BASE}/api/workspaces`, () => HttpResponse.json({ data: [WORKSPACE] })),
 
-  http.get(`${BASE}/api/workspaces/joined`, () =>
-    HttpResponse.json({ data: [] }),
-  ),
+  http.get(`${BASE}/api/workspaces/joined`, () => HttpResponse.json({ data: [] })),
 
-  http.get(`${BASE}/api/workspaces/${WORKSPACE_ID}`, () =>
-    HttpResponse.json({ data: WORKSPACE }),
-  ),
+  http.get(`${BASE}/api/workspaces/${WORKSPACE_ID}`, () => HttpResponse.json({ data: WORKSPACE })),
 
-  http.delete(`${BASE}/api/workspaces/${WORKSPACE_ID}`, () =>
-    new HttpResponse(null, { status: 204 }),
+  http.delete(
+    `${BASE}/api/workspaces/${WORKSPACE_ID}`,
+    () => new HttpResponse(null, { status: 204 }),
   ),
 
   // ── Contacts ────────────────────────────────────────────────────────────
@@ -47,11 +40,11 @@ export const handlers = [
   ),
 
   http.post(`${BASE}/api/workspaces/${WORKSPACE_ID}/contacts`, async ({ request }) => {
-    const body = await request.json() as Record<string, string>
+    const body = (await request.json()) as Record<string, string>;
     return HttpResponse.json(
       {
         data: {
-          id: 'c-new',
+          id: "c-new",
           workspaceId: WORKSPACE_ID,
           ...body,
           createdAt: new Date().toISOString(),
@@ -59,25 +52,34 @@ export const handlers = [
         },
       },
       { status: 201 },
-    )
+    );
   }),
 
   http.patch(`${BASE}/api/workspaces/${WORKSPACE_ID}/contacts/:contactId`, async ({ request }) => {
-    const body = await request.json() as Record<string, string>
-    return HttpResponse.json({ data: { ...CONTACTS[0], ...body } })
+    const body = (await request.json()) as Record<string, string>;
+    return HttpResponse.json({ data: { ...CONTACTS[0], ...body } });
   }),
 
-  http.delete(`${BASE}/api/workspaces/${WORKSPACE_ID}/contacts/:contactId`, () =>
-    new HttpResponse(null, { status: 204 }),
+  http.delete(
+    `${BASE}/api/workspaces/${WORKSPACE_ID}/contacts/:contactId`,
+    () => new HttpResponse(null, { status: 204 }),
   ),
 
   // ── Team ────────────────────────────────────────────────────────────────
   http.get(`${BASE}/api/workspaces/permissions`, () =>
     HttpResponse.json({
       data: [
-        'WORKSPACE_READ', 'WORKSPACE_UPDATE', 'WORKSPACE_DELETE',
-        'MEMBER_READ', 'MEMBER_INVITE', 'MEMBER_REMOVE', 'MEMBER_ASSIGN_PERMISSIONS',
-        'CONTACT_READ', 'CONTACT_CREATE', 'CONTACT_UPDATE', 'CONTACT_DELETE',
+        "WORKSPACE_READ",
+        "WORKSPACE_UPDATE",
+        "WORKSPACE_DELETE",
+        "MEMBER_READ",
+        "MEMBER_INVITE",
+        "MEMBER_REMOVE",
+        "MEMBER_ASSIGN_PERMISSIONS",
+        "CONTACT_READ",
+        "CONTACT_CREATE",
+        "CONTACT_UPDATE",
+        "CONTACT_DELETE",
       ],
     }),
   ),
@@ -87,46 +89,94 @@ export const handlers = [
   ),
 
   http.post(`${BASE}/api/workspaces/${WORKSPACE_ID}/members`, async ({ request }) => {
-    const body = await request.json() as { email: string; permissions: string[] }
+    const body = (await request.json()) as { email: string; permissions: string[] };
     return HttpResponse.json({
       data: {
-        id: 'mem-new',
+        id: "mem-new",
         workspaceId: WORKSPACE_ID,
-        userId: 'user-new',
+        userId: "user-new",
         permissions: body.permissions,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-        user: { id: 'user-new', email: body.email, username: '', image: null },
+        user: { id: "user-new", email: body.email, username: "", image: null },
       },
-    })
+    });
   }),
 
   http.patch(
     `${BASE}/api/workspaces/${WORKSPACE_ID}/members/:userId/permissions`,
     async ({ request }) => {
-      const body = await request.json() as { permissions: string[] }
-      return HttpResponse.json({ data: { ...RESTRICTED_MEMBER, permissions: body.permissions } })
+      const body = (await request.json()) as { permissions: string[] };
+      return HttpResponse.json({ data: { ...RESTRICTED_MEMBER, permissions: body.permissions } });
     },
   ),
 
-  http.delete(`${BASE}/api/workspaces/${WORKSPACE_ID}/members/:userId`, () =>
-    new HttpResponse(null, { status: 204 }),
+  http.delete(
+    `${BASE}/api/workspaces/${WORKSPACE_ID}/members/:userId`,
+    () => new HttpResponse(null, { status: 204 }),
   ),
 
   // ── Invite ──────────────────────────────────────────────────────────────
   http.patch(`${BASE}/api/workspaces/invite`, () =>
     HttpResponse.json({
       success: true,
-      message: 'Joined workspace',
+      message: "Joined workspace",
       data: {
-        id: 'mem-invited',
+        id: "mem-invited",
         workspaceId: WORKSPACE_ID,
-        userId: 'user-member-2',
+        userId: "user-member-2",
         permissions: [],
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-        user: { id: 'user-member-2', email: 'member@church.org', username: '', image: null },
+        user: { id: "user-member-2", email: "member@church.org", username: "", image: null },
       },
     }),
   ),
-]
+
+  // ── Contact invites ─────────────────────────────────────────────────────
+  http.get(`${BASE}/api/public/contact-invites/validate`, ({ request }) => {
+    const token = new URL(request.url).searchParams.get("token");
+    if (!token) {
+      return HttpResponse.json({ message: "Token is required" }, { status: 400 });
+    }
+
+    return HttpResponse.json({
+      valid: true,
+      data: {
+        id: "invite-public-1",
+        workspaceId: WORKSPACE_ID,
+        workspaceName: WORKSPACE.name,
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+        maxUses: 100,
+        usedCount: 0,
+      },
+    });
+  }),
+
+  http.post(`${BASE}/api/public/contact-invites/submit`, async ({ request }) => {
+    const body = (await request.json()) as Record<string, string>;
+    return HttpResponse.json({
+      success: true,
+      message: `${body.firstName} has been added to contacts.`,
+    });
+  }),
+
+  http.post(`${BASE}/api/workspaces/${WORKSPACE_ID}/contact-invites`, async () => {
+    const inviteId = 'invite-test-1'
+    return HttpResponse.json({
+      data: {
+        id: inviteId,
+        workspaceId: WORKSPACE_ID,
+        inviteUrl: `https://dev.harvesttrack.org/contacts/join?token=test-token-${inviteId}`,
+        token: `test-token-${inviteId}`,
+        qrCodeKey: `contact-invites/${WORKSPACE_ID}/${inviteId}.png`,
+        qrCodeUrl: `https://harvest-track.s3.us-east-1.amazonaws.com/contact-invites/${WORKSPACE_ID}/${inviteId}.png`,
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+        maxUses: 1,
+        status: true,
+      },
+      message: 'Contact invite created',
+      status: 'success',
+    })
+  }),
+];
