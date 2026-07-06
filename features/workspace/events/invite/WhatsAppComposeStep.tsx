@@ -25,12 +25,12 @@ const PLACEHOLDERS = [
   '[Location]',
 ]
 
-interface ComposeSendStepProps {
+interface WhatsAppComposeStepProps {
   event: Event
   contacts: Contact[]
 }
 
-export default function ComposeSendStep({ event, contacts }: ComposeSendStepProps) {
+export default function WhatsAppComposeStep({ event, contacts }: WhatsAppComposeStepProps) {
   const [template, setTemplate] = useState(DEFAULT_EVENT_INVITE_TEMPLATE)
   const [sentIds, setSentIds] = useState<Set<string>>(new Set())
 
