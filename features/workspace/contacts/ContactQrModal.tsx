@@ -135,9 +135,9 @@ export default function ContactQrModal({
                 className="h-[220px] w-[220px]"
               />
             </div>
-            <p className="w-full text-center text-sm text-muted-foreground break-all">
+            {/* <p className="w-full text-center text-sm text-muted-foreground break-all">
               {inviteUrl}
-            </p>
+            </p> */}
             <button
               type="button"
               data-testid="regenerate-contact-qr-btn"
@@ -151,11 +151,11 @@ export default function ContactQrModal({
           </div>
         )}
 
-        <DialogFooter className="bg-surface-muted">
+        <DialogFooter className="bg-surface-muted flex gap-2 justify-center">
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="rounded-xl px-4 py-2.5 text-sm font-semibold text-body bg-surface border border-border hover:bg-surface-hover transition-colors duration-150"
+            className="flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold text-body bg-surface border border-border hover:bg-surface-hover transition-colors duration-150"
           >
             Close
           </button>
@@ -164,7 +164,7 @@ export default function ContactQrModal({
             data-testid="download-contact-qr-btn"
             onClick={handleDownload}
             disabled={!ready || isLoading || isRegenerating || downloading}
-            className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-body bg-surface border border-border hover:bg-surface-hover transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-body bg-surface border border-border hover:bg-surface-hover transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Download size={16} />
             {downloading ? "Downloading…" : "Download"}
@@ -174,7 +174,7 @@ export default function ContactQrModal({
             data-testid="share-contact-qr-whatsapp-btn"
             onClick={handleWhatsAppShare}
             disabled={!ready || isLoading || isRegenerating || sharing}
-            className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-primary-dark transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-primary-dark transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <WhatsAppIcon size={16} />
             {sharing ? "Sharing…" : "WhatsApp"}
