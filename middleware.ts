@@ -11,6 +11,7 @@ const PUBLIC_PATHS = [
   "/auth/verify-magic-link",
   "/auth/magic-link",
   "/workspace/invite",
+  "/contacts/join",
   "/auth/reset-password",
   "/auth/forgot-password",
   "/auth/oauth/callback",
