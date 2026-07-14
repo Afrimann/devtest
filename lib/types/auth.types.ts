@@ -4,6 +4,21 @@ export type ApiResponse<T> = {
   data: T;
 };
 
+export interface NotificationChannelPreferences {
+  followUpDue: boolean;
+  followUpOverdue: boolean;
+  newQrContact: boolean;
+  contactAssigned: boolean;
+  taskDueToday: boolean;
+  weeklyDigest: boolean;
+}
+
+export interface NotificationPreferences {
+  inApp: NotificationChannelPreferences;
+  webPush: NotificationChannelPreferences;
+  email: NotificationChannelPreferences;
+}
+
 export type User = {
   id: string;
   email: string;
@@ -15,6 +30,12 @@ export type User = {
   workspaceName?: string;
   image?: string | null;
   gender?: 0 | 1 | 2;
+  twoFactorEnabled?: boolean;
+  notificationPreferences?: NotificationPreferences;
+  theme?: "light" | "dark" | "system";
+  language?: string;
+  timezone?: string;
+  qrCodeUrl?: string;
   createdAt: string;
   updatedAt: string;
 };

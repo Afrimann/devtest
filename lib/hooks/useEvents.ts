@@ -6,7 +6,7 @@ import { eventRepository } from '@/lib/repositories/event.repository'
 import { useAuthStore } from '@/lib/stores/auth.store'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { HttpError } from '@/lib/types/api.types'
-import type { CreateEventRequest } from '@/lib/types/event.types'
+import type { CreateEventRequest, UpdateEventRequest } from '@/lib/types/event.types'
 import { addMockEvent, getMockEvents } from '@/lib/data/mock-events'
 
 function errorMsg(error: unknown, fallback: string) {
@@ -55,6 +55,57 @@ export function useCreateEvent() {
     },
     onError: (error) => {
       toast.error(errorMsg(error, 'Could not create event. Please try again.'))
+    },
+  })
+}
+
+export function useEvent(eventId: string, workspaceId: string) {
+  const { accessToken } = useAuthStore()
+
+  return useQuery({
+    queryKey: ['events', workspaceId, eventId],
+    queryFn: () =>
+      eventRepository.getEventById(workspaceId, eventId, useAuthStore.getState().accessToken!),
+    enabled: !!accessToken && !!workspaceId && !!eventId,
+    staleTime: 2 * 60 * 1000,
+  })
+}
+
+export function useUpdateEvent() {
+  const workspace = useWorkspaceStore((state) => state.workspace)
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdateEventRequest }) => {
+      const { accessToken } = useAuthStore.getState()
+      return eventRepository.updateEvent(workspace!.id, id, data, accessToken!)
+    },
+    onSuccess: (response) => {
+      queryClient.invalidateQueries({ queryKey: ['events', workspace?.id] })
+      queryClient.invalidateQueries({ queryKey: ['events', workspace?.id, response.data.id] })
+      toast.success(`${response.data.name} updated.`)
+    },
+    onError: (error) => {
+      toast.error(errorMsg(error, 'Could not update event. Please try again.'))
+    },
+  })
+}
+
+export function useDeleteEvent() {
+  const workspace = useWorkspaceStore((state) => state.workspace)
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (eventId: string) => {
+      const { accessToken } = useAuthStore.getState()
+      return eventRepository.deleteEvent(workspace!.id, eventId, accessToken!)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['events', workspace?.id] })
+      toast.success('Event deleted.')
+    },
+    onError: (error) => {
+      toast.error(errorMsg(error, 'Could not delete event. Please try again.'))
     },
   })
 }

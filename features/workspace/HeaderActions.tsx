@@ -1,22 +1,19 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useUserStore } from "@/lib/stores/user.store";
+import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 import { useUIStore } from "@/lib/stores/ui.store";
+import { useIsMobile } from "@/lib/hooks/useIsMobile";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Plus } from "lucide-react";
 
 export default function HeaderActions() {
   const user = useUserStore((state) => state.user);
+  const workspace = useWorkspaceStore((state) => state.workspace);
   const openContactModal = useUIStore((state) => state.openContactModal);
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 1024px)");
-    setIsMobile(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
+  const isMobile = useIsMobile();
+  const router = useRouter();
 
   const initials = user?.email
     ? user.email.split("@")[0].slice(0, 2).toUpperCase()
@@ -25,16 +22,16 @@ export default function HeaderActions() {
   return (
     <div className="flex items-center gap-2 shrink-0 ml-auto">
       <button
-        className="flex items-center justify-center rounded-full font-bold text-[#1A7A3C] shrink-0"
-        style={{
-          width: 30,
-          height: 30,
-          backgroundColor: "#D6EDDE",
-          fontSize: 11,
-        }}
+        onClick={() => workspace && router.push(`/${workspace.id}/profile`)}
+        className="shrink-0"
         aria-label="User menu"
       >
-        {initials}
+        <Avatar style={{ width: 30, height: 30 }}>
+          <AvatarImage src={user?.image ?? undefined} alt={user?.username ?? "User"} />
+          <AvatarFallback className="text-[#1A7A3C] bg-[#D6EDDE]" style={{ fontSize: 11 }}>
+            {initials}
+          </AvatarFallback>
+        </Avatar>
       </button>
       <button
         onClick={openContactModal}

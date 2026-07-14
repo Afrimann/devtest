@@ -28,6 +28,7 @@ interface ContactsToolbarProps {
   selectedCount: number;
   onClearSelection: () => void;
   onBulkDelete: () => void;
+  onExportSelected: () => void;
   isBulkDeleting?: boolean;
   canUpdate?: boolean;
   canDelete?: boolean;
@@ -42,6 +43,7 @@ export default function ContactsToolbar({
   selectedCount,
   onClearSelection,
   onBulkDelete,
+  onExportSelected,
   isBulkDeleting,
   canUpdate = true,
   canDelete = true,
@@ -155,7 +157,7 @@ export default function ContactsToolbar({
             <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-hide">
               {canUpdate && <BulkBtn>Assign Missionary</BulkBtn>}
               {canUpdate && <BulkBtn>Change Stage</BulkBtn>}
-              <BulkBtn>Export Selected</BulkBtn>
+              <BulkBtn onClick={onExportSelected}>Export Selected</BulkBtn>
               {canDelete && (
                 <BulkBtn danger onClick={onBulkDelete} disabled={isBulkDeleting}>
                   {isBulkDeleting ? "Deleting…" : "Delete"}
@@ -178,7 +180,7 @@ export default function ContactsToolbar({
             <div className="flex items-center gap-2 flex-wrap">
               {canUpdate && <BulkBtn>Assign Missionary</BulkBtn>}
               {canUpdate && <BulkBtn>Change Stage</BulkBtn>}
-              <BulkBtn>Export Selected</BulkBtn>
+              <BulkBtn onClick={onExportSelected}>Export Selected</BulkBtn>
               {canDelete && (
                 <BulkBtn danger onClick={onBulkDelete} disabled={isBulkDeleting}>
                   {isBulkDeleting ? "Deleting…" : "Delete"}

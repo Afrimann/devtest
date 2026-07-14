@@ -1,23 +1,48 @@
 import { apiRequest } from '../api/api-client'
-import type { CreateEventRequest, CreateEventResponse, EventsResponse } from '../types/event.types'
+import type {
+  CreateEventRequest,
+  CreateEventResponse,
+  UpdateEventRequest,
+  EventResponse,
+  EventsResponse,
+} from '../types/event.types'
+
+function toEventFormData(payload: CreateEventRequest | UpdateEventRequest): FormData {
+  const body = new FormData()
+  if (payload.name !== undefined) body.append('name', payload.name)
+  if (payload.description) body.append('description', payload.description)
+  if (payload.date !== undefined) body.append('date', payload.date)
+  if (payload.time !== undefined) body.append('time', payload.time)
+  if (payload.location !== undefined) body.append('location', payload.location)
+  if (payload.flyer) body.append('flyer', payload.flyer)
+  payload.missionaryIds?.forEach((id) => body.append('missionaryIds', id))
+  return body
+}
 
 export const eventRepository = {
   getEvents: (workspaceId: string, token: string) =>
     apiRequest<EventsResponse>(`/api/workspaces/${workspaceId}/events`, { token }),
 
-  createEvent: (workspaceId: string, payload: CreateEventRequest, token: string) => {
-    const body = new FormData()
-    body.append('name', payload.name)
-    if (payload.description) body.append('description', payload.description)
-    body.append('date', payload.date)
-    body.append('time', payload.time)
-    body.append('location', payload.location)
-    if (payload.flyer) body.append('flyer', payload.flyer)
+  getEventById: (workspaceId: string, eventId: string, token: string) =>
+    apiRequest<EventResponse>(`/api/workspaces/${workspaceId}/events/${eventId}`, { token }),
 
-    return apiRequest<CreateEventResponse>(`/api/workspaces/${workspaceId}/events`, {
+  createEvent: (workspaceId: string, payload: CreateEventRequest, token: string) =>
+    apiRequest<CreateEventResponse>(`/api/workspaces/${workspaceId}/events`, {
       method: 'POST',
-      body,
+      body: toEventFormData(payload),
       token,
-    })
-  },
+    }),
+
+  updateEvent: (workspaceId: string, eventId: string, payload: UpdateEventRequest, token: string) =>
+    apiRequest<EventResponse>(`/api/workspaces/${workspaceId}/events/${eventId}`, {
+      method: 'PATCH',
+      body: toEventFormData(payload),
+      token,
+    }),
+
+  deleteEvent: (workspaceId: string, eventId: string, token: string) =>
+    apiRequest<void>(`/api/workspaces/${workspaceId}/events/${eventId}`, {
+      method: 'DELETE',
+      token,
+    }),
 }

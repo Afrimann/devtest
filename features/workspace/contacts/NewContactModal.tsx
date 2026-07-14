@@ -14,12 +14,13 @@ import {
   DialogCloseButton,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import EventSelect from './EventSelect'
 
 type FormData = CreateContactRequest
 
 const empty: FormData = {
   firstName: '', lastName: '', email: '', phone: '',
-  country: '', city: '', state: '', zip: '', address: '',
+  country: '', city: '', state: '', zip: '', address: '', eventId: undefined,
 }
 
 export default function NewContactModal() {
@@ -28,11 +29,16 @@ export default function NewContactModal() {
   const createContact = useCreateContact()
   const firstInputRef = useRef<HTMLInputElement>(null)
 
+  const [prevOpen, setPrevOpen] = useState(contactModalOpen)
+  if (contactModalOpen !== prevOpen) {
+    setPrevOpen(contactModalOpen)
+    if (contactModalOpen) setForm(empty)
+  }
+
   useEffect(() => {
-    if (contactModalOpen) {
-      setForm(empty)
-      setTimeout(() => firstInputRef.current?.focus(), 60)
-    }
+    if (!contactModalOpen) return
+    const t = setTimeout(() => firstInputRef.current?.focus(), 60)
+    return () => clearTimeout(t)
   }, [contactModalOpen])
 
   function patch(field: keyof FormData, value: string) {
@@ -50,6 +56,7 @@ export default function NewContactModal() {
     if (form.state)   payload.state    = form.state
     if (form.zip)     payload.zip      = form.zip
     if (form.address) payload.address  = form.address
+    if (form.eventId) payload.eventId  = form.eventId
     createContact.mutate(payload)
   }
 
@@ -126,6 +133,13 @@ export default function NewContactModal() {
                 <Input type="text" placeholder="Country" value={form.country} onChange={(e) => patch('country', e.target.value)} />
               </div>
             </div>
+
+            <div className="h-px bg-border-subtle" />
+
+            <EventSelect
+              value={form.eventId}
+              onChange={(eventId) => setForm((prev) => ({ ...prev, eventId }))}
+            />
           </div>
 
           {/* Footer */}

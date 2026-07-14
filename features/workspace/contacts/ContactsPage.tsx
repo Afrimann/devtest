@@ -19,27 +19,34 @@ import {
 } from '@/components/ui/dialog'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { initials, timeAgo } from '@/lib/utils'
+import { contactsToCSV, downloadCSV } from '@/lib/utils/csv'
 import ContactsStats from './ContactsStats'
 import ContactsToolbar, { FILTER_STAGES, type StageFilter } from './ContactsToolbar'
 import ContactsTable, { type TableContact } from './ContactsTable'
 import Pagination from './Pagination'
 import ContactQrModal from './ContactQrModal'
-import type { Contact, ContactStage, ContactSource } from '@/lib/types/contact.types'
+import ImportContactsModal from './ImportContactsModal'
+import type { Contact, ContactStage } from '@/lib/types/contact.types'
+import { canActOnContact } from '@/lib/utils/contact-permissions'
 
-function toTableContact(c: Contact): TableContact {
-  const stage: ContactStage = (c as Contact & { stage?: ContactStage }).stage ?? 'New Contact'
-  const source: ContactSource = (c as Contact & { source?: ContactSource }).source ?? 'MANUAL'
-  const evangelist: string | undefined = (c as Contact & { evangelist?: string }).evangelist
+function toTableContact(
+  c: Contact,
+  perms: { isOwner: boolean; currentMemberId?: string; canUpdate: boolean; canDelete: boolean },
+): TableContact {
+  const actionable = canActOnContact(c, perms)
   return {
     id: c.id,
     name: [c.firstName, c.lastName].filter(Boolean).join(' '),
     initials: initials(c.firstName, c.lastName),
     city: c.city,
     phone: c.phone,
-    stage,
-    source,
-    evangelist,
+    stage: c.stage ?? 'New Contact',
+    source: c.source ?? 'MANUAL',
+    evangelist: c.evangelist,
+    eventName: c.eventName,
     lastInteraction: timeAgo(c.createdAt),
+    canUpdate: perms.canUpdate && actionable,
+    canDelete: perms.canDelete && actionable,
     rawContact: c,
   }
 }
@@ -53,6 +60,7 @@ export default function ContactsPage() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [addContactOpen, setAddContactOpen] = useState(false)
   const [showQrModal, setShowQrModal] = useState(false)
+  const [showImportModal, setShowImportModal] = useState(false)
 
   const openContactModal = useUIStore((state) => state.openContactModal)
   const workspace = useWorkspaceStore((state) => state.workspace)
@@ -71,9 +79,7 @@ export default function ContactsPage() {
     const counts: Record<string, number> = { All: contacts.length }
     for (const stage of FILTER_STAGES.filter((s) => s !== 'All')) {
       const s = stage as ContactStage
-      counts[stage] = contacts.filter(
-        (c) => ((c as Contact & { stage?: ContactStage }).stage ?? 'New Contact') === s,
-      ).length
+      counts[stage] = contacts.filter((c) => (c.stage ?? 'New Contact') === s).length
     }
     return counts
   }, [contacts])
@@ -95,8 +101,7 @@ export default function ContactsPage() {
     return contacts.filter((c) => {
       const name = [c.firstName, c.lastName].filter(Boolean).join(' ').toLowerCase()
       const matchesSearch = !q || name.includes(q) || (c.phone ?? '').includes(q)
-      const stage: ContactStage =
-        (c as Contact & { stage?: ContactStage }).stage ?? 'New Contact'
+      const stage: ContactStage = c.stage ?? 'New Contact'
       const matchesStage = activeFilter === 'All' || stage === activeFilter
       return matchesSearch && matchesStage
     })
@@ -107,7 +112,9 @@ export default function ContactsPage() {
   const startIndex = (safeCurrentPage - 1) * rowsPerPage
   const endIndex = startIndex + rowsPerPage
   const paginated = filtered.slice(startIndex, endIndex)
-  const tableContacts: TableContact[] = paginated.map(toTableContact)
+  const tableContacts: TableContact[] = paginated.map((c) =>
+    toTableContact(c, { isOwner, currentMemberId: currentMember?.id, canUpdate, canDelete }),
+  )
 
   function handleToggleSelect(id: string) {
     setSelectedIds((prev) => {
@@ -142,6 +149,24 @@ export default function ContactsPage() {
     setSelectedIds(new Set())
   }
 
+  function exportContacts(list: Contact[], suffix: string) {
+    if (list.length === 0) {
+      toast.info('No contacts to export.')
+      return
+    }
+    const slug = workspaceName.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+    const date = new Date().toISOString().slice(0, 10)
+    downloadCSV(`${slug || 'contacts'}-${suffix}-${date}.csv`, contactsToCSV(list))
+  }
+
+  function handleExportAll() {
+    exportContacts(filtered, 'contacts')
+  }
+
+  function handleExportSelected() {
+    exportContacts(contacts.filter((c) => selectedIds.has(c.id)), 'selected-contacts')
+  }
+
   function handleBulkDelete() {
     bulkDelete.mutate([...selectedIds], {
       onSuccess: () => {
@@ -171,7 +196,7 @@ export default function ContactsPage() {
 
         <div className="flex items-center gap-2 shrink-0">
           <button
-            onClick={() => toast.info('Export is not available yet.')}
+            onClick={handleExportAll}
             className="flex items-center gap-2 rounded-lg px-3 py-2 text-[12px] font-semibold border transition-colors duration-150 hover:bg-gray-50"
             style={{ color: '#444444', borderColor: '#e5e7eb', backgroundColor: '#ffffff' }}
           >
@@ -180,7 +205,7 @@ export default function ContactsPage() {
           </button>
           {canCreate && (
             <button
-              onClick={() => toast.info('Import is not available yet.')}
+              onClick={() => setShowImportModal(true)}
               className="flex items-center gap-2 rounded-lg px-3 py-2 text-[12px] font-semibold border transition-colors duration-150 hover:bg-gray-50"
               style={{ color: '#444444', borderColor: '#e5e7eb', backgroundColor: '#ffffff' }}
             >
@@ -246,6 +271,7 @@ export default function ContactsPage() {
         selectedCount={selectedIds.size}
         onClearSelection={() => setSelectedIds(new Set())}
         onBulkDelete={() => setShowDeleteConfirm(true)}
+        onExportSelected={handleExportSelected}
         isBulkDeleting={bulkDelete.isPending}
         canUpdate={canUpdate}
         canDelete={canDelete}
@@ -257,6 +283,8 @@ export default function ContactsPage() {
         workspaceId={workspace?.id}
         evangelistId={evangelistId}
       />
+
+      <ImportContactsModal open={showImportModal} onOpenChange={setShowImportModal} />
 
       {/* Bulk delete confirm dialog */}
       <Dialog open={showDeleteConfirm} onOpenChange={(v) => !v && setShowDeleteConfirm(false)}>
@@ -298,8 +326,6 @@ export default function ContactsPage() {
         isLoading={isLoading}
         isError={isError}
         canEdit={canEditContacts}
-        canUpdate={canUpdate}
-        canDelete={canDelete}
       />
 
       {/* Pagination */}

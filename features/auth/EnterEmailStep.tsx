@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import React, { Dispatch, SetStateAction, useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import ForgotPasswordLayout from "./ForgotPasswordLayout";
 import { useForgotPassword } from "@/lib/hooks/useAuth";
@@ -81,7 +82,7 @@ export default function EnterEmailStep({ setStep }: EnterEmailStepProps) {
             className="input h-12 border border-[#D1D5DB] rounded-lg px-4 py-2 focus:outline-none focus:border-[#2E9E52] focus:ring-2 focus:ring-[#2E9E52]/20"
           />
           <span className="text-xs text-[#6B7280]">
-            We'll send a verification code to this email
+            We&apos;ll send a verification code to this email
           </span>
         </motion.div>
 
@@ -99,12 +100,12 @@ export default function EnterEmailStep({ setStep }: EnterEmailStepProps) {
         <motion.div className="text-center mt-4" variants={itemVariants}>
           <p className="text-sm text-[#6B7280]">
             Remember your password?{" "}
-            <a
+            <Link
               href="/auth"
               className="text-[#2E9E52] font-semibold hover:underline"
             >
               Back to Login
-            </a>
+            </Link>
           </p>
         </motion.div>
       </motion.form>

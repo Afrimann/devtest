@@ -1,12 +1,13 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { UserPlus, CheckCircle, Loader2, XCircle } from "lucide-react";
 import { useAcceptInvite } from "@/lib/hooks/useTeams";
 import { useAuthStore } from "@/lib/stores/auth.store";
+import { useAuthHydrated } from "@/lib/hooks/useAuthHydrated";
 import { HttpError } from "@/lib/types/api.types";
 
 const PENDING_INVITE_KEY = "pending_invite_token";
@@ -16,16 +17,8 @@ function InviteInner() {
   const router = useRouter();
   const token = searchParams.get("token");
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const [hydrated, setHydrated] = useState(() => useAuthStore.persist?.hasHydrated() ?? false);
+  const hydrated = useAuthHydrated();
   const acceptInvite = useAcceptInvite();
-
-  useEffect(() => {
-    if (useAuthStore.persist?.hasHydrated()) {
-      setHydrated(true);
-      return;
-    }
-    return useAuthStore.persist?.onFinishHydration(() => setHydrated(true));
-  }, []);
   const accepted = useRef(false);
   const [done, setDone] = useState(false);
   const [declined, setDeclined] = useState(false);

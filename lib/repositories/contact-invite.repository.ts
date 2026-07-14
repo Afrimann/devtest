@@ -2,6 +2,7 @@ import { apiRequest } from "@/lib/api/api-client";
 import type {
   CreateContactInviteRequest,
   ContactInviteResponse,
+  InviteQrResponse,
   ValidatePublicContactInviteResponse,
   SubmitPublicContactInviteRequest,
   SubmitPublicContactInviteResponse,
@@ -12,6 +13,11 @@ export const contactInviteRepository = {
     apiRequest<ContactInviteResponse>(`/api/workspaces/${workspaceId}/contact-invites`, {
       method: "POST",
       body,
+      token,
+    }),
+
+  getQr: (workspaceId: string, inviteId: string, token: string) =>
+    apiRequest<InviteQrResponse>(`/api/workspaces/${workspaceId}/contact-invites/${inviteId}/qr`, {
       token,
     }),
 

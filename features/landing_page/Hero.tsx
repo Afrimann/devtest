@@ -4,9 +4,7 @@ import Link from "next/link";
 import { useRef } from "react";
 import {
   ArrowRight,
-  Download,
   Heart,
-  Play,
   QrCode,
   TrendingUp,
 } from "lucide-react";
@@ -70,80 +68,50 @@ function HeroContent() {
         </p>
       </motion.div>
 
-      {/* Primary CTAs
+      {/* Primary CTAs */}
       <motion.div
         className="flex flex-col sm:flex-row gap-3"
         variants={buttonVariants}
       >
         <Link
-          href="/dashboard"
+          href="/auth/signup"
           className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[#1A7A3C] text-white font-semibold rounded-xl
                      hover:bg-[#155c2d] hover:shadow-2xl hover:shadow-green-600/30 hover:scale-[1.03]
                      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white
                      focus-visible:ring-offset-2 focus-visible:ring-offset-black/60
                      transition-all duration-200"
         >
-          Try the dashboard
+          Sign up free
           <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </Link>
         <Link
-          href="#qr-demo"
+          href="/auth/login"
           className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-white/10 backdrop-blur-md border border-white/25 text-white font-semibold rounded-xl
                      hover:bg-white/20 hover:border-white/40 hover:scale-[1.03]
                      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white
                      focus-visible:ring-offset-2 focus-visible:ring-offset-black/60
                      transition-all duration-200"
         >
-          See a public QR form
+          Sign in
         </Link>
-      </motion.div> */}
+      </motion.div>
 
-      {/* Social proof + download links */}
-      <motion.div className="space-y-4 pt-1" variants={itemVariants}>
-        {/* Avatars + trust line */}
-        <div className="flex items-center gap-3">
-          <div className="flex -space-x-2" aria-hidden="true">
-            {(["A", "D", "G", "M"] as const).map((initial, i) => (
-              <div
-                key={i}
-                className="w-7 h-7 rounded-full border-2 border-black/30 bg-[#1A7A3C] flex items-center justify-center text-[10px] font-bold text-white"
-              >
-                {initial}
-              </div>
-            ))}
-          </div>
-          <p className="text-sm text-white/55">
-            <span className="text-white/90 font-medium">150+</span> mission
-            teams active worldwide
-          </p>
+      {/* Social proof */}
+      <motion.div className="flex items-center gap-3 pt-1" variants={itemVariants}>
+        <div className="flex -space-x-2" aria-hidden="true">
+          {(["A", "D", "G", "M"] as const).map((initial, i) => (
+            <div
+              key={i}
+              className="w-7 h-7 rounded-full border-2 border-black/30 bg-[#1A7A3C] flex items-center justify-center text-[10px] font-bold text-white"
+            >
+              {initial}
+            </div>
+          ))}
         </div>
-
-        {/* Download links — inline with divider */}
-        <div className="flex items-center gap-1">
-          <Link
-            href="#"
-            aria-label="Download HarvestTrack for iOS"
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-white/60 text-sm font-medium rounded-lg
-                       hover:text-white hover:bg-white/10
-                       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white
-                       transition-all duration-200"
-          >
-            <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            iOS
-          </Link>
-          <span className="w-px h-4 bg-white/20" aria-hidden="true" />
-          <Link
-            href="#"
-            aria-label="Get HarvestTrack on Google Play"
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-white/60 text-sm font-medium rounded-lg
-                       hover:text-white hover:bg-white/10
-                       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white
-                       transition-all duration-200"
-          >
-            <Play className="w-3.5 h-3.5" aria-hidden="true" />
-            Google Play
-          </Link>
-        </div>
+        <p className="text-sm text-white/55">
+          <span className="text-white/90 font-medium">150+</span> mission
+          teams active worldwide
+        </p>
       </motion.div>
     </motion.div>
   );

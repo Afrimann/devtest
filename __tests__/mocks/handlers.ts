@@ -65,6 +65,10 @@ export const handlers = [
     () => new HttpResponse(null, { status: 204 }),
   ),
 
+  http.post(`${BASE}/api/workspaces/${WORKSPACE_ID}/contacts/import`, () =>
+    HttpResponse.json({ data: { imported: CONTACTS.length, skipped: 0 } }),
+  ),
+
   // ── Team ────────────────────────────────────────────────────────────────
   http.get(`${BASE}/api/workspaces/permissions`, () =>
     HttpResponse.json({

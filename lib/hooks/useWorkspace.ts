@@ -1,26 +1,15 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { workspaceRepository } from '@/lib/repositories/workspace.repository'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { useAuthStore } from '@/lib/stores/auth.store'
+import { useAuthHydrated } from '@/lib/hooks/useAuthHydrated'
 import { HttpError } from '@/lib/types/api.types'
 import type { Workspace } from '@/lib/types/auth.types'
-
-function useAuthStoreHydrated() {
-  const [hydrated, setHydrated] = useState(() => useAuthStore.persist?.hasHydrated() ?? false)
-  useEffect(() => {
-    if (useAuthStore.persist?.hasHydrated()) {
-      setHydrated(true)
-      return
-    }
-    return useAuthStore.persist?.onFinishHydration(() => setHydrated(true))
-  }, [])
-  return hydrated
-}
 
 function setOnboardingCookie() {
   document.cookie = 'onboarding_done=1; path=/; max-age=31536000; SameSite=Lax'
@@ -66,7 +55,7 @@ export async function resolveWorkspaces(
 // Used on the select-workspace page to list all available workspaces.
 export function useWorkspaces() {
   const token = useAuthStore((state) => state.accessToken)
-  const hydrated = useAuthStoreHydrated()
+  const hydrated = useAuthHydrated()
 
   const query = useQuery({
     queryKey: ['workspaces'],

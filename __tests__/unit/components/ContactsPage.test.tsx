@@ -13,6 +13,7 @@ import {
 // Isolate permission logic from member fetch
 vi.mock('@/lib/hooks/useTeams', () => ({
   useCurrentMember: vi.fn(),
+  useMembers: vi.fn(() => ({ data: { data: [] }, isLoading: false })),
 }))
 
 // Isolate contact rendering from React Query + MSW timing.
@@ -25,6 +26,7 @@ vi.mock('@/lib/hooks/useContacts', () => ({
   useCreateContact: vi.fn(() => ({ mutate: vi.fn(), isPending: false })),
   useUpdateContact: vi.fn(() => ({ mutate: vi.fn(), isPending: false })),
   useDeleteContact: vi.fn(() => ({ mutate: vi.fn(), isPending: false })),
+  useImportContacts: vi.fn(() => ({ mutate: vi.fn(), isPending: false })),
 }))
 
 const mockUseCurrentMember = vi.mocked(useCurrentMember)

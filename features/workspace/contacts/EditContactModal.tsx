@@ -14,18 +14,23 @@ import {
   DialogCloseButton,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import EventSelect from './EventSelect'
+
+type EditForm = Required<Omit<CreateContactRequest, 'eventId'>> & { eventId?: string }
 
 export default function EditContactModal() {
   const { editingContact, closeEditContact } = useUIStore()
   const updateContact = useUpdateContact()
   const firstInputRef = useRef<HTMLInputElement>(null)
 
-  const [form, setForm] = useState<Required<CreateContactRequest>>({
+  const [form, setForm] = useState<EditForm>({
     firstName: '', lastName: '', email: '', phone: '',
-    country: '', city: '', state: '', zip: '', address: '',
+    country: '', city: '', state: '', zip: '', address: '', eventId: undefined,
   })
 
-  useEffect(() => {
+  const [prevContactId, setPrevContactId] = useState(editingContact?.id)
+  if (editingContact?.id !== prevContactId) {
+    setPrevContactId(editingContact?.id)
     if (editingContact) {
       setForm({
         firstName: editingContact.firstName ?? '',
@@ -37,9 +42,15 @@ export default function EditContactModal() {
         state:     editingContact.state     ?? '',
         zip:       editingContact.zip       ?? '',
         address:   editingContact.address   ?? '',
+        eventId:   editingContact.eventId,
       })
-      setTimeout(() => firstInputRef.current?.focus(), 60)
     }
+  }
+
+  useEffect(() => {
+    if (!editingContact) return
+    const t = setTimeout(() => firstInputRef.current?.focus(), 60)
+    return () => clearTimeout(t)
   }, [editingContact])
 
   function patch(field: keyof typeof form, value: string) {
@@ -57,6 +68,7 @@ export default function EditContactModal() {
     if (form.state)    payload.state    = form.state
     if (form.zip)      payload.zip      = form.zip
     if (form.address)  payload.address  = form.address
+    payload.eventId = form.eventId
     updateContact.mutate({ id: editingContact.id, data: payload })
   }
 
@@ -135,6 +147,13 @@ export default function EditContactModal() {
                 <Input type="text" placeholder="Country" value={form.country} onChange={(e) => patch('country', e.target.value)} />
               </div>
             </div>
+
+            <div className="h-px bg-border-subtle" />
+
+            <EventSelect
+              value={form.eventId}
+              onChange={(eventId) => setForm((prev) => ({ ...prev, eventId }))}
+            />
           </div>
 
           {/* Footer */}

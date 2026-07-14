@@ -4,6 +4,8 @@ import { useEffect, useState, useMemo } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { useAuthStore } from '@/lib/stores/auth.store'
 import { useWorkspaceSync } from '@/lib/hooks/useWorkspace'
+import { useAuthHydrated } from '@/lib/hooks/useAuthHydrated'
+import { useIsMobile } from '@/lib/hooks/useIsMobile'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import Sidebar from './Sidebar'
 import MobileWorkspaceHeader from './MobileWorkspaceHeader'
@@ -28,55 +30,41 @@ function derivePageTitle(pathname: string): string {
 }
 
 export default function WorkspaceShell({ children }: { children: React.ReactNode }) {
-  const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [isMobile, setIsMobile] = useState(false)
-  const [hasMounted, setHasMounted] = useState(false)
-  const [storeHydrated, setStoreHydrated] = useState(false)
   const { isAuthenticated } = useAuthStore()
   const workspace = useWorkspaceStore((state) => state.workspace)
   const router = useRouter()
   const pathname = usePathname()
+  const storeHydrated = useAuthHydrated()
+  const isMobile = useIsMobile()
 
   const pageTitle = useMemo(() => derivePageTitle(pathname), [pathname])
   const workspaceId = workspace?.id
 
   useWorkspaceSync()
 
-  useEffect(() => {
-    if (useAuthStore.persist?.hasHydrated()) {
-      setStoreHydrated(true)
-      return
-    }
-    return useAuthStore.persist?.onFinishHydration(() => setStoreHydrated(true))
-  }, [])
+  const [sidebarOpen, setSidebarOpen] = useState(() => !isMobile)
 
-  useEffect(() => {
-    setHasMounted(true)
-    const mq = window.matchMedia('(max-width: 1024px)')
-    const mobile = mq.matches
-    setIsMobile(mobile)
-    setSidebarOpen(!mobile)
+  // Reset the sidebar's open/closed default whenever the mobile breakpoint is crossed.
+  const [prevIsMobile, setPrevIsMobile] = useState(isMobile)
+  if (isMobile !== prevIsMobile) {
+    setPrevIsMobile(isMobile)
+    setSidebarOpen(!isMobile)
+  }
 
-    const handler = (e: MediaQueryListEvent) => {
-      setIsMobile(e.matches)
-      setSidebarOpen(!e.matches)
-    }
-    mq.addEventListener('change', handler)
-    return () => mq.removeEventListener('change', handler)
-  }, [])
-
-  // Close drawer on route change (mobile only)
-  useEffect(() => {
+  // Close the drawer on route change (mobile only).
+  const [prevPathname, setPrevPathname] = useState(pathname)
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname)
     if (isMobile) setSidebarOpen(false)
-  }, [pathname, isMobile])
+  }
 
   useEffect(() => {
-    if (hasMounted && storeHydrated && !isAuthenticated) {
+    if (storeHydrated && !isAuthenticated) {
       router.replace('/auth')
     }
-  }, [hasMounted, storeHydrated, isAuthenticated, router])
+  }, [storeHydrated, isAuthenticated, router])
 
-  if (!hasMounted || !storeHydrated || !isAuthenticated) return null
+  if (!storeHydrated || !isAuthenticated) return null
 
   return (
     <div className="flex h-dvh overflow-hidden">

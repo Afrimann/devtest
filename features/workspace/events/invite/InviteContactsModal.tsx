@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ChevronLeft } from 'lucide-react'
 import {
   Dialog,
@@ -30,13 +30,15 @@ export default function InviteContactsModal({ event, onClose }: InviteContactsMo
   const { data } = useContacts()
   const contacts = data?.data ?? []
 
-  useEffect(() => {
+  const [prevEvent, setPrevEvent] = useState(event)
+  if (event !== prevEvent) {
+    setPrevEvent(event)
     if (event) {
       setStep('channel')
       setChannel(null)
       setSelectedIds(new Set())
     }
-  }, [event])
+  }
 
   function handleSelectChannel(next: InviteChannel) {
     setChannel(next)
