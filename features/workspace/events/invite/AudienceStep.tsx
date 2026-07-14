@@ -6,15 +6,17 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { FILTER_STAGES, type StageFilter } from '@/features/workspace/contacts/ContactsToolbar'
 import type { Contact } from '@/lib/types/contact.types'
+import type { InviteChannel } from './ChannelStep'
 import { getContactEvangelist, getContactName, getContactStage } from './contact-meta'
 
 interface AudienceStepProps {
+  channel: InviteChannel
   contacts: Contact[]
   selectedIds: Set<string>
   onChangeSelected: (ids: Set<string>) => void
 }
 
-export default function AudienceStep({ contacts, selectedIds, onChangeSelected }: AudienceStepProps) {
+export default function AudienceStep({ channel, contacts, selectedIds, onChangeSelected }: AudienceStepProps) {
   const [search, setSearch] = useState('')
   const [stage, setStage] = useState<StageFilter>('All')
   const [evangelist, setEvangelist] = useState('All')
@@ -28,21 +30,28 @@ export default function AudienceStep({ contacts, selectedIds, onChangeSelected }
     return Array.from(values).sort()
   }, [contacts])
 
+  const isEmail = channel === 'email'
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
     return contacts.filter((c) => {
       const name = getContactName(c).toLowerCase()
-      const matchesSearch = !q || name.includes(q) || (c.phone ?? '').includes(q)
+      const matchesSearch =
+        !q || name.includes(q) || (c.phone ?? '').includes(q) || (c.email ?? '').toLowerCase().includes(q)
       const matchesStage = stage === 'All' || getContactStage(c) === stage
       const matchesEvangelist = evangelist === 'All' || getContactEvangelist(c) === evangelist
       return matchesSearch && matchesStage && matchesEvangelist
     })
   }, [contacts, search, stage, evangelist])
 
-  const withPhone = filtered.filter((c) => !!c.phone)
-  const allFilteredSelected = withPhone.length > 0 && withPhone.every((c) => selectedIds.has(c.id))
+  const eligible = filtered.filter((c) => (isEmail ? !!c.email : !!c.phone))
+  const allFilteredSelected = isEmail && eligible.length > 0 && eligible.every((c) => selectedIds.has(c.id))
 
   function toggle(id: string) {
+    if (!isEmail) {
+      onChangeSelected(new Set([id]))
+      return
+    }
     const next = new Set(selectedIds)
     next.has(id) ? next.delete(id) : next.add(id)
     onChangeSelected(next)
@@ -51,9 +60,9 @@ export default function AudienceStep({ contacts, selectedIds, onChangeSelected }
   function toggleSelectAllFiltered() {
     const next = new Set(selectedIds)
     if (allFilteredSelected) {
-      withPhone.forEach((c) => next.delete(c.id))
+      eligible.forEach((c) => next.delete(c.id))
     } else {
-      withPhone.forEach((c) => next.add(c.id))
+      eligible.forEach((c) => next.add(c.id))
     }
     onChangeSelected(next)
   }
@@ -98,15 +107,19 @@ export default function AudienceStep({ contacts, selectedIds, onChangeSelected }
       </div>
 
       <div className="flex items-center justify-between px-1">
-        <label className="flex items-center gap-2 text-sm text-body cursor-pointer">
-          <input
-            type="checkbox"
-            checked={allFilteredSelected}
-            onChange={toggleSelectAllFiltered}
-            disabled={withPhone.length === 0}
-          />
-          Select all matching ({withPhone.length})
-        </label>
+        {isEmail ? (
+          <label className="flex items-center gap-2 text-sm text-body cursor-pointer">
+            <input
+              type="checkbox"
+              checked={allFilteredSelected}
+              onChange={toggleSelectAllFiltered}
+              disabled={eligible.length === 0}
+            />
+            Select all matching ({eligible.length})
+          </label>
+        ) : (
+          <span />
+        )}
         <span className="text-sm text-muted-foreground">{selectedIds.size} selected</span>
       </div>
 
@@ -115,23 +128,29 @@ export default function AudienceStep({ contacts, selectedIds, onChangeSelected }
           <p className="px-4 py-8 text-center text-sm text-muted-foreground">No contacts match these filters.</p>
         ) : (
           filtered.map((c) => {
-            const hasPhone = !!c.phone
+            const hasContactInfo = isEmail ? !!c.email : !!c.phone
             return (
               <label
                 key={c.id}
                 className="flex items-center gap-3 px-4 py-3 border-b border-border-subtle last:border-b-0"
-                style={{ opacity: hasPhone ? 1 : 0.5 }}
+                style={{ opacity: hasContactInfo ? 1 : 0.5 }}
               >
                 <input
-                  type="checkbox"
+                  type={isEmail ? 'checkbox' : 'radio'}
                   checked={selectedIds.has(c.id)}
-                  disabled={!hasPhone}
+                  disabled={!hasContactInfo}
                   onChange={() => toggle(c.id)}
                 />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-heading truncate">{getContactName(c)}</p>
                   <p className="text-xs text-muted-foreground">
-                    {hasPhone ? c.phone : 'No phone number — cannot be invited'}
+                    {hasContactInfo
+                      ? isEmail
+                        ? c.email
+                        : c.phone
+                      : isEmail
+                        ? 'No email address — cannot be invited'
+                        : 'No phone number — cannot be invited'}
                   </p>
                 </div>
               </label>

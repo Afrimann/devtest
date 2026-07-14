@@ -32,7 +32,8 @@ export function ContactActions({ contact, canUpdate = true, canDelete = true }: 
     const rect = btnRef.current.getBoundingClientRect()
     // flip upward if near bottom of viewport
     const spaceBelow = window.innerHeight - rect.bottom
-    const menuHeight = confirmDelete ? 100 : 156
+    const itemCount = 1 + (canUpdate ? 1 : 0) + (canDelete ? 1 : 0)
+    const menuHeight = confirmDelete ? 100 : itemCount * 36 + (canDelete ? 9 : 0)
     const top = spaceBelow < menuHeight ? rect.top - menuHeight - 4 : rect.bottom + 4
     setPos({ top, left: rect.right - 176 })
     setConfirmDelete(false)

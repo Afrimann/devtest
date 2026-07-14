@@ -12,12 +12,20 @@ import {
   Pencil,
   Trash2,
   Globe,
+  UserCog,
 } from 'lucide-react'
-import { useContact, useDeleteContact } from '@/lib/hooks/useContacts'
+import { useContact, useDeleteContact, useUpdateContactStatus } from '@/lib/hooks/useContacts'
 import { useUIStore } from '@/lib/stores/ui.store'
 import { useCurrentMember } from '@/lib/hooks/useTeams'
 import { timeAgo, initials } from '@/lib/utils'
 import { WhatsAppButton } from '@/components/ui/whatsapp-button'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import StatusBadge from '@/features/workspace/contacts/StatusBadge'
+import { canActOnContact } from '@/lib/utils/contact-permissions'
+import { FILTER_STAGES } from '@/features/workspace/contacts/ContactsToolbar'
+import type { ContactStage } from '@/lib/types/contact.types'
+
+const STAGES = FILTER_STAGES.filter((s): s is ContactStage => s !== 'All')
 
 function ContactSkeleton() {
   return (
@@ -77,13 +85,20 @@ export default function ContactDetailPage() {
   const router = useRouter()
   const { data, isLoading, isError } = useContact(id, workspaceId)
   const deleteContact = useDeleteContact(workspaceId)
+  const updateContactStatus = useUpdateContactStatus()
   const openEditContact = useUIStore((state) => state.openEditContact)
   const { member: currentMember, isLoading: memberLoading } = useCurrentMember()
   const isOwner = !memberLoading && (!currentMember || currentMember.isOwner)
-  const canUpdate = isOwner || (!memberLoading && !!currentMember?.permissions.includes('CONTACT_UPDATE'))
-  const canDelete = isOwner || (!memberLoading && !!currentMember?.permissions.includes('CONTACT_DELETE'))
+  const basedCanUpdate = isOwner || (!memberLoading && !!currentMember?.permissions.includes('CONTACT_UPDATE'))
+  const basedCanDelete = isOwner || (!memberLoading && !!currentMember?.permissions.includes('CONTACT_DELETE'))
 
   const contact = data?.data
+  const actionable = contact ? canActOnContact(contact, { isOwner, currentMemberId: currentMember?.id }) : false
+  const canUpdate = basedCanUpdate && actionable
+  const canDelete = basedCanDelete && actionable
+  // Only the assigned member, workspace owner, or a CONTACT_STATUS_OVERRIDE
+  // holder may change lifecycle status — a narrower rule than canUpdate.
+  const canChangeStatus = actionable || (!memberLoading && !!currentMember?.permissions.includes('CONTACT_STATUS_OVERRIDE'))
 
   function handleDelete() {
     if (!contact) return
@@ -91,6 +106,11 @@ export default function ContactDetailPage() {
     deleteContact.mutate(contact.id, {
       onSuccess: () => router.replace(`/${workspaceId}/contacts`),
     })
+  }
+
+  function handleStageChange(stage: string) {
+    if (!contact) return
+    updateContactStatus.mutate({ id: contact.id, stage: stage as ContactStage })
   }
 
   const displayName = contact
@@ -213,16 +233,22 @@ export default function ContactDetailPage() {
                   {abbr}
                 </div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span
-                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
-                    style={{ backgroundColor: '#e8f5ee', color: '#166534' }}
-                  >
-                    <span
-                      className="rounded-full"
-                      style={{ width: 6, height: 6, backgroundColor: '#2E9E52', display: 'inline-block' }}
-                    />
-                    New Contact
-                  </span>
+                  {canChangeStatus ? (
+                    <Select value={contact.stage ?? 'New Contact'} onValueChange={handleStageChange}>
+                      <SelectTrigger className="h-8 w-auto bg-white text-xs font-semibold">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {STAGES.map((stage) => (
+                          <SelectItem key={stage} value={stage}>
+                            {stage}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ) : (
+                    <StatusBadge stage={contact.stage ?? 'New Contact'} />
+                  )}
                 </div>
               </div>
 
@@ -251,6 +277,8 @@ export default function ContactDetailPage() {
               </p>
               <InfoRow icon={<Mail size={15} />} label="Email" value={contact.email} />
               <InfoRow icon={<Phone size={15} />} label="Phone" value={contact.phone} />
+              <InfoRow icon={<UserCog size={15} />} label="Assigned to" value={contact.evangelist} />
+              <InfoRow icon={<Calendar size={15} />} label="Event" value={contact.eventName} />
             </div>
 
             {/* Address */}
@@ -344,7 +372,6 @@ export default function ContactDetailPage() {
           </div>
         </motion.div>
       )}
-
     </div>
     </div>
   )

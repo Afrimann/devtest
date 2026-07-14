@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Mail, X, CheckCircle } from "lucide-react";
 import { useForgotPassword } from "@/lib/hooks/useAuth";
@@ -102,12 +103,12 @@ export default function ForgotPasswordPage() {
           <div className="text-center mt-2">
             <p className="text-sm text-[#6B7280]">
               Remember your password?{" "}
-              <a
+              <Link
                 href="/auth/login"
                 className="text-[#2E9E52] font-semibold hover:underline"
               >
                 Back to Login
-              </a>
+              </Link>
             </p>
           </div>
         </form>
@@ -155,12 +156,12 @@ export default function ForgotPasswordPage() {
                 {successMessage}
               </p>
 
-              <a
+              <Link
                 href="/auth/login"
                 className="mt-6 block w-full h-12 leading-[48px] bg-[#1A7A3C] text-white rounded-lg font-semibold hover:bg-[#155c2d] transition-colors"
               >
                 Back to Login
-              </a>
+              </Link>
             </motion.div>
           </motion.div>
         )}

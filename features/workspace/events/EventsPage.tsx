@@ -1,19 +1,48 @@
 'use client'
 
-import { useState } from 'react'
-import { Plus, Calendar } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Plus, CalendarPlus } from 'lucide-react'
 import { useEvents } from '@/lib/hooks/useEvents'
+import { useContacts } from '@/lib/hooks/useContacts'
 import type { Event } from '@/lib/types/event.types'
 import EventCard from './EventCard'
 import NewEventModal from './NewEventModal'
 import EventsPageSkeleton from './EventsPageSkeleton'
+import EventsStats from './EventsStats'
 import InviteContactsModal from './invite/InviteContactsModal'
+import { getEventStatus } from './event-format'
+
+function sortEvents(events: Event[]): Event[] {
+  const upcoming = events
+    .filter((e) => getEventStatus(e) !== 'past')
+    .sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))
+  const past = events
+    .filter((e) => getEventStatus(e) === 'past')
+    .sort((a, b) => `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`))
+  return [...upcoming, ...past]
+}
 
 export default function EventsPage() {
   const { data, isLoading } = useEvents()
+  const { data: contactsData } = useContacts()
   const [createOpen, setCreateOpen] = useState(false)
   const [inviteEvent, setInviteEvent] = useState<Event | null>(null)
   const events = data?.data ?? []
+  const contacts = contactsData?.data ?? []
+
+  const sortedEvents = useMemo(() => sortEvents(events), [events])
+
+  const stats = useMemo(() => {
+    const upcomingCount = events.filter((e) => getEventStatus(e) !== 'past').length
+    const contactsCaptured = contacts.filter((c) => !!c.eventId).length
+    const missionaryIds = new Set(events.flatMap((e) => e.missionaryIds ?? []))
+    return [
+      { label: 'Total events', value: events.length },
+      { label: 'Upcoming', value: upcomingCount, color: 'var(--color-success-text)' },
+      { label: 'Contacts captured', value: contactsCaptured },
+      { label: 'Missionaries involved', value: missionaryIds.size },
+    ]
+  }, [events, contacts])
 
   if (isLoading) return <EventsPageSkeleton />
 
@@ -36,14 +65,33 @@ export default function EventsPage() {
           </button>
         </div>
 
+        {events.length > 0 && <EventsStats stats={stats} />}
+
         {events.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border-card py-16 text-center">
-            <Calendar size={28} className="text-subtle" />
-            <p className="text-sm text-muted-foreground">No events yet. Create one to start inviting contacts.</p>
+          <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-border-card bg-white py-20 text-center">
+            <div
+              className="flex items-center justify-center rounded-2xl"
+              style={{ width: 56, height: 56, backgroundColor: 'var(--color-success-muted)' }}
+            >
+              <CalendarPlus size={26} className="text-success-text" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-heading">No events yet</p>
+              <p className="text-sm text-muted-foreground mt-1 max-w-xs">
+                Create your first crusade, service, or outreach to start inviting contacts.
+              </p>
+            </div>
+            <button
+              onClick={() => setCreateOpen(true)}
+              className="flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-primary-dark transition-colors duration-150"
+            >
+              <Plus size={15} strokeWidth={2.5} />
+              Create event
+            </button>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {events.map((event) => (
+            {sortedEvents.map((event) => (
               <EventCard key={event.id} event={event} onInvite={setInviteEvent} />
             ))}
           </div>

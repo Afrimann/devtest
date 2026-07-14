@@ -9,7 +9,11 @@ export type ApiPermission =
   | "CONTACT_READ"
   | "CONTACT_CREATE"
   | "CONTACT_UPDATE"
-  | "CONTACT_DELETE";
+  | "CONTACT_DELETE"
+  | "CONTACT_STATUS_OVERRIDE"
+  | "EVENT_CREATE"
+  | "EVENT_UPDATE"
+  | "EVENT_DELETE";
 
 export interface PermissionsResponse {
   data: ApiPermission[];

@@ -30,6 +30,16 @@ export type ContactInviteResponse = {
   status: string;
 };
 
+export interface InviteQrImage {
+  inviteId: string;
+  qrCodeKey: string;
+  qrCodeUrl: string;
+}
+
+export type InviteQrResponse = {
+  data: InviteQrImage;
+};
+
 export type ValidatePublicContactInviteResponse = {
   valid: boolean;
   data: PublicContactInvite;

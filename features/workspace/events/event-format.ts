@@ -13,3 +13,14 @@ export function formatEventTime(time: string): string {
   const displayHours = hours % 12 === 0 ? 12 : hours % 12
   return `${displayHours}:${minutesStr.padStart(2, '0')} ${period}`
 }
+
+export function getEventStatus(event: { date: string }): 'today' | 'upcoming' | 'past' {
+  const eventDate = new Date(`${event.date}T00:00:00`)
+  if (Number.isNaN(eventDate.getTime())) return 'upcoming'
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const eventDay = new Date(eventDate)
+  eventDay.setHours(0, 0, 0, 0)
+  if (eventDay.getTime() === today.getTime()) return 'today'
+  return eventDay.getTime() > today.getTime() ? 'upcoming' : 'past'
+}

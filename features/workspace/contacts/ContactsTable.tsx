@@ -18,7 +18,10 @@ export interface TableContact {
   stage: 'New Contact' | 'Contacted' | 'Interested' | 'Discipleship' | 'Joined Church'
   source: 'QR' | 'MANUAL' | 'IMPORT' | 'EVENT'
   evangelist?: string
+  eventName?: string
   lastInteraction: string
+  canUpdate: boolean
+  canDelete: boolean
   rawContact?: Contact
 }
 
@@ -30,8 +33,6 @@ interface ContactsTableProps {
   isLoading: boolean
   isError: boolean
   canEdit?: boolean
-  canUpdate?: boolean
-  canDelete?: boolean
 }
 
 export default function ContactsTable({
@@ -42,8 +43,6 @@ export default function ContactsTable({
   isLoading,
   isError,
   canEdit = true,
-  canUpdate = true,
-  canDelete = true,
 }: ContactsTableProps) {
   const router = useRouter()
   const workspace = useWorkspaceStore((s) => s.workspace)
@@ -90,8 +89,6 @@ export default function ContactsTable({
             onToggleSelect={() => onToggleSelect(contact.id)}
             onNavigate={() => navigate(contact)}
             canEdit={canEdit}
-            canUpdate={canUpdate}
-            canDelete={canDelete}
           />
         ))}
       </div>
@@ -174,9 +171,9 @@ export default function ContactsTable({
                           <p className="font-semibold truncate" style={{ fontSize: 14, color: '#111827' }}>
                             {contact.name}
                           </p>
-                          {contact.city && (
+                          {(contact.city || contact.eventName) && (
                             <p className="truncate" style={{ fontSize: 12, color: '#9ca3af' }}>
-                              {contact.city}
+                              {[contact.city, contact.eventName].filter(Boolean).join(' · ')}
                             </p>
                           )}
                         </div>
@@ -214,8 +211,8 @@ export default function ContactsTable({
                         {contact.rawContact && (
                           <ContactActions
                             contact={contact.rawContact}
-                            canUpdate={canUpdate}
-                            canDelete={canDelete}
+                            canUpdate={contact.canUpdate}
+                            canDelete={contact.canDelete}
                           />
                         )}
                       </td>
@@ -239,16 +236,12 @@ function MobileContactCard({
   onToggleSelect,
   onNavigate,
   canEdit,
-  canUpdate,
-  canDelete,
 }: {
   contact: TableContact
   isSelected: boolean
   onToggleSelect: () => void
   onNavigate: () => void
   canEdit: boolean
-  canUpdate: boolean
-  canDelete: boolean
 }) {
   return (
     <div
@@ -286,14 +279,17 @@ function MobileContactCard({
           <p style={{ fontSize: 13, color: '#6b7280', marginTop: 2 }}>
             {contact.phone || '—'}
           </p>
+          {contact.eventName && (
+            <p style={{ fontSize: 12, color: '#9ca3af', marginTop: 1 }}>{contact.eventName}</p>
+          )}
         </div>
 
         {canEdit && contact.rawContact && (
           <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
             <ContactActions
               contact={contact.rawContact}
-              canUpdate={canUpdate}
-              canDelete={canDelete}
+              canUpdate={contact.canUpdate}
+              canDelete={contact.canDelete}
             />
           </div>
         )}

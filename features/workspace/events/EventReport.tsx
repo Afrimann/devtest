@@ -1,0 +1,117 @@
+'use client'
+
+import { useMemo } from 'react'
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
+import { Users, TrendingUp, Award } from 'lucide-react'
+import { useContacts } from '@/lib/hooks/useContacts'
+import type { Event } from '@/lib/types/event.types'
+
+interface EventReportProps {
+  event: Event
+}
+
+// NOTE: computed client-side from the contacts already fetched for the
+// workspace, filtered by eventId — there is no backend analytics endpoint
+// for this yet. "Follow-up completion rate" is approximated as the share of
+// linked contacts that have moved past the New Contact stage.
+export default function EventReport({ event }: EventReportProps) {
+  const { data } = useContacts()
+
+  const linkedContacts = useMemo(
+    () => (data?.data ?? []).filter((c) => c.eventId === event.id),
+    [data, event.id],
+  )
+
+  const stageBreakdown = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const c of linkedContacts) {
+      const stage = c.stage ?? 'New Contact'
+      counts.set(stage, (counts.get(stage) ?? 0) + 1)
+    }
+    return Array.from(counts.entries()).map(([stage, count]) => ({ stage, count }))
+  }, [linkedContacts])
+
+  const missionaryBreakdown = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const c of linkedContacts) {
+      const name = c.evangelist ?? 'Unassigned'
+      counts.set(name, (counts.get(name) ?? 0) + 1)
+    }
+    return Array.from(counts.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5)
+  }, [linkedContacts])
+
+  const followUpRate = linkedContacts.length
+    ? Math.round((linkedContacts.filter((c) => c.stage !== 'New Contact').length / linkedContacts.length) * 100)
+    : 0
+
+  return (
+    <div className="rounded-2xl border border-border-card bg-white p-5 sm:p-6 flex flex-col gap-5">
+      <p className="text-xs font-bold uppercase tracking-widest text-subtle">Report</p>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="rounded-xl bg-success-muted p-4 flex items-center gap-3">
+          <Users size={18} className="text-success-text shrink-0" />
+          <div>
+            <p className="text-lg font-bold text-heading">{linkedContacts.length}</p>
+            <p className="text-xs text-muted-foreground">Contacts captured</p>
+          </div>
+        </div>
+        <div className="rounded-xl bg-surface-muted p-4 flex items-center gap-3">
+          <TrendingUp size={18} className="text-subtle shrink-0" />
+          <div>
+            <p className="text-lg font-bold text-heading">{followUpRate}%</p>
+            <p className="text-xs text-muted-foreground">Follow-up completion</p>
+          </div>
+        </div>
+        <div className="rounded-xl bg-surface-muted p-4 flex items-center gap-3">
+          <Award size={18} className="text-subtle shrink-0" />
+          <div>
+            <p className="text-lg font-bold text-heading truncate">{missionaryBreakdown[0]?.name ?? '—'}</p>
+            <p className="text-xs text-muted-foreground">Top contributor</p>
+          </div>
+        </div>
+      </div>
+
+      {linkedContacts.length === 0 ? (
+        <p className="text-sm text-muted-foreground py-6 text-center">
+          No contacts linked to this event yet.
+        </p>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div>
+            <p className="text-xs font-semibold text-muted-foreground mb-2">Pipeline breakdown</p>
+            <div style={{ height: 180 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={stageBreakdown} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="4 4" stroke="#f3f4f6" vertical={false} />
+                  <XAxis dataKey="stage" tick={{ fontSize: 10, fill: '#9ca3af' }} tickLine={false} axisLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} tickLine={false} axisLine={false} allowDecimals={false} />
+                  <Tooltip cursor={{ fill: 'rgba(0,0,0,0.03)' }} />
+                  <Bar dataKey="count" fill="#2E9E52" radius={[4, 4, 0, 0]} maxBarSize={32} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div>
+            <p className="text-xs font-semibold text-muted-foreground mb-2">Missionary contribution</p>
+            <div style={{ height: 180 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={missionaryBreakdown} layout="vertical" margin={{ top: 4, right: 12, left: 0, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="4 4" stroke="#f3f4f6" horizontal={false} />
+                  <XAxis type="number" tick={{ fontSize: 11, fill: '#9ca3af' }} tickLine={false} axisLine={false} allowDecimals={false} />
+                  <YAxis type="category" dataKey="name" tick={{ fontSize: 10, fill: '#9ca3af' }} tickLine={false} axisLine={false} width={80} />
+                  <Tooltip cursor={{ fill: 'rgba(0,0,0,0.03)' }} />
+                  <Bar dataKey="count" fill="#d97706" radius={[0, 4, 4, 0]} maxBarSize={18} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

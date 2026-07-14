@@ -1,4 +1,8 @@
+import { toast } from 'sonner'
 import { HttpError } from '@/lib/types/api.types'
+import { useAuthStore } from '@/lib/stores/auth.store'
+import { useUserStore } from '@/lib/stores/user.store'
+import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL
 
@@ -8,6 +12,22 @@ interface RequestOptions {
   method?: Method
   body?: unknown
   token?: string
+}
+
+// A 401 on a request that carried a bearer token means that token expired or
+// was revoked server-side — distinct from a 401 on an unauthenticated request
+// (e.g. bad credentials on the login endpoint itself).
+function handleExpiredSession() {
+  if (typeof window === 'undefined') return
+
+  useAuthStore.getState().clearAuth()
+  useUserStore.getState().clearUser()
+  useWorkspaceStore.getState().clearWorkspace()
+
+  if (window.location.pathname.startsWith('/auth')) return
+
+  toast.error('Your session has expired. Please log in again.')
+  window.location.href = '/auth/login'
 }
 
 export async function apiRequest<T>(
@@ -46,6 +66,11 @@ export async function apiRequest<T>(
     } catch {
       // keep default message
     }
+
+    if (response.status === 401 && token) {
+      handleExpiredSession()
+    }
+
     throw new HttpError(message, response.status, error, code)
   }
 

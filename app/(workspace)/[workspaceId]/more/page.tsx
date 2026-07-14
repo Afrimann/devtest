@@ -34,6 +34,7 @@ import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { useLogout } from '@/lib/hooks/useAuth'
 import { useDeleteWorkspace } from '@/lib/hooks/useWorkspace'
 import { useCurrentMember } from '@/lib/hooks/useTeams'
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 
 interface NavItem {
   icon: LucideIcon
@@ -77,9 +78,9 @@ function buildSections(workspaceId: string): NavSection[] {
 function buildSettings(workspaceId: string): NavItem[] {
   const base = `/${workspaceId}`
   return [
-    { icon: User, label: 'Profile', href: '#' },
-    { icon: Bell, label: 'Notifications', href: '#' },
-    { icon: Shield, label: 'Privacy & Security', href: '#' },
+    { icon: User, label: 'Profile', href: `${base}/profile` },
+    { icon: Bell, label: 'Notifications', href: `${base}/profile?tab=notifications` },
+    { icon: Shield, label: 'Privacy & Security', href: `${base}/profile?tab=security` },
     { icon: HelpCircle, label: 'Help & Support', href: `${base}/help` },
   ]
 }
@@ -143,15 +144,16 @@ export default function MorePage() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
-          className="bg-white rounded-2xl p-5 flex items-center gap-4"
+          className="bg-white rounded-2xl p-5 flex items-center gap-4 cursor-pointer"
           style={{ border: '1px solid #f0f0f0' }}
+          onClick={() => router.push(`/${params.workspaceId}/profile`)}
         >
-          <div
-            className="flex items-center justify-center rounded-full font-bold text-white shrink-0"
-            style={{ width: 52, height: 52, backgroundColor: '#1A7A3C', fontSize: 18 }}
-          >
-            {initials}
-          </div>
+          <Avatar style={{ width: 52, height: 52 }}>
+            <AvatarImage src={user?.image ?? undefined} alt={user?.username ?? 'User'} />
+            <AvatarFallback className="text-white bg-[#1A7A3C]" style={{ fontSize: 18 }}>
+              {initials}
+            </AvatarFallback>
+          </Avatar>
           <div className="min-w-0">
             <p className="font-semibold truncate" style={{ fontSize: 16, color: '#111827' }}>
               {user?.username || user?.fullName || 'User'}

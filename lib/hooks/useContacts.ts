@@ -1,13 +1,17 @@
 'use client'
 
+import { useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { contactRepository } from '@/lib/repositories/contact.repository'
 import { useAuthStore } from '@/lib/stores/auth.store'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { useUIStore } from '@/lib/stores/ui.store'
+import { useMembers } from '@/lib/hooks/useTeams'
+import { normalizeContact } from '@/lib/utils/contact-normalize'
 import { HttpError } from '@/lib/types/api.types'
-import type { CreateContactRequest } from '@/lib/types/contact.types'
+import { STAGE_TO_STATUS, STATUS_TO_STAGE } from '@/lib/types/contact.types'
+import type { CreateContactRequest, ContactStage } from '@/lib/types/contact.types'
 
 function errorMsg(error: unknown, fallback: string) {
   return error instanceof HttpError ? error.message : fallback
@@ -15,25 +19,43 @@ function errorMsg(error: unknown, fallback: string) {
 
 export function useContact(contactId: string, workspaceId: string) {
   const { accessToken } = useAuthStore()
+  const { data: membersData } = useMembers(workspaceId)
+  const members = useMemo(() => membersData?.data ?? [], [membersData])
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ['contacts', workspaceId, contactId],
     queryFn: () => contactRepository.getContactById(workspaceId, contactId, useAuthStore.getState().accessToken!),
     enabled: !!accessToken && !!workspaceId && !!contactId,
     staleTime: 2 * 60 * 1000,
   })
+
+  const data = useMemo(
+    () => (query.data ? { data: normalizeContact(query.data.data, members) } : undefined),
+    [query.data, members],
+  )
+
+  return { ...query, data }
 }
 
 export function useContacts() {
   const { accessToken } = useAuthStore()
   const workspace = useWorkspaceStore((state) => state.workspace)
+  const { data: membersData } = useMembers(workspace?.id)
+  const members = useMemo(() => membersData?.data ?? [], [membersData])
 
-  return useQuery({
+  const query = useQuery({
     queryKey: ['contacts', workspace?.id],
     queryFn: () => contactRepository.getContacts(workspace!.id, useAuthStore.getState().accessToken!),
     enabled: !!accessToken && !!workspace?.id,
     staleTime: 2 * 60 * 1000,
   })
+
+  const data = useMemo(
+    () => (query.data ? { data: query.data.data.map((dto) => normalizeContact(dto, members)) } : undefined),
+    [query.data, members],
+  )
+
+  return { ...query, data }
 }
 
 export function useCreateContact() {
@@ -80,6 +102,27 @@ export function useUpdateContact() {
   })
 }
 
+export function useUpdateContactStatus() {
+  const workspace = useWorkspaceStore((state) => state.workspace)
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id, stage }: { id: string; stage: ContactStage }) => {
+      const { accessToken } = useAuthStore.getState()
+      return contactRepository.updateContactStatus(workspace!.id, id, STAGE_TO_STATUS[stage], accessToken!)
+    },
+    onSuccess: (response) => {
+      queryClient.invalidateQueries({ queryKey: ['contacts', workspace?.id] })
+      queryClient.invalidateQueries({ queryKey: ['contacts', workspace?.id, response.data.id] })
+      const name = [response.data.firstName, response.data.lastName].filter(Boolean).join(' ')
+      toast.success(`${name} moved to ${STATUS_TO_STAGE[response.data.status]}.`)
+    },
+    onError: (error) => {
+      toast.error(errorMsg(error, 'Could not update contact stage. Please try again.'))
+    },
+  })
+}
+
 export function useDeleteContact(workspaceId?: string) {
   const workspace = useWorkspaceStore((state) => state.workspace)
   const wsId = workspaceId ?? workspace?.id
@@ -96,6 +139,26 @@ export function useDeleteContact(workspaceId?: string) {
     },
     onError: (error) => {
       toast.error(errorMsg(error, 'Could not delete contact. Please try again.'))
+    },
+  })
+}
+
+export function useImportContacts() {
+  const workspace = useWorkspaceStore((state) => state.workspace)
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ file, eventId }: { file: File; eventId?: string }) => {
+      const { accessToken } = useAuthStore.getState()
+      return contactRepository.importContacts(workspace!.id, file, accessToken!, eventId)
+    },
+    onSuccess: (response) => {
+      queryClient.invalidateQueries({ queryKey: ['contacts', workspace?.id] })
+      const { imported, message } = response.data
+      toast.success(message ?? `${imported} contact${imported !== 1 ? 's' : ''} imported.`)
+    },
+    onError: (error) => {
+      toast.error(errorMsg(error, 'Could not import contacts. Please try again.'))
     },
   })
 }

@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { useCreateEvent } from '@/lib/hooks/useEvents'
+import MissionaryPicker from './MissionaryPicker'
 
 const MAX_FLYER_BYTES = 5 * 1024 * 1024
 
@@ -26,6 +27,7 @@ interface NewEventModalProps {
 export default function NewEventModal({ open, onOpenChange }: NewEventModalProps) {
   const [form, setForm] = useState(empty)
   const [flyer, setFlyer] = useState<File | null>(null)
+  const [missionaryIds, setMissionaryIds] = useState<string[]>([])
   const fileInputRef = useRef<HTMLInputElement>(null)
   const createEvent = useCreateEvent()
 
@@ -36,6 +38,7 @@ export default function NewEventModal({ open, onOpenChange }: NewEventModalProps
   function reset() {
     setForm(empty)
     setFlyer(null)
+    setMissionaryIds([])
   }
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -51,7 +54,7 @@ export default function NewEventModal({ open, onOpenChange }: NewEventModalProps
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     createEvent.mutate(
-      { ...form, flyer: flyer ?? undefined },
+      { ...form, flyer: flyer ?? undefined, missionaryIds },
       {
         onSuccess: () => {
           reset()
@@ -125,6 +128,8 @@ export default function NewEventModal({ open, onOpenChange }: NewEventModalProps
                 className="flex w-full rounded-xl border border-border bg-surface-muted px-3 py-2.5 text-sm text-heading placeholder:text-subtle outline-none transition-all duration-150 focus:border-primary focus:bg-surface focus:shadow-[0_0_0_3px_rgba(26,122,60,0.12)] resize-none"
               />
             </div>
+
+            <MissionaryPicker selectedIds={missionaryIds} onChange={setMissionaryIds} />
 
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">

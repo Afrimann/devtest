@@ -18,11 +18,12 @@ export default function SettingUpPage() {
   const router = useRouter();
   const [completedSteps, setCompletedSteps] = useState(0);
   const [progress, setProgress] = useState(0);
-  const startRef = useRef(Date.now());
+  const startRef = useRef(0);
   const doneRef = useRef(false);
 
   // Sequence through steps
   useEffect(() => {
+    startRef.current = Date.now();
     let elapsed = 0;
     const timers: ReturnType<typeof setTimeout>[] = [];
 

@@ -25,7 +25,9 @@ import {
   PanelLeft,
 } from 'lucide-react'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
+import { useUserStore } from '@/lib/stores/user.store'
 import { useWorkspaces, useActivateWorkspace } from '@/lib/hooks/useWorkspace'
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 
 interface NavItem {
   label: string
@@ -82,7 +84,9 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
   const pathname = usePathname()
   const router = useRouter()
   const workspace = useWorkspaceStore((state) => state.workspace)
+  const user = useUserStore((state) => state.user)
   const navSections = workspace ? buildNavSections(workspace.id) : []
+  const userInitials = user?.email ? user.email.split('@')[0].slice(0, 2).toUpperCase() : 'US'
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
   const { data: workspaces } = useWorkspaces()
@@ -101,9 +105,11 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
   }, [dropdownOpen])
 
   // Close dropdown when sidebar collapses
-  useEffect(() => {
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen)
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen)
     if (!isOpen) setDropdownOpen(false)
-  }, [isOpen])
+  }
 
   return (
     <aside
@@ -286,7 +292,7 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
 
       {/* Plan badge */}
       <div
-        className="shrink-0 mx-2 mb-4 rounded-lg p-3 transition-all duration-300"
+        className="shrink-0 mx-2 mb-2 rounded-lg p-3 transition-all duration-300"
         style={{ backgroundColor: '#1e3d29' }}
       >
         <div className="flex items-center gap-2">
@@ -305,6 +311,30 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
           </div>
         </div>
       </div>
+
+      {/* Profile — bottom left */}
+      <button
+        onClick={() => workspace && router.push(`/${workspace.id}/profile`)}
+        className="shrink-0 mx-2 mb-3 flex items-center gap-2.5 rounded-lg p-2 transition-colors duration-150"
+        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#1e3d29')}
+        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+        aria-label="Your profile"
+      >
+        <Avatar style={{ width: 28, height: 28 }} className="shrink-0">
+          <AvatarImage src={user?.image ?? undefined} alt={user?.username ?? 'User'} />
+          <AvatarFallback className="text-white bg-[#1A7A3C]" style={{ fontSize: 10 }}>
+            {userInitials}
+          </AvatarFallback>
+        </Avatar>
+        <div
+          className="overflow-hidden text-left transition-all duration-300"
+          style={{ width: isOpen ? 'auto' : 0, opacity: isOpen ? 1 : 0, whiteSpace: 'nowrap' }}
+        >
+          <p className="text-white font-semibold truncate" style={{ fontSize: 13, maxWidth: 160 }}>
+            {user?.username || user?.fullName || 'Your profile'}
+          </p>
+        </div>
+      </button>
     </aside>
   )
 }

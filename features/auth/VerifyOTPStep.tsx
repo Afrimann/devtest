@@ -167,7 +167,7 @@ export default function VerifyOTPStep({ setStep }: VerifyOTPStepProps) {
         {/* Resend Code */}
         <motion.div className="text-center text-sm" variants={itemVariants}>
           <p className="text-[#6B7280]">
-            Didn't receive the code?{" "}
+            Didn&apos;t receive the code?{" "}
             <button
               type="button"
               onClick={handleResend}
