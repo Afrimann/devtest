@@ -1,7 +1,7 @@
 'use client'
 
-import { Bell } from 'lucide-react'
 import { useUserStore } from '@/lib/stores/user.store'
+import NotificationBell from './NotificationBell'
 
 interface MobileWorkspaceHeaderProps {
   title?: string
@@ -19,22 +19,19 @@ export default function MobileWorkspaceHeader({ title = 'Home' }: MobileWorkspac
         <div className="flex items-center gap-2.5">
           <div
             className="flex items-center justify-center rounded-full font-bold shrink-0 text-sm"
-            style={{ width: 34, height: 34, backgroundColor: 'var(--color-success-muted)', color: 'var(--color-primary-dark)' }}
+            style={{
+              width: 34,
+              height: 34,
+              backgroundColor: 'var(--color-success-muted)',
+              color: 'var(--color-primary-dark)',
+            }}
           >
             {initials}
           </div>
-          <span className="font-semibold text-base text-heading">
-            {title}
-          </span>
+          <span className="font-semibold text-base text-heading">{title}</span>
         </div>
 
-        <button className="relative p-1" aria-label="Notifications">
-          <Bell className="h-6 w-6 fill-black text-black" />
-          <span
-            className="absolute top-0.5 right-0.5 rounded-full border-2 border-white bg-red-500"
-            style={{ width: 10, height: 10 }}
-          />
-        </button>
+        <NotificationBell variant="mobile" />
       </div>
     </header>
   )
