@@ -7,6 +7,7 @@ import { useUIStore } from "@/lib/stores/ui.store";
 import { useIsMobile } from "@/lib/hooks/useIsMobile";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Plus } from "lucide-react";
+import NotificationBell from "./NotificationBell";
 
 export default function HeaderActions() {
   const user = useUserStore((state) => state.user);
@@ -21,6 +22,7 @@ export default function HeaderActions() {
 
   return (
     <div className="flex items-center gap-2 shrink-0 ml-auto">
+      <NotificationBell />
       <button
         onClick={() => workspace && router.push(`/${workspace.id}/profile`)}
         className="shrink-0"
