@@ -7,7 +7,7 @@ import type { ApiPermission } from "@/lib/types/team.types";
 import { HttpError } from "@/lib/types/api.types";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 import { useUpdatePermissions } from "@/lib/hooks/useTeams";
-import type { TeamMember } from "./types";
+import type { TeamMember, PermissionGroup } from "./types";
 import { PermissionPicker } from "./PermissionPicker";
 import {
   Dialog,
@@ -20,10 +20,12 @@ import {
 
 export function EditPermissionsModal({
   member,
+  allGroups,
   open,
   onClose,
 }: {
   member: TeamMember;
+  allGroups: PermissionGroup[];
   open: boolean;
   onClose: () => void;
 }) {
@@ -73,6 +75,7 @@ export function EditPermissionsModal({
         {/* Scrollable permissions */}
         <div className="flex-1 overflow-y-auto min-h-0 px-6 py-2 pb-4">
           <PermissionPicker
+            groups={allGroups}
             selected={selected}
             onTogglePerm={togglePerm}
             onToggleAll={toggleAll}

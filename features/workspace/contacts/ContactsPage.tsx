@@ -65,7 +65,7 @@ export default function ContactsPage() {
   const openContactModal = useUIStore((state) => state.openContactModal)
   const workspace = useWorkspaceStore((state) => state.workspace)
   const user = useUserStore((state) => state.user)
-  const { data, isLoading, isError } = useContacts()
+  const { data, isLoading, isError, error } = useContacts()
   const { member: currentMember, isLoading: memberLoading } = useCurrentMember()
   const isOwner = !memberLoading && (!currentMember || currentMember.isOwner)
   const canCreate = isOwner || (!memberLoading && !!currentMember?.permissions.includes('CONTACT_CREATE'))
@@ -325,6 +325,7 @@ export default function ContactsPage() {
         onToggleSelectAll={handleToggleSelectAll}
         isLoading={isLoading}
         isError={isError}
+        error={error}
         canEdit={canEditContacts}
       />
 

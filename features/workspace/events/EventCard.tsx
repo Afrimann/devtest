@@ -1,9 +1,9 @@
 'use client'
 
 import { useRouter, useParams } from 'next/navigation'
-import { Calendar, Clock, MapPin, Send, Users, ArrowRight } from 'lucide-react'
+import { Calendar, Clock, MapPin, Send, ArrowRight } from 'lucide-react'
 import type { Event } from '@/lib/types/event.types'
-import { useMembers } from '@/lib/hooks/useTeams'
+import { useReverseGeocode } from '@/lib/hooks/useGeocoding'
 import { formatEventDate, formatEventTime, getEventStatus } from './event-format'
 
 interface EventCardProps {
@@ -20,11 +20,7 @@ const STATUS_STYLES: Record<ReturnType<typeof getEventStatus>, { label: string; 
 export default function EventCard({ event, onInvite }: EventCardProps) {
   const router = useRouter()
   const { workspaceId } = useParams<{ workspaceId: string }>()
-  const { data } = useMembers(workspaceId)
-  const members = data?.data ?? []
-  const missionaries = (event.missionaryIds ?? [])
-    .map((id) => members.find((m) => m.id === id))
-    .filter((m): m is NonNullable<typeof m> => !!m)
+  const { data: locationLabel } = useReverseGeocode(event.latitude, event.longitude)
 
   const status = getEventStatus(event)
   const statusStyle = STATUS_STYLES[status]
@@ -45,10 +41,10 @@ export default function EventCard({ event, onInvite }: EventCardProps) {
     >
       {/* Header: flyer image or gradient placeholder, with status + date chip overlays */}
       <div className="relative h-36 w-full shrink-0 overflow-hidden">
-        {event.flyerUrl ? (
+        {event.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={event.flyerUrl}
+            src={event.imageUrl}
             alt={`${event.name} flyer`}
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
@@ -62,7 +58,7 @@ export default function EventCard({ event, onInvite }: EventCardProps) {
         )}
         <div
           className="pointer-events-none absolute inset-0"
-          style={{ background: event.flyerUrl ? 'linear-gradient(to top, rgba(0,0,0,0.45), transparent 55%)' : undefined }}
+          style={{ background: event.imageUrl ? 'linear-gradient(to top, rgba(0,0,0,0.45), transparent 55%)' : undefined }}
         />
 
         <span
@@ -98,30 +94,9 @@ export default function EventCard({ event, onInvite }: EventCardProps) {
           </div>
           <div className="flex items-center gap-2">
             <MapPin size={13} className="shrink-0 text-subtle" />
-            <span className="truncate">{event.location}</span>
+            <span className="truncate">{locationLabel ?? 'Locating…'}</span>
           </div>
         </div>
-
-        {missionaries.length > 0 && (
-          <div className="flex items-center gap-2">
-            <div className="flex -space-x-2">
-              {missionaries.slice(0, 4).map((m) => (
-                <div
-                  key={m.id}
-                  title={m.username || m.email}
-                  className="flex items-center justify-center rounded-full bg-success-muted text-success-text font-semibold shrink-0"
-                  style={{ width: 22, height: 22, fontSize: 9, border: '2px solid var(--color-surface)' }}
-                >
-                  {(m.username || m.email).slice(0, 2).toUpperCase()}
-                </div>
-              ))}
-            </div>
-            <span className="flex items-center gap-1 text-xs text-subtle">
-              <Users size={12} />
-              {missionaries.length} present
-            </span>
-          </div>
-        )}
 
         <div className="mt-auto pt-1 flex items-center gap-2">
           <button

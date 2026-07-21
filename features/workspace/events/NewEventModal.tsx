@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { Image as ImageIcon, Loader2, X } from 'lucide-react'
 import {
   Dialog,
@@ -13,11 +14,14 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { useCreateEvent } from '@/lib/hooks/useEvents'
-import MissionaryPicker from './MissionaryPicker'
+import type { Coordinates } from './LocationPicker'
+
+// Leaflet touches `window` at import time — must never be server-rendered.
+const LocationPicker = dynamic(() => import('./LocationPicker'), { ssr: false })
 
 const MAX_FLYER_BYTES = 5 * 1024 * 1024
 
-const empty = { name: '', description: '', date: '', time: '', location: '' }
+const empty = { name: '', description: '', date: '', time: '' }
 
 interface NewEventModalProps {
   open: boolean
@@ -26,8 +30,8 @@ interface NewEventModalProps {
 
 export default function NewEventModal({ open, onOpenChange }: NewEventModalProps) {
   const [form, setForm] = useState(empty)
+  const [coords, setCoords] = useState<Coordinates | null>(null)
   const [flyer, setFlyer] = useState<File | null>(null)
-  const [missionaryIds, setMissionaryIds] = useState<string[]>([])
   const fileInputRef = useRef<HTMLInputElement>(null)
   const createEvent = useCreateEvent()
 
@@ -37,8 +41,8 @@ export default function NewEventModal({ open, onOpenChange }: NewEventModalProps
 
   function reset() {
     setForm(empty)
+    setCoords(null)
     setFlyer(null)
-    setMissionaryIds([])
   }
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -53,8 +57,9 @@ export default function NewEventModal({ open, onOpenChange }: NewEventModalProps
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (!flyer || !coords) return
     createEvent.mutate(
-      { ...form, flyer: flyer ?? undefined, missionaryIds },
+      { ...form, latitude: coords.lat, longitude: coords.lng, image: flyer },
       {
         onSuccess: () => {
           reset()
@@ -104,17 +109,7 @@ export default function NewEventModal({ open, onOpenChange }: NewEventModalProps
               </div>
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Location <span className="text-destructive">*</span>
-              </label>
-              <Input
-                value={form.location}
-                onChange={(e) => patch('location', e.target.value)}
-                placeholder="Main auditorium, 12 Church Road"
-                required
-              />
-            </div>
+            <LocationPicker value={coords} onChange={setCoords} />
 
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -129,11 +124,10 @@ export default function NewEventModal({ open, onOpenChange }: NewEventModalProps
               />
             </div>
 
-            <MissionaryPicker selectedIds={missionaryIds} onChange={setMissionaryIds} />
-
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Flyer <span className="font-normal normal-case text-subtle">(optional, max 5MB)</span>
+                Flyer <span className="text-destructive">*</span>{' '}
+                <span className="font-normal normal-case text-subtle">(max 5MB)</span>
               </label>
               <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
               {flyer ? (
@@ -175,7 +169,12 @@ export default function NewEventModal({ open, onOpenChange }: NewEventModalProps
             <button
               type="submit"
               disabled={
-                createEvent.isPending || !form.name.trim() || !form.date || !form.time || !form.location.trim()
+                createEvent.isPending ||
+                !form.name.trim() ||
+                !form.date ||
+                !form.time ||
+                !coords ||
+                !flyer
               }
               className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-primary-dark transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >

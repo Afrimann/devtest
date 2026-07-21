@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Leaf, Menu, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useAuthStore } from "@/lib/stores/auth.store";
 
 const NAV_LINKS = [
   { name: "Features", href: "#features" },
@@ -15,6 +16,7 @@ const NAV_LINKS = [
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -76,16 +78,18 @@ export default function Header() {
             >
               Sign in
             </Link>
-            <Link
-              href="/auth/select-workspace"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-[#1A7A3C] text-white text-sm font-semibold rounded-lg
-                         hover:bg-[#155c2d] hover:shadow-md hover:shadow-green-500/20
-                         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E9E52] focus-visible:ring-offset-2
-                         transition-all duration-200"
-            >
-              Open dashboard
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </Link>
+            {isAuthenticated && (
+              <Link
+                href="/auth/select-workspace"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-[#1A7A3C] text-white text-sm font-semibold rounded-lg
+                           hover:bg-[#155c2d] hover:shadow-md hover:shadow-green-500/20
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E9E52] focus-visible:ring-offset-2
+                           transition-all duration-200"
+              >
+                Open dashboard
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </Link>
+            )}
           </div>
 
           {/* Mobile toggle */}
@@ -138,14 +142,16 @@ export default function Header() {
                 >
                   Sign in
                 </Link>
-                <Link
-                  href="/auth/select-workspace"
-                  onClick={() => setIsOpen(false)}
-                  className="flex items-center justify-center gap-2 px-3 py-2.5 bg-[#1A7A3C] text-white text-sm font-semibold rounded-lg hover:bg-[#155c2d] transition-colors duration-200"
-                >
-                  Open dashboard
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </Link>
+                {isAuthenticated && (
+                  <Link
+                    href="/auth/select-workspace"
+                    onClick={() => setIsOpen(false)}
+                    className="flex items-center justify-center gap-2 px-3 py-2.5 bg-[#1A7A3C] text-white text-sm font-semibold rounded-lg hover:bg-[#155c2d] transition-colors duration-200"
+                  >
+                    Open dashboard
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Link>
+                )}
               </div>
             </div>
           </motion.div>

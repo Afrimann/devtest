@@ -9,13 +9,9 @@ import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { useUIStore } from '@/lib/stores/ui.store'
 import { useMembers } from '@/lib/hooks/useTeams'
 import { normalizeContact } from '@/lib/utils/contact-normalize'
-import { HttpError } from '@/lib/types/api.types'
 import { STAGE_TO_STATUS, STATUS_TO_STAGE } from '@/lib/types/contact.types'
 import type { CreateContactRequest, ContactStage } from '@/lib/types/contact.types'
-
-function errorMsg(error: unknown, fallback: string) {
-  return error instanceof HttpError ? error.message : fallback
-}
+import { getErrorMessage as errorMsg } from '@/lib/utils/errors'
 
 export function useContact(contactId: string, workspaceId: string) {
   const { accessToken } = useAuthStore()

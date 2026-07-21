@@ -57,9 +57,11 @@ function PermissionGroupChip({ group }: { group: PermissionGroup }) {
 export function MemberCard({
   member,
   index,
+  allGroups,
 }: {
   member: TeamMember;
   index: number;
+  allGroups: PermissionGroup[];
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -76,7 +78,7 @@ export function MemberCard({
   const abbr = initials(nameParts[0], nameParts[nameParts.length - 1]);
   const colorSet = avatarPalette[index % avatarPalette.length];
   const isDeactivated = member.status === "deactivated";
-  const activeGroups = groupsForMember(member.permissions);
+  const activeGroups = groupsForMember(allGroups, member.permissions);
   const totalPerms = member.permissions.length;
 
   useEffect(() => {
@@ -267,7 +269,7 @@ export function MemberCard({
       </div>
     </motion.div>
 
-    <EditPermissionsModal member={member} open={editOpen} onClose={() => setEditOpen(false)} />
+    <EditPermissionsModal member={member} allGroups={allGroups} open={editOpen} onClose={() => setEditOpen(false)} />
     </>
   );
 }

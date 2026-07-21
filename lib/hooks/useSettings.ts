@@ -5,13 +5,9 @@ import { toast } from 'sonner'
 import { settingsRepository } from '@/lib/repositories/settings.repository'
 import { useAuthStore } from '@/lib/stores/auth.store'
 import { useUserStore } from '@/lib/stores/user.store'
-import { HttpError } from '@/lib/types/api.types'
+import { getErrorMessage as errorMsg } from '@/lib/utils/errors'
 import type { NotificationPreferences } from '@/lib/types/auth.types'
 import type { UpdateProfileRequest, ChangePasswordRequest, Verify2FARequest } from '@/lib/types/settings.types'
-
-function errorMsg(error: unknown, fallback: string) {
-  return error instanceof HttpError ? error.message : fallback
-}
 
 export function useProfile() {
   const { accessToken } = useAuthStore()

@@ -5,18 +5,20 @@ import { toast } from 'sonner'
 import { eventRepository } from '@/lib/repositories/event.repository'
 import { useAuthStore } from '@/lib/stores/auth.store'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
-import { HttpError } from '@/lib/types/api.types'
 import type { CreateEventRequest, UpdateEventRequest } from '@/lib/types/event.types'
-import { addMockEvent, getMockEvents } from '@/lib/data/mock-events'
+import { getErrorMessage as errorMsg } from '@/lib/utils/errors'
 
-function errorMsg(error: unknown, fallback: string) {
-  return error instanceof HttpError ? error.message : fallback
+export interface CreateEventFormInput {
+  name: string
+  description?: string
+  date: string
+  time: string
+  latitude: number
+  longitude: number
+  image: File
 }
 
-// TEMPORARY: the backend has no /api/workspaces/:id/events endpoints yet.
-// Both hooks below fall back to lib/data/mock-events.ts on request failure
-// so the feature is usable end to end before the real API exists. Delete
-// the try/catch fallbacks (and mock-events.ts) once the endpoints ship.
+export type UpdateEventFormInput = Partial<CreateEventFormInput>
 
 export function useEvents() {
   const { accessToken } = useAuthStore()
@@ -24,13 +26,7 @@ export function useEvents() {
 
   return useQuery({
     queryKey: ['events', workspace?.id],
-    queryFn: async () => {
-      try {
-        return await eventRepository.getEvents(workspace!.id, useAuthStore.getState().accessToken!)
-      } catch {
-        return { data: getMockEvents() }
-      }
-    },
+    queryFn: () => eventRepository.getEvents(workspace!.id, useAuthStore.getState().accessToken!),
     enabled: !!accessToken && !!workspace?.id,
     staleTime: 2 * 60 * 1000,
   })
@@ -41,13 +37,10 @@ export function useCreateEvent() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (data: CreateEventRequest) => {
+    mutationFn: (data: CreateEventFormInput) => {
+      const payload: CreateEventRequest = data
       const { accessToken } = useAuthStore.getState()
-      try {
-        return await eventRepository.createEvent(workspace!.id, data, accessToken!)
-      } catch {
-        return { data: addMockEvent(workspace!.id, data) }
-      }
+      return eventRepository.createEvent(workspace!.id, payload, accessToken!)
     },
     onSuccess: (response) => {
       queryClient.invalidateQueries({ queryKey: ['events', workspace?.id] })
@@ -76,9 +69,10 @@ export function useUpdateEvent() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: UpdateEventRequest }) => {
+    mutationFn: ({ id, data }: { id: string; data: UpdateEventFormInput }) => {
+      const payload: UpdateEventRequest = data
       const { accessToken } = useAuthStore.getState()
-      return eventRepository.updateEvent(workspace!.id, id, data, accessToken!)
+      return eventRepository.updateEvent(workspace!.id, id, payload, accessToken!)
     },
     onSuccess: (response) => {
       queryClient.invalidateQueries({ queryKey: ['events', workspace?.id] })

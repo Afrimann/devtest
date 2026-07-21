@@ -5,12 +5,8 @@ import { toast } from 'sonner'
 import { helpRepository } from '@/lib/repositories/help.repository'
 import { useAuthStore } from '@/lib/stores/auth.store'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
-import { HttpError } from '@/lib/types/api.types'
+import { getErrorMessage as errorMsg } from '@/lib/utils/errors'
 import type { SupportRequestPayload, FeedbackPayload } from '@/lib/types/help.types'
-
-function errorMsg(error: unknown, fallback: string) {
-  return error instanceof HttpError ? error.message : fallback
-}
 
 export function useSubmitSupportRequest() {
   const workspace = useWorkspaceStore((state) => state.workspace)

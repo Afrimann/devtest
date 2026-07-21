@@ -8,6 +8,7 @@ import SourceTag from './SourceTag'
 import { ContactActions } from './ContactActions'
 import type { Contact } from '@/lib/types/contact.types'
 import { WhatsAppButton } from '@/components/ui/whatsapp-button'
+import { ErrorState } from '@/components/ui/error-state'
 
 export interface TableContact {
   id: string
@@ -32,6 +33,7 @@ interface ContactsTableProps {
   onToggleSelectAll: () => void
   isLoading: boolean
   isError: boolean
+  error?: unknown
   canEdit?: boolean
 }
 
@@ -42,6 +44,7 @@ export default function ContactsTable({
   onToggleSelectAll,
   isLoading,
   isError,
+  error,
   canEdit = true,
 }: ContactsTableProps) {
   const router = useRouter()
@@ -62,11 +65,7 @@ export default function ContactsTable({
   }
 
   if (isError) {
-    return (
-      <p className="text-center py-20 text-sm" style={{ color: '#ef4444' }}>
-        Failed to load contacts. Please refresh and try again.
-      </p>
-    )
+    return <ErrorState error={error} fallbackMessage="Failed to load contacts. Please refresh and try again." />
   }
 
   if (contacts.length === 0) {

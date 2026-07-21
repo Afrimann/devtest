@@ -10,10 +10,12 @@ import {
   type ReactNode,
 } from "react";
 import type { Socket } from "socket.io-client";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/lib/stores/auth.store";
-import { useNotificationStore } from "@/lib/stores/notification.store";
+import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 import { connectSocket, disconnectSocket, getSocket } from "@/lib/socket/socket";
 import type { SocketConnectionStatus, SocketContextValue } from "@/lib/socket/socket.types";
+import type { AppNotification, NotificationsResponse } from "@/lib/types/notification.types";
 
 const SocketContext = createContext<SocketContextValue>({
   socket: null,
@@ -37,13 +39,14 @@ export function SocketProvider({ children }: { children: ReactNode }) {
   );
   const [status, setStatus] = useState<SocketConnectionStatus>("idle");
   const [socket, setSocket] = useState<Socket | null>(null);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (!hydrated) return;
 
     if (!isAuthenticated) {
       disconnectSocket();
-      useNotificationStore.getState().clearNotifications();
+      queryClient.removeQueries({ queryKey: ["notifications"] });
       const frame = requestAnimationFrame(() => {
         setSocket(null);
         setStatus("idle");
@@ -66,15 +69,27 @@ export function SocketProvider({ children }: { children: ReactNode }) {
       console.error("[socket] connect_error", err.message);
       setStatus("error");
     };
-    const onNotificationList = (payload: unknown) => {
-      console.log("[socket] notification:list", payload);
-      useNotificationStore.getState().setNotifications([payload]);
+    const onNewNotification = (notification: AppNotification) => {
+      const activeWorkspaceId = useWorkspaceStore.getState().workspace?.id;
+      queryClient.setQueryData<NotificationsResponse>(
+        ["notifications", activeWorkspaceId],
+        (old) => {
+          if (!old || notification.workspaceId !== activeWorkspaceId) return old;
+          if (old.data.some((n) => n.id === notification.id)) return old;
+          return {
+            ...old,
+            data: [notification, ...old.data],
+            totalRecords: old.totalRecords + 1,
+            unreadCount: notification.readAt ? old.unreadCount : old.unreadCount + 1,
+          };
+        },
+      );
     };
 
     client.on("connect", onConnect);
     client.on("disconnect", onDisconnect);
     client.on("connect_error", onConnectError);
-    client.on("notification:new", onNotificationList);
+    client.on("notification:new", onNewNotification);
 
     const frame = requestAnimationFrame(() => {
       if (client.connected) onConnect();
@@ -86,10 +101,10 @@ export function SocketProvider({ children }: { children: ReactNode }) {
       client.off("connect", onConnect);
       client.off("disconnect", onDisconnect);
       client.off("connect_error", onConnectError);
-      client.off("notification:list", onNotificationList);
+      client.off("notification:new", onNewNotification);
       disconnectSocket();
     };
-  }, [hydrated, isAuthenticated]);
+  }, [hydrated, isAuthenticated, queryClient]);
 
   const value = useMemo<SocketContextValue>(
     () => ({

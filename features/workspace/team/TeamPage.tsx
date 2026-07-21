@@ -6,7 +6,8 @@ import { Search, Plus, Users, Shield, UserCheck } from "lucide-react";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 import { useUserStore } from "@/lib/stores/user.store";
 import { usePermissions, useMembers, useCurrentMember } from "@/lib/hooks/useTeams";
-import { TeamMember, MemberStatus } from "./types";
+import { ErrorState } from "@/components/ui/error-state";
+import { TeamMember, MemberStatus, buildPermissionGroups } from "./types";
 import { MemberCard } from "./MemberCard";
 import { InviteModal } from "./InviteModal";
 import { SummaryCard } from "./SummaryCard";
@@ -27,8 +28,12 @@ export default function TeamPage() {
   const workspace = useWorkspaceStore((state) => state.workspace);
   const currentUserEmail = useUserStore((state) => state.user?.email);
 
-  usePermissions();
-  const { data: membersData, isLoading: membersLoading } = useMembers(
+  const { data: permissionsData } = usePermissions();
+  const allGroups = useMemo(
+    () => buildPermissionGroups(permissionsData?.data ?? []),
+    [permissionsData],
+  );
+  const { data: membersData, isLoading: membersLoading, isError: membersError, error: membersErrorObj } = useMembers(
     workspace?.id,
   );
   const { member: currentMember, isLoading: memberLoading } = useCurrentMember();
@@ -179,7 +184,7 @@ export default function TeamPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <AnimatePresence mode="popLayout">
             {filtered.map((member, i) => (
-              <MemberCard key={member.id} member={member} index={i} />
+              <MemberCard key={member.id} member={member} index={i} allGroups={allGroups} />
             ))}
           </AnimatePresence>
 
@@ -188,7 +193,15 @@ export default function TeamPage() {
               <MemberCardSkeleton key={i} />
             ))}
 
-          {!membersLoading && filtered.length === 0 && (
+          {!membersLoading && membersError && (
+            <ErrorState
+              error={membersErrorObj}
+              fallbackMessage="Could not load members. Please refresh and try again."
+              className="col-span-full"
+            />
+          )}
+
+          {!membersLoading && !membersError && filtered.length === 0 && (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -211,7 +224,7 @@ export default function TeamPage() {
         </div>
       </div>
 
-      <InviteModal open={inviteOpen} onClose={() => setInviteOpen(false)} />
+      <InviteModal open={inviteOpen} onClose={() => setInviteOpen(false)} allGroups={allGroups} />
     </>
   );
 }

@@ -19,7 +19,8 @@
       "Bash(dir \"c:\\\\Users\\\\machine\\\\harvest-track\\\\app\\\\\\(workspace\\)\\\\[workspaceId]\\\\\")",
       "Bash(xargs grep -l \"workspace.*name\\\\|workspace.*settings\\\\|workspace.*update\")",
       "Bash(git add *)",
-      "Bash(npx tsc *)"
+      "Bash(npx tsc *)",
+      "Bash(npm run *)"
     ],
     "additionalDirectories": [
       "c:\\Users\\machine\\harvest-track\\app\\(workspace)\\workspace\\contacts\\[id]"

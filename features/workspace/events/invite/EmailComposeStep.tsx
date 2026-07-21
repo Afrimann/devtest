@@ -5,6 +5,7 @@ import { Check, ImageIcon, Send } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { useUserStore } from '@/lib/stores/user.store'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
+import { useReverseGeocode } from '@/lib/hooks/useGeocoding'
 import type { Contact } from '@/lib/types/contact.types'
 import type { Event } from '@/lib/types/event.types'
 import {
@@ -30,10 +31,12 @@ export default function EmailComposeStep({ event, contacts }: EmailComposeStepPr
 
   const user = useUserStore((s) => s.user)
   const workspace = useWorkspaceStore((s) => s.workspace)
+  const { data: locationLabel } = useReverseGeocode(event.latitude, event.longitude)
   const evangelistName = user?.fullName ?? user?.username ?? user?.email?.split('@')[0] ?? ''
   const churchName = workspace?.name ?? 'our church'
   const date = formatEventDate(event.date)
   const time = formatEventTime(event.time)
+  const location = locationLabel ?? ''
 
   const preview = renderEventInviteEmailMessage({
     evangelistName,
@@ -41,15 +44,15 @@ export default function EmailComposeStep({ event, contacts }: EmailComposeStepPr
     eventName: event.name,
     date,
     time,
-    location: event.location,
+    location,
     templateText: template,
   })
 
   function handleSend() {
     const emails = contacts.map((c) => c.email).filter((e): e is string => !!e)
     if (emails.length === 0) return
-    if (event.flyerUrl) {
-      window.open(event.flyerUrl, '_blank', 'noopener,noreferrer')
+    if (event.imageUrl) {
+      window.open(event.imageUrl, '_blank', 'noopener,noreferrer')
     }
     const link = buildEventInviteEmailLink({
       emails,
@@ -59,7 +62,7 @@ export default function EmailComposeStep({ event, contacts }: EmailComposeStepPr
       eventName: event.name,
       date,
       time,
-      location: event.location,
+      location,
       templateText: template,
     })
     window.open(link, '_blank', 'noopener,noreferrer')
@@ -99,7 +102,7 @@ export default function EmailComposeStep({ event, contacts }: EmailComposeStepPr
         </div>
       </div>
 
-      {event.flyerUrl && (
+      {event.imageUrl && (
         <div className="flex items-center gap-2 rounded-xl border border-border bg-surface-muted px-3 py-2.5 text-sm text-muted-foreground">
           <ImageIcon size={14} className="shrink-0" />
           This event has a flyer attached. Sending opens the flyer image first so you can save and attach it to the
