@@ -4,6 +4,10 @@ import { useMemo, useState } from 'react'
 import { Plus, CalendarPlus } from 'lucide-react'
 import { useEvents } from '@/lib/hooks/useEvents'
 import { useContacts } from '@/lib/hooks/useContacts'
+import { useCurrentMember } from '@/lib/hooks/useTeams'
+import { useUserStore } from '@/lib/stores/user.store'
+import { canActOnEvent } from '@/lib/utils/event-permissions'
+import { ErrorState } from '@/components/ui/error-state'
 import type { Event } from '@/lib/types/event.types'
 import EventCard from './EventCard'
 import NewEventModal from './NewEventModal'
@@ -23,8 +27,16 @@ function sortEvents(events: Event[]): Event[] {
 }
 
 export default function EventsPage() {
-  const { data, isLoading } = useEvents()
+  const { data, isLoading, isError, error } = useEvents()
   const { data: contactsData } = useContacts()
+  const { member: currentMember, isLoading: memberLoading } = useCurrentMember()
+  const currentUserId = useUserStore((s) => s.user?.id)
+  const isOwner = !memberLoading && (!currentMember || currentMember.isOwner)
+  const canCreate = canActOnEvent(
+    undefined,
+    { isOwner, currentUserId, permissions: currentMember?.permissions ?? [] },
+    'create',
+  )
   const [createOpen, setCreateOpen] = useState(false)
   const [inviteEvent, setInviteEvent] = useState<Event | null>(null)
   const events = data?.data ?? []
@@ -35,12 +47,10 @@ export default function EventsPage() {
   const stats = useMemo(() => {
     const upcomingCount = events.filter((e) => getEventStatus(e) !== 'past').length
     const contactsCaptured = contacts.filter((c) => !!c.eventId).length
-    const missionaryIds = new Set(events.flatMap((e) => e.missionaryIds ?? []))
     return [
       { label: 'Total events', value: events.length },
       { label: 'Upcoming', value: upcomingCount, color: 'var(--color-success-text)' },
       { label: 'Contacts captured', value: contactsCaptured },
-      { label: 'Missionaries involved', value: missionaryIds.size },
     ]
   }, [events, contacts])
 
@@ -56,18 +66,22 @@ export default function EventsPage() {
               Schedule gatherings and invite contacts over WhatsApp.
             </p>
           </div>
-          <button
-            onClick={() => setCreateOpen(true)}
-            className="flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-primary-dark transition-colors duration-150 shrink-0"
-          >
-            <Plus size={15} strokeWidth={2.5} />
-            New event
-          </button>
+          {canCreate && (
+            <button
+              onClick={() => setCreateOpen(true)}
+              className="flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-primary-dark transition-colors duration-150 shrink-0"
+            >
+              <Plus size={15} strokeWidth={2.5} />
+              New event
+            </button>
+          )}
         </div>
 
         {events.length > 0 && <EventsStats stats={stats} />}
 
-        {events.length === 0 ? (
+        {isError ? (
+          <ErrorState error={error} fallbackMessage="Could not load events. Please refresh and try again." />
+        ) : events.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-border-card bg-white py-20 text-center">
             <div
               className="flex items-center justify-center rounded-2xl"
@@ -81,13 +95,15 @@ export default function EventsPage() {
                 Create your first crusade, service, or outreach to start inviting contacts.
               </p>
             </div>
-            <button
-              onClick={() => setCreateOpen(true)}
-              className="flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-primary-dark transition-colors duration-150"
-            >
-              <Plus size={15} strokeWidth={2.5} />
-              Create event
-            </button>
+            {canCreate && (
+              <button
+                onClick={() => setCreateOpen(true)}
+                className="flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-primary-dark transition-colors duration-150"
+              >
+                <Plus size={15} strokeWidth={2.5} />
+                Create event
+              </button>
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

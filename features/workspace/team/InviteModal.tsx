@@ -1,13 +1,13 @@
 ﻿"use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import type { ApiPermission } from "@/lib/types/team.types";
 import { HttpError } from "@/lib/types/api.types";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 import { useInviteMember } from "@/lib/hooks/useTeams";
-import { PRESETS } from "./types";
+import { buildPresets, type PermissionGroup } from "./types";
 import { PermissionPicker } from "./PermissionPicker";
 import {
   Dialog,
@@ -22,13 +22,16 @@ import {
 export function InviteModal({
   open,
   onClose,
+  allGroups,
 }: {
   open: boolean;
   onClose: () => void;
+  allGroups: PermissionGroup[];
 }) {
+  const presets = useMemo(() => buildPresets(allGroups), [allGroups]);
   const [email, setEmail] = useState("");
   const [selected, setSelected] = useState<Set<ApiPermission>>(
-    new Set(PRESETS[0].permissions),
+    () => new Set(presets[0]?.permissions ?? []),
   );
   const [activePreset, setActivePreset] = useState<string>("Viewer");
 
@@ -137,7 +140,7 @@ export function InviteModal({
               Quick presets
             </p>
             <div className="flex items-center gap-2 flex-wrap">
-              {PRESETS.map((p) => {
+              {presets.map((p) => {
                 const active = activePreset === p.label;
                 return (
                   <motion.button
@@ -184,6 +187,7 @@ export function InviteModal({
           {/* Permissions */}
           <div className="px-6 py-2 pb-4">
             <PermissionPicker
+              groups={allGroups}
               selected={selected}
               onTogglePerm={togglePerm}
               onToggleAll={toggleAll}

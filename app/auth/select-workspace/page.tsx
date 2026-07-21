@@ -3,20 +3,38 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
 import { Wheat, ChevronRight } from "lucide-react";
 import { useWorkspaces, useActivateWorkspace } from "@/lib/hooks/useWorkspace";
 import { useUserStore } from "@/lib/stores/user.store";
+import { useAuthStore } from "@/lib/stores/auth.store";
+import { useAuthHydrated } from "@/lib/hooks/useAuthHydrated";
 
 export default function SelectWorkspacePage() {
   const router = useRouter();
   const user = useUserStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const hydrated = useAuthHydrated();
   const { data: workspaces, isLoading, isError } = useWorkspaces();
   const activate = useActivateWorkspace();
 
   useEffect(() => {
+    if (!hydrated) return;
+    if (!isAuthenticated) {
+      toast.error("You're not signed in.");
+      router.replace("/auth/login");
+    }
+  }, [hydrated, isAuthenticated, router]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
     if (workspaces?.length === 1) activate(workspaces[0]);
     if (workspaces?.length === 0) router.replace("/auth/workspace");
-  }, [workspaces]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [workspaces, isAuthenticated]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!hydrated || !isAuthenticated) {
+    return <div className="min-h-dvh" />;
+  }
 
   return (
     <div className="min-h-dvh flex items-center justify-center px-4">

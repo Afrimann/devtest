@@ -7,15 +7,11 @@ import { workspaceRepository } from "../repositories/workspace.repository";
 import { useAuthStore } from "../stores/auth.store";
 import { useWorkspaceStore } from "../stores/workspace.store";
 import { useUserStore } from "../stores/user.store";
-import { HttpError } from "../types/api.types";
+import { getErrorMessage } from "../utils/errors";
 import type {
   InviteMemberRequest,
   UpdatePermissionsRequest,
 } from "../types/team.types";
-
-function getErrorMessage(error: unknown, fallback: string) {
-  return error instanceof HttpError ? error.message : fallback;
-}
 
 export function usePermissions() {
   return useQuery({
@@ -49,6 +45,9 @@ export function useInviteMember(workspaceId: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["members", workspaceId] });
     },
+    onError: (error) => {
+      toast.error(getErrorMessage(error, "Could not send invite. Please try again."));
+    },
   });
 }
 
@@ -65,6 +64,9 @@ export function useUpdatePermissions(workspaceId: string) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["members", workspaceId] });
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error, "Could not update permissions. Please try again."));
     },
   });
 }

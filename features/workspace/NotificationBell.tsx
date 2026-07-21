@@ -2,7 +2,12 @@
 
 import { Bell } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { useNotificationStore } from '@/lib/stores/notification.store'
+import {
+  useNotifications,
+  useMarkNotificationRead,
+  useMarkAllNotificationsRead,
+} from '@/lib/hooks/useNotifications'
+import { ErrorState } from '@/components/ui/error-state'
 import { timeAgo, cn } from '@/lib/utils'
 
 interface NotificationBellProps {
@@ -11,14 +16,31 @@ interface NotificationBellProps {
   variant?: 'default' | 'mobile'
 }
 
+function NotificationSkeleton() {
+  return (
+    <div className="flex flex-col gap-3 px-4 py-4">
+      {Array.from({ length: 3 }).map((_, i) => (
+        <div key={i} className="flex items-start gap-2.5">
+          <div className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-gray-100 animate-pulse" />
+          <div className="min-w-0 flex-1 flex flex-col gap-1.5">
+            <div className="h-3 w-3/5 rounded animate-pulse bg-gray-100" />
+            <div className="h-2.5 w-4/5 rounded animate-pulse bg-gray-100" />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export default function NotificationBell({
   className,
   variant = 'default',
 }: NotificationBellProps) {
-  const notifications = useNotificationStore((s) => s.notifications)
-  const markAsRead = useNotificationStore((s) => s.markAsRead)
-  const markAllAsRead = useNotificationStore((s) => s.markAllAsRead)
-  const unreadCount = notifications.filter((n) => !n.read).length
+  const { data, isLoading, isError, error } = useNotifications()
+  const markAsRead = useMarkNotificationRead()
+  const markAllAsRead = useMarkAllNotificationsRead()
+  const notifications = data?.data ?? []
+  const unreadCount = data?.unreadCount ?? 0
 
   return (
     <Popover>
@@ -78,8 +100,9 @@ export default function NotificationBell({
           {unreadCount > 0 && (
             <button
               type="button"
-              onClick={markAllAsRead}
-              className="text-xs font-semibold text-primary hover:text-primary-dark transition-colors"
+              onClick={() => markAllAsRead.mutate()}
+              disabled={markAllAsRead.isPending}
+              className="text-xs font-semibold text-primary hover:text-primary-dark transition-colors disabled:opacity-50"
             >
               Mark all read
             </button>
@@ -87,7 +110,15 @@ export default function NotificationBell({
         </div>
 
         <div className="max-h-80 overflow-y-auto">
-          {notifications.length === 0 ? (
+          {isLoading ? (
+            <NotificationSkeleton />
+          ) : isError ? (
+            <ErrorState
+              error={error}
+              fallbackMessage="Could not load notifications."
+              className="border-0 rounded-none py-10"
+            />
+          ) : notifications.length === 0 ? (
             <div className="px-4 py-10 text-center">
               <Bell className="mx-auto mb-2 h-8 w-8 text-subtle" strokeWidth={1.5} />
               <p className="text-sm font-medium text-heading">No notifications yet</p>
@@ -97,40 +128,43 @@ export default function NotificationBell({
             </div>
           ) : (
             <ul className="divide-y divide-border-subtle">
-              {notifications.map((notification) => (
-                <li key={notification.id}>
-                  <button
-                    type="button"
-                    onClick={() => markAsRead(notification.id)}
-                    className={cn(
-                      'w-full text-left px-4 py-3 transition-colors hover:bg-surface-hover',
-                      !notification.read && 'bg-surface-active/60',
-                    )}
-                  >
-                    <div className="flex items-start gap-2.5">
-                      <span
-                        className={cn(
-                          'mt-1.5 h-2 w-2 shrink-0 rounded-full',
-                          notification.read ? 'bg-transparent' : 'bg-primary',
-                        )}
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold text-heading truncate">
-                          {notification.title}
-                        </p>
-                        {notification.message && (
-                          <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
-                            {notification.message}
+              {notifications.map((notification) => {
+                const isUnread = notification.readAt == null
+                return (
+                  <li key={notification.id}>
+                    <button
+                      type="button"
+                      onClick={() => isUnread && markAsRead.mutate(notification.id)}
+                      className={cn(
+                        'w-full text-left px-4 py-3 transition-colors hover:bg-surface-hover',
+                        isUnread && 'bg-surface-active/60',
+                      )}
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <span
+                          className={cn(
+                            'mt-1.5 h-2 w-2 shrink-0 rounded-full',
+                            isUnread ? 'bg-primary' : 'bg-transparent',
+                          )}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-semibold text-heading truncate">
+                            {notification.title}
                           </p>
-                        )}
-                        <p className="text-xs text-subtle mt-1">
-                          {timeAgo(notification.createdAt)}
-                        </p>
+                          {notification.body && (
+                            <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
+                              {notification.body}
+                            </p>
+                          )}
+                          <p className="text-xs text-subtle mt-1">
+                            {timeAgo(notification.createdAt)}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  </button>
-                </li>
-              ))}
+                    </button>
+                  </li>
+                )
+              })}
             </ul>
           )}
         </div>

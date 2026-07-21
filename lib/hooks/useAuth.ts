@@ -11,14 +11,10 @@ import { useUserStore } from "@/lib/stores/user.store";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 import { resolveWorkspaces } from "@/lib/hooks/useWorkspace";
 import type { UserDetailsRequest } from "@/lib/types/auth.types";
-import { HttpError } from "@/lib/types/api.types";
+import { getErrorMessage } from "@/lib/utils/errors";
 import { apiRequest } from "../api/api-client";
 
 const PENDING_INVITE_KEY = "pending_invite_token";
-
-function getErrorMessage(error: unknown, fallback: string) {
-  return error instanceof HttpError ? error.message : fallback;
-}
 
 function getPendingInviteToken(): string | null {
   try { return localStorage.getItem(PENDING_INVITE_KEY); } catch { return null; }

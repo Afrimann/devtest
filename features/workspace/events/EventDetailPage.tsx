@@ -3,13 +3,15 @@
 import { useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
-import { ArrowLeft, Calendar, Clock, MapPin, Pencil, Trash2, Send, QrCode, Users } from 'lucide-react'
+import { ArrowLeft, Calendar, Clock, MapPin, Pencil, Trash2, Send } from 'lucide-react'
 import { useEvent, useDeleteEvent } from '@/lib/hooks/useEvents'
-import { useMembers, useCurrentMember } from '@/lib/hooks/useTeams'
+import { useCurrentMember } from '@/lib/hooks/useTeams'
+import { useReverseGeocode } from '@/lib/hooks/useGeocoding'
+import { useUserStore } from '@/lib/stores/user.store'
 import { canActOnEvent } from '@/lib/utils/event-permissions'
+import { ErrorState } from '@/components/ui/error-state'
 import { formatEventDate, formatEventTime } from './event-format'
 import EventEditModal from './EventEditModal'
-import EventQrModal from './EventQrModal'
 import EventReport from './EventReport'
 import InviteContactsModal from './invite/InviteContactsModal'
 import type { Event } from '@/lib/types/event.types'
@@ -27,24 +29,19 @@ function EventSkeleton() {
 export default function EventDetailPage() {
   const { workspaceId, id } = useParams<{ workspaceId: string; id: string }>()
   const router = useRouter()
-  const { data, isLoading, isError } = useEvent(id, workspaceId)
+  const { data, isLoading, isError, error } = useEvent(id, workspaceId)
   const deleteEvent = useDeleteEvent()
-  const { data: membersData } = useMembers(workspaceId)
-  const members = membersData?.data ?? []
   const { member: currentMember, isLoading: memberLoading } = useCurrentMember()
+  const currentUserId = useUserStore((s) => s.user?.id)
   const isOwner = !memberLoading && (!currentMember || currentMember.isOwner)
   const permissions = currentMember?.permissions ?? []
-  const canUpdate = canActOnEvent({ isOwner, permissions }, 'update')
-  const canDelete = canActOnEvent({ isOwner, permissions }, 'delete')
+  const event = data?.data
+  const { data: locationLabel } = useReverseGeocode(event?.latitude, event?.longitude)
+  const canUpdate = canActOnEvent(event, { isOwner, currentUserId, permissions }, 'update')
+  const canDelete = canActOnEvent(event, { isOwner, currentUserId, permissions }, 'delete')
 
   const [editingEvent, setEditingEvent] = useState<Event | null>(null)
   const [invitingEvent, setInvitingEvent] = useState<Event | null>(null)
-  const [qrEvent, setQrEvent] = useState<Event | null>(null)
-
-  const event = data?.data
-  const missionaries = (event?.missionaryIds ?? [])
-    .map((mid) => members.find((m) => m.id === mid))
-    .filter((m): m is NonNullable<typeof m> => !!m)
 
   function handleDelete() {
     if (!event) return
@@ -68,13 +65,6 @@ export default function EventDetailPage() {
 
           {event && (
             <div className="flex items-center gap-2">
-              <button
-                onClick={() => setQrEvent(event)}
-                className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold border border-border bg-surface hover:bg-surface-hover transition-colors duration-150"
-              >
-                <QrCode size={14} />
-                QR code
-              </button>
               <button
                 onClick={() => setInvitingEvent(event)}
                 className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary-dark transition-colors duration-150"
@@ -108,8 +98,8 @@ export default function EventDetailPage() {
         {isLoading && <EventSkeleton />}
 
         {isError && (
-          <div className="bg-white rounded-2xl p-12 text-center" style={{ border: '1px solid #f0f0f0' }}>
-            <p className="text-sm font-medium mb-1 text-destructive">Could not load event.</p>
+          <div className="flex flex-col items-center gap-3">
+            <ErrorState error={error} fallbackMessage="Could not load this event." className="w-full" />
             <button onClick={() => router.back()} className="text-sm underline text-subtle">
               Go back
             </button>
@@ -124,9 +114,9 @@ export default function EventDetailPage() {
             transition={{ duration: 0.3 }}
           >
             <div className="rounded-2xl bg-white overflow-hidden" style={{ border: '1px solid #f0f0f0' }}>
-              {event.flyerUrl && (
+              {event.imageUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={event.flyerUrl} alt={`${event.name} flyer`} className="w-full h-48 object-cover" />
+                <img src={event.imageUrl} alt={`${event.name} flyer`} className="w-full h-48 object-cover" />
               )}
               <div className="p-6 sm:p-8 flex flex-col gap-4">
                 <div>
@@ -145,24 +135,9 @@ export default function EventDetailPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <MapPin size={15} className="text-subtle" />
-                    {event.location}
+                    {locationLabel ?? 'Locating…'}
                   </div>
                 </div>
-
-                {missionaries.length > 0 && (
-                  <div className="flex flex-col gap-2 border-t border-border-subtle pt-4">
-                    <p className="text-xs font-bold uppercase tracking-widest text-subtle flex items-center gap-1.5">
-                      <Users size={12} /> Missionaries present
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {missionaries.map((m) => (
-                        <span key={m.id} className="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-body">
-                          {m.username || m.email}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
             </div>
 
@@ -172,7 +147,6 @@ export default function EventDetailPage() {
       </div>
 
       <EventEditModal event={editingEvent} onClose={() => setEditingEvent(null)} />
-      <EventQrModal event={qrEvent} onClose={() => setQrEvent(null)} />
       <InviteContactsModal event={invitingEvent} onClose={() => setInvitingEvent(null)} />
     </div>
   )

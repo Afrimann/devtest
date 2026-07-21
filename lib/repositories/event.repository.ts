@@ -13,9 +13,9 @@ function toEventFormData(payload: CreateEventRequest | UpdateEventRequest): Form
   if (payload.description) body.append('description', payload.description)
   if (payload.date !== undefined) body.append('date', payload.date)
   if (payload.time !== undefined) body.append('time', payload.time)
-  if (payload.location !== undefined) body.append('location', payload.location)
-  if (payload.flyer) body.append('flyer', payload.flyer)
-  payload.missionaryIds?.forEach((id) => body.append('missionaryIds', id))
+  if (payload.latitude !== undefined) body.append('latitude', String(payload.latitude))
+  if (payload.longitude !== undefined) body.append('longitude', String(payload.longitude))
+  if (payload.image) body.append('image', payload.image)
   return body
 }
 

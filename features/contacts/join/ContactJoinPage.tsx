@@ -2,21 +2,16 @@
 
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Check, Loader2 } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Check, ChevronDown, Loader2 } from "lucide-react";
 import {
   useSubmitPublicContactInvite,
   useValidatePublicContactInvite,
 } from "@/lib/hooks/usePublicContactInvite";
 import { HttpError } from "@/lib/types/api.types";
-import type { SubmitPublicContactInviteRequest, PreferredContactMethod } from "@/lib/types/contact-invite.types";
+import type { SubmitPublicContactInviteRequest } from "@/lib/types/contact-invite.types";
 
 type FormData = Omit<SubmitPublicContactInviteRequest, "token">;
-
-const PREFERRED_CONTACT_METHODS: { value: PreferredContactMethod; label: string }[] = [
-  { value: 1, label: "Phone" },
-  { value: 2, label: "Email" },
-  { value: 3, label: "WhatsApp" },
-];
 
 const emptyForm: FormData = {
   firstName: "",
@@ -28,7 +23,6 @@ const emptyForm: FormData = {
   state: "",
   zip: "",
   address: "",
-  preferredContactMethod: 1,
 };
 
 function fieldClassName() {
@@ -51,15 +45,8 @@ function ContactJoinSkeleton() {
           <div className="h-12 animate-pulse rounded-xl bg-gray-100" />
           <div className="h-12 animate-pulse rounded-xl bg-gray-100" />
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="h-12 animate-pulse rounded-xl bg-gray-100" />
-          <div className="h-12 animate-pulse rounded-xl bg-gray-100" />
-        </div>
         <div className="h-12 animate-pulse rounded-xl bg-gray-100" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="h-12 animate-pulse rounded-xl bg-gray-100" />
-          <div className="h-12 animate-pulse rounded-xl bg-gray-100" />
-        </div>
+        <div className="h-10 w-40 animate-pulse rounded-lg bg-gray-100" />
         <div className="h-12 animate-pulse rounded-xl bg-gray-100" />
       </div>
     </div>
@@ -98,6 +85,7 @@ function ContactJoinInner() {
 
   const [form, setForm] = useState<FormData>(emptyForm);
   const [submitted, setSubmitted] = useState(false);
+  const [showMore, setShowMore] = useState(false);
 
   const { data, isLoading, isError, error } = useValidatePublicContactInvite(token);
   const submitInvite = useSubmitPublicContactInvite();
@@ -116,17 +104,16 @@ function ContactJoinInner() {
     const payload: SubmitPublicContactInviteRequest = {
       token,
       firstName: form.firstName.trim(),
+      lastName: form.lastName?.trim(),
+      phone: form.phone?.trim(),
     };
 
-    if (form.lastName?.trim()) payload.lastName = form.lastName.trim();
     if (form.email?.trim()) payload.email = form.email.trim();
-    if (form.phone?.trim()) payload.phone = form.phone.trim();
     if (form.country?.trim()) payload.country = form.country.trim();
     if (form.city?.trim()) payload.city = form.city.trim();
     if (form.state?.trim()) payload.state = form.state.trim();
     if (form.zip?.trim()) payload.zip = form.zip.trim();
     if (form.address?.trim()) payload.address = form.address.trim();
-    if (form.preferredContactMethod) payload.preferredContactMethod = form.preferredContactMethod;
 
     submitInvite.mutate(payload, {
       onSuccess: () => setSubmitted(true),
@@ -196,6 +183,7 @@ function ContactJoinInner() {
             <input
               id="lastName"
               type="text"
+              required
               value={form.lastName}
               onChange={(e) => patch("lastName", e.target.value)}
               placeholder="Okafor"
@@ -204,111 +192,121 @@ function ContactJoinInner() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="space-y-1.5">
-            <label htmlFor="phone" className={labelClassName()}>
-              Phone
-            </label>
-            <input
-              id="phone"
-              type="tel"
-              value={form.phone}
-              onChange={(e) => patch("phone", e.target.value)}
-              placeholder="+234 800 000 0000"
-              className={fieldClassName()}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label htmlFor="email" className={labelClassName()}>
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              value={form.email}
-              onChange={(e) => patch("email", e.target.value)}
-              placeholder="name@example.com"
-              className={fieldClassName()}
-            />
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <p className={labelClassName()}>Preferred contact method</p>
-          <div className="grid grid-cols-3 gap-2" role="group" aria-label="Preferred contact method">
-            {PREFERRED_CONTACT_METHODS.map(({ value, label }) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={form.preferredContactMethod === value}
-                onClick={() =>
-                  setForm((prev) => ({ ...prev, preferredContactMethod: value }))
-                }
-                className={`py-2.5 rounded-xl text-sm font-semibold transition-all duration-150
-                  ${form.preferredContactMethod === value
-                    ? "bg-[#1A7A3C] text-white shadow-sm"
-                    : "bg-gray-100 text-gray-500 hover:bg-gray-200"
-                  }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="space-y-3">
-          <p className={labelClassName()}>
-            Address <span className="font-normal text-gray-400">(optional)</span>
-          </p>
+        <div className="space-y-1.5">
+          <label htmlFor="phone" className={labelClassName()}>
+            Phone number
+          </label>
           <input
-            id="address"
-            type="text"
-            value={form.address}
-            onChange={(e) => patch("address", e.target.value)}
-            placeholder="Street address"
+            id="phone"
+            type="tel"
+            required
+            value={form.phone}
+            onChange={(e) => patch("phone", e.target.value)}
+            placeholder="+234 800 000 0000"
             className={fieldClassName()}
           />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input
-              id="city"
-              type="text"
-              value={form.city}
-              onChange={(e) => patch("city", e.target.value)}
-              placeholder="City"
-              className={fieldClassName()}
+        </div>
+
+        <div>
+          <button
+            type="button"
+            onClick={() => setShowMore((v) => !v)}
+            aria-expanded={showMore}
+            className="flex items-center gap-1.5 text-sm font-semibold text-[#2E9E52]"
+          >
+            <ChevronDown
+              size={16}
+              className={`transition-transform duration-200 ${showMore ? "rotate-180" : ""}`}
             />
-            <input
-              id="state"
-              type="text"
-              value={form.state}
-              onChange={(e) => patch("state", e.target.value)}
-              placeholder="State / Province"
-              className={fieldClassName()}
-            />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input
-              id="zip"
-              type="text"
-              value={form.zip}
-              onChange={(e) => patch("zip", e.target.value)}
-              placeholder="ZIP / Postal code"
-              className={fieldClassName()}
-            />
-            <input
-              id="country"
-              type="text"
-              value={form.country}
-              onChange={(e) => patch("country", e.target.value)}
-              placeholder="Country"
-              className={fieldClassName()}
-            />
-          </div>
+            Add email or address{" "}
+            <span className="font-normal text-gray-400">(optional)</span>
+          </button>
+
+          <AnimatePresence initial={false}>
+            {showMore && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.2, ease: "easeInOut" }}
+                className="overflow-hidden"
+              >
+                <div className="space-y-5 pt-4">
+                  <div className="space-y-1.5">
+                    <label htmlFor="email" className={labelClassName()}>
+                      Email
+                    </label>
+                    <input
+                      id="email"
+                      type="email"
+                      value={form.email}
+                      onChange={(e) => patch("email", e.target.value)}
+                      placeholder="name@example.com"
+                      className={fieldClassName()}
+                    />
+                  </div>
+
+                  <div className="space-y-3">
+                    <p className={labelClassName()}>Address</p>
+                    <input
+                      id="address"
+                      type="text"
+                      value={form.address}
+                      onChange={(e) => patch("address", e.target.value)}
+                      placeholder="Street address"
+                      className={fieldClassName()}
+                    />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <input
+                        id="city"
+                        type="text"
+                        value={form.city}
+                        onChange={(e) => patch("city", e.target.value)}
+                        placeholder="City"
+                        className={fieldClassName()}
+                      />
+                      <input
+                        id="state"
+                        type="text"
+                        value={form.state}
+                        onChange={(e) => patch("state", e.target.value)}
+                        placeholder="State / Province"
+                        className={fieldClassName()}
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <input
+                        id="zip"
+                        type="text"
+                        value={form.zip}
+                        onChange={(e) => patch("zip", e.target.value)}
+                        placeholder="ZIP / Postal code"
+                        className={fieldClassName()}
+                      />
+                      <input
+                        id="country"
+                        type="text"
+                        value={form.country}
+                        onChange={(e) => patch("country", e.target.value)}
+                        placeholder="Country"
+                        className={fieldClassName()}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         <button
           type="submit"
-          disabled={submitInvite.isPending || !form.firstName.trim()}
+          disabled={
+            submitInvite.isPending ||
+            !form.firstName.trim() ||
+            !form.lastName?.trim() ||
+            !form.phone?.trim()
+          }
           className="w-full py-3.5 rounded-xl bg-[#1A7A3C] text-white font-semibold text-sm hover:bg-[#155c2d] hover:shadow-lg hover:shadow-green-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E9E52] focus-visible:ring-offset-2 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           {submitInvite.isPending ? (

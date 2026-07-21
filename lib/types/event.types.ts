@@ -5,11 +5,11 @@ export interface Event {
   description?: string
   date: string
   time: string
-  location: string
-  flyerUrl?: string
-  missionaryIds?: string[]
-  qrCodeUrl?: string
-  qrToken?: string
+  latitude: number
+  longitude: number
+  imageKey: string
+  imageUrl: string
+  createdByUserId: string
   createdAt: string
   updatedAt: string
 }
@@ -19,9 +19,9 @@ export interface CreateEventRequest {
   description?: string
   date: string
   time: string
-  location: string
-  flyer?: File
-  missionaryIds?: string[]
+  latitude: number
+  longitude: number
+  image: File
 }
 
 export type UpdateEventRequest = Partial<CreateEventRequest>

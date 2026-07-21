@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { Image as ImageIcon, Loader2, X } from 'lucide-react'
 import {
   Dialog,
@@ -14,7 +15,10 @@ import {
 import { Input } from '@/components/ui/input'
 import { useUpdateEvent } from '@/lib/hooks/useEvents'
 import type { Event } from '@/lib/types/event.types'
-import MissionaryPicker from './MissionaryPicker'
+import type { Coordinates } from './LocationPicker'
+
+// Leaflet touches `window` at import time — must never be server-rendered.
+const LocationPicker = dynamic(() => import('./LocationPicker'), { ssr: false })
 
 const MAX_FLYER_BYTES = 5 * 1024 * 1024
 
@@ -24,9 +28,9 @@ interface EventEditModalProps {
 }
 
 export default function EventEditModal({ event, onClose }: EventEditModalProps) {
-  const [form, setForm] = useState({ name: '', description: '', date: '', time: '', location: '' })
+  const [form, setForm] = useState({ name: '', description: '', date: '', time: '' })
+  const [coords, setCoords] = useState<Coordinates | null>(null)
   const [flyer, setFlyer] = useState<File | null>(null)
-  const [missionaryIds, setMissionaryIds] = useState<string[]>([])
   const fileInputRef = useRef<HTMLInputElement>(null)
   const updateEvent = useUpdateEvent()
 
@@ -39,9 +43,8 @@ export default function EventEditModal({ event, onClose }: EventEditModalProps) 
         description: event.description ?? '',
         date: event.date,
         time: event.time,
-        location: event.location,
       })
-      setMissionaryIds(event.missionaryIds ?? [])
+      setCoords({ lat: event.latitude, lng: event.longitude })
       setFlyer(null)
     }
   }
@@ -62,9 +65,12 @@ export default function EventEditModal({ event, onClose }: EventEditModalProps) 
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (!event) return
+    if (!event || !coords) return
     updateEvent.mutate(
-      { id: event.id, data: { ...form, flyer: flyer ?? undefined, missionaryIds } },
+      {
+        id: event.id,
+        data: { ...form, latitude: coords.lat, longitude: coords.lng, image: flyer ?? undefined },
+      },
       { onSuccess: () => onClose() },
     )
   }
@@ -104,12 +110,7 @@ export default function EventEditModal({ event, onClose }: EventEditModalProps) 
               </div>
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Location <span className="text-destructive">*</span>
-              </label>
-              <Input value={form.location} onChange={(e) => patch('location', e.target.value)} required />
-            </div>
+            <LocationPicker value={coords} onChange={setCoords} />
 
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -122,8 +123,6 @@ export default function EventEditModal({ event, onClose }: EventEditModalProps) 
                 className="flex w-full rounded-xl border border-border bg-surface-muted px-3 py-2.5 text-sm text-heading placeholder:text-subtle outline-none transition-all duration-150 focus:border-primary focus:bg-surface focus:shadow-[0_0_0_3px_rgba(26,122,60,0.12)] resize-none"
               />
             </div>
-
-            <MissionaryPicker selectedIds={missionaryIds} onChange={setMissionaryIds} />
 
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -152,7 +151,7 @@ export default function EventEditModal({ event, onClose }: EventEditModalProps) 
                   className="flex items-center gap-2 rounded-xl border border-dashed border-border px-3 py-2.5 text-sm text-muted-foreground hover:bg-surface-hover transition-colors duration-150"
                 >
                   <ImageIcon size={14} />
-                  {event?.flyerUrl ? 'Replace event flyer' : 'Attach an event flyer'}
+                  {event?.imageUrl ? 'Replace event flyer' : 'Attach an event flyer'}
                 </button>
               )}
             </div>
@@ -169,7 +168,7 @@ export default function EventEditModal({ event, onClose }: EventEditModalProps) 
             <button
               type="submit"
               disabled={
-                updateEvent.isPending || !form.name.trim() || !form.date || !form.time || !form.location.trim()
+                updateEvent.isPending || !form.name.trim() || !form.date || !form.time || !coords
               }
               className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-primary-dark transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >

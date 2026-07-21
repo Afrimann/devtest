@@ -4,7 +4,6 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, ChevronDown } from "lucide-react";
 import type { ApiPermission } from "@/lib/types/team.types";
-import { PERMISSION_GROUPS } from "./types";
 import type { PermissionDef, PermissionGroup } from "./types";
 
 function PermissionRow({
@@ -140,17 +139,22 @@ function PermissionGroupSection({
 }
 
 export function PermissionPicker({
+  groups,
   selected,
   onTogglePerm,
   onToggleAll,
 }: {
+  groups: PermissionGroup[];
   selected: Set<ApiPermission>;
   onTogglePerm: (id: ApiPermission) => void;
   onToggleAll: (ids: ApiPermission[], checked: boolean) => void;
 }) {
+  if (groups.length === 0) {
+    return <p className="py-6 text-sm text-center text-muted-foreground">Loading permissions…</p>;
+  }
   return (
     <>
-      {PERMISSION_GROUPS.map((group) => (
+      {groups.map((group) => (
         <PermissionGroupSection
           key={group.key}
           group={group}
