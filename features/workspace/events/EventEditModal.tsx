@@ -13,9 +13,11 @@ import {
   DialogCloseButton,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { useUpdateEvent } from '@/lib/hooks/useEvents'
 import type { Event } from '@/lib/types/event.types'
 import type { Coordinates } from './LocationPicker'
+import { toDateInputValue } from './event-format'
 
 // Leaflet touches `window` at import time — must never be server-rendered.
 const LocationPicker = dynamic(() => import('./LocationPicker'), { ssr: false })
@@ -31,6 +33,7 @@ export default function EventEditModal({ event, onClose }: EventEditModalProps) 
   const [form, setForm] = useState({ name: '', description: '', date: '', time: '' })
   const [coords, setCoords] = useState<Coordinates | null>(null)
   const [flyer, setFlyer] = useState<File | null>(null)
+  const [flyerError, setFlyerError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const updateEvent = useUpdateEvent()
 
@@ -41,7 +44,7 @@ export default function EventEditModal({ event, onClose }: EventEditModalProps) 
       setForm({
         name: event.name,
         description: event.description ?? '',
-        date: event.date,
+        date: toDateInputValue(event.date),
         time: event.time,
       })
       setCoords({ lat: event.latitude, lng: event.longitude })
@@ -57,9 +60,11 @@ export default function EventEditModal({ event, onClose }: EventEditModalProps) 
     const file = e.target.files?.[0]
     if (!file) return
     if (file.size > MAX_FLYER_BYTES) {
+      setFlyerError('Image must be under 5 MB. Please choose a smaller file.')
       e.target.value = ''
       return
     }
+    setFlyerError(null)
     setFlyer(file)
   }
 
@@ -116,11 +121,10 @@ export default function EventEditModal({ event, onClose }: EventEditModalProps) 
               <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Description <span className="font-normal normal-case text-subtle">(optional)</span>
               </label>
-              <textarea
+              <Textarea
                 value={form.description}
                 onChange={(e) => patch('description', e.target.value)}
                 rows={3}
-                className="flex w-full rounded-xl border border-border bg-surface-muted px-3 py-2.5 text-sm text-heading placeholder:text-subtle outline-none transition-all duration-150 focus:border-primary focus:bg-surface focus:shadow-[0_0_0_3px_rgba(26,122,60,0.12)] resize-none"
               />
             </div>
 
@@ -153,6 +157,9 @@ export default function EventEditModal({ event, onClose }: EventEditModalProps) 
                   <ImageIcon size={14} />
                   {event?.imageUrl ? 'Replace event flyer' : 'Attach an event flyer'}
                 </button>
+              )}
+              {flyerError && (
+                <p className="text-xs text-destructive mt-1">{flyerError}</p>
               )}
             </div>
           </div>

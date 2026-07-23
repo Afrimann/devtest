@@ -1,10 +1,11 @@
 import { apiRequest } from '@/lib/api/api-client'
 import type {
+  BatchCreateContactsResponse,
+  BatchUpdateContactStatusResponse,
   ContactDtoListResponse,
   ContactDtoResponse,
   ContactStatus,
   CreateContactRequest,
-  ImportContactsResponse,
   UpdateContactStatusResponse,
 } from '@/lib/types/contact.types'
 
@@ -35,21 +36,24 @@ export const contactRepository = {
       token,
     }),
 
-  importContacts: (workspaceId: string, file: File, token: string, eventId?: string) => {
-    const formData = new FormData()
-    formData.append('file', file)
-    if (eventId) formData.append('eventId', eventId)
-    return apiRequest<ImportContactsResponse>(`/api/workspaces/${workspaceId}/contacts/import`, {
-      method: 'POST',
-      body: formData,
-      token,
-    })
-  },
-
   updateContactStatus: (workspaceId: string, contactId: string, status: ContactStatus, token: string) =>
     apiRequest<UpdateContactStatusResponse>(`/api/workspaces/${workspaceId}/contacts/${contactId}/status`, {
       method: 'PATCH',
       body: { status },
+      token,
+    }),
+
+  batchCreateContacts: (workspaceId: string, contacts: CreateContactRequest[], token: string) =>
+    apiRequest<BatchCreateContactsResponse>(`/api/workspaces/${workspaceId}/contacts/batch`, {
+      method: 'POST',
+      body: { contacts },
+      token,
+    }),
+
+  batchUpdateContactStatus: (workspaceId: string, contactIds: string[], status: ContactStatus, token: string) =>
+    apiRequest<BatchUpdateContactStatusResponse>(`/api/workspaces/${workspaceId}/contacts/batch/status`, {
+      method: 'PATCH',
+      body: { contactIds, status },
       token,
     }),
 }

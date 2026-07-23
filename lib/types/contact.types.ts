@@ -1,4 +1,5 @@
 import type { PreferredContactMethod } from './contact-invite.types'
+import type { Event } from './event.types'
 
 export type ContactStage =
   | 'New Contact'
@@ -50,6 +51,7 @@ export interface ContactDto {
   source?: ContactSource
   eventId?: string
   eventName?: string
+  event?: Event | null
   createdAt: string
   updatedAt: string
 }
@@ -73,6 +75,7 @@ export interface Contact {
   evangelist?: string
   eventId?: string
   eventName?: string
+  event?: Event | null
   createdAt: string
   updatedAt: string
 }
@@ -106,14 +109,6 @@ export interface ContactsResponse {
   data: Contact[]
 }
 
-export interface ImportContactsResponse {
-  data: {
-    imported: number
-    skipped?: number
-    message?: string
-  }
-}
-
 export interface UpdateContactStatusResponse {
   data: {
     id: string
@@ -121,4 +116,23 @@ export interface UpdateContactStatusResponse {
     lastName?: string
     status: ContactStatus
   }
+}
+
+export interface BatchCreateContactsRequest {
+  contacts: CreateContactRequest[]
+}
+
+export interface BatchCreateContactsResponse {
+  data: ContactDto[]
+  createdCount: number
+}
+
+export interface BatchUpdateContactStatusRequest {
+  contactIds: string[]
+  status: ContactStatus
+}
+
+export interface BatchUpdateContactStatusResponse {
+  data: ContactDto[]
+  updatedCount: number
 }

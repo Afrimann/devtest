@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Mail, X, CheckCircle } from "lucide-react";
+import { Mail, X, CheckCircle, Loader2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { useForgotPassword } from "@/lib/hooks/useAuth";
 import { HttpError } from "@/lib/types/api.types";
 
@@ -81,22 +82,23 @@ export default function ForgotPasswordPage() {
             <label htmlFor="email" className="text-sm font-medium text-[#1F2937]">
               Email Address
             </label>
-            <input
+            <Input
               id="email"
               type="email"
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full h-12 border border-[#D1D5DB] rounded-lg px-4 py-2 focus:outline-none focus:border-[#2E9E52] focus:ring-2 focus:ring-[#2E9E52]/20 transition-all"
+              className="h-12"
             />
           </div>
 
           <button
             type="submit"
             disabled={forgotPassword.isPending}
-            className="mt-2 h-12 bg-[#1A7A3C] text-white rounded-lg font-semibold hover:bg-[#155c2d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="mt-2 h-12 bg-[#1A7A3C] text-white rounded-lg font-semibold hover:bg-[#155c2d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
+            {forgotPassword.isPending && <Loader2 size={16} className="animate-spin" />}
             {forgotPassword.isPending ? "Sending…" : "Send Reset Link"}
           </button>
 

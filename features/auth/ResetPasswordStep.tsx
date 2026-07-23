@@ -2,7 +2,8 @@
 
 import React, { Dispatch, SetStateAction, useState } from "react";
 import { motion } from "framer-motion";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import ForgotPasswordLayout from "./ForgotPasswordLayout";
 import { useResetPassword } from "@/lib/hooks/useAuth";
 import { useAuthStore } from "@/lib/stores/auth.store";
@@ -114,7 +115,7 @@ export default function ResetPasswordStep({ setStep }: ResetPasswordStepProps) {
             New Password
           </label>
           <div className="relative">
-            <input
+            <Input
               id="password"
               name="password"
               type={showPassword ? "text" : "password"}
@@ -122,7 +123,7 @@ export default function ResetPasswordStep({ setStep }: ResetPasswordStepProps) {
               value={formData.password}
               onChange={handleInputChange}
               required
-              className="w-full h-12 border border-[#D1D5DB] rounded-lg px-4 py-2 focus:outline-none focus:border-[#2E9E52] focus:ring-2 focus:ring-[#2E9E52]/20 transition-all"
+              className="h-12 pr-12"
             />
             <button
               type="button"
@@ -147,7 +148,7 @@ export default function ResetPasswordStep({ setStep }: ResetPasswordStepProps) {
             Confirm Password
           </label>
           <div className="relative">
-            <input
+            <Input
               id="confirmPassword"
               name="confirmPassword"
               type={showConfirmPassword ? "text" : "password"}
@@ -155,7 +156,7 @@ export default function ResetPasswordStep({ setStep }: ResetPasswordStepProps) {
               value={formData.confirmPassword}
               onChange={handleInputChange}
               required
-              className="w-full h-12 border border-[#D1D5DB] rounded-lg px-4 py-2 focus:outline-none focus:border-[#2E9E52] focus:ring-2 focus:ring-[#2E9E52]/20 transition-all"
+              className="h-12 pr-12"
             />
             <button
               type="button"
@@ -181,9 +182,10 @@ export default function ResetPasswordStep({ setStep }: ResetPasswordStepProps) {
         <motion.button
           type="submit"
           disabled={!passwordsMatch || resetPassword.isPending}
-          className="mt-4 h-12 bg-[#1A7A3C] text-white rounded-lg font-semibold hover:bg-[#155c2d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="mt-4 h-12 bg-[#1A7A3C] text-white rounded-lg font-semibold hover:bg-[#155c2d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           variants={itemVariants}
         >
+          {resetPassword.isPending && <Loader2 size={16} className="animate-spin" />}
           {resetPassword.isPending ? "Resetting…" : "Reset Password"}
         </motion.button>
 

@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Wheat } from "lucide-react";
+import { Wheat, Loader2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { useCreateWorkspace } from "@/lib/hooks/useAuth";
 import { HttpError } from "@/lib/types/api.types";
 
@@ -51,14 +52,14 @@ export default function CreateWorkspacePage() {
             <label htmlFor="name" className="label">
               Workspace name
             </label>
-            <input
+            <Input
               id="name"
               type="text"
               placeholder="e.g. Grace Community Church"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="input h-12"
+              className="h-12"
               autoFocus
             />
           </div>
@@ -66,10 +67,11 @@ export default function CreateWorkspacePage() {
           <motion.button
             type="submit"
             disabled={createWorkspace.isPending}
-            className="btn-primary w-full mt-2 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="btn-primary w-full mt-2 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             whileHover={{ scale: 0.99 }}
             whileTap={{ scale: 0.97 }}
           >
+            {createWorkspace.isPending && <Loader2 size={16} className="animate-spin" />}
             {createWorkspace.isPending ? "Creating…" : "Create workspace"}
           </motion.button>
         </form>

@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react'
 import { toast } from 'sonner'
 import { Download, Upload, Plus, UserPen, QrCode } from 'lucide-react'
-import { useContacts, useBulkDeleteContacts } from '@/lib/hooks/useContacts'
+import { useContacts, useBulkDeleteContacts, useBatchUpdateContactStatus } from '@/lib/hooks/useContacts'
 import { useUIStore } from '@/lib/stores/ui.store'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { useUserStore } from '@/lib/stores/user.store'
@@ -73,6 +73,7 @@ export default function ContactsPage() {
   const canDelete = isOwner || (!memberLoading && !!currentMember?.permissions.includes('CONTACT_DELETE'))
   const canEditContacts = canUpdate || canDelete
   const bulkDelete = useBulkDeleteContacts()
+  const batchUpdateStatus = useBatchUpdateContactStatus()
   const contacts = data?.data ?? []
 
   const stageCounts = useMemo(() => {
@@ -176,12 +177,18 @@ export default function ContactsPage() {
     })
   }
 
+  function handleChangeStage(stage: ContactStage) {
+    batchUpdateStatus.mutate(
+      { contactIds: [...selectedIds], stage },
+      { onSuccess: () => setSelectedIds(new Set()) },
+    )
+  }
+
   const workspaceName = workspace?.name ?? 'your workspace'
   const evangelistId = currentMember?.id ?? user?.id
 
   return (
     <div className="p-4 md:p-6 flex flex-col gap-5">
-      {/* Page title + action buttons */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="font-bold" style={{ fontSize: 22, color: '#111827' }}>
@@ -258,10 +265,8 @@ export default function ContactsPage() {
         </div>
       </div>
 
-      {/* Stats strip */}
       <ContactsStats stats={stats} isLoading={isLoading} />
 
-      {/* Search + filter tabs + bulk action bar */}
       <ContactsToolbar
         search={search}
         onSearchChange={setSearch}
@@ -272,7 +277,9 @@ export default function ContactsPage() {
         onClearSelection={() => setSelectedIds(new Set())}
         onBulkDelete={() => setShowDeleteConfirm(true)}
         onExportSelected={handleExportSelected}
+        onChangeStage={handleChangeStage}
         isBulkDeleting={bulkDelete.isPending}
+        isChangingStage={batchUpdateStatus.isPending}
         canUpdate={canUpdate}
         canDelete={canDelete}
       />
@@ -286,7 +293,6 @@ export default function ContactsPage() {
 
       <ImportContactsModal open={showImportModal} onOpenChange={setShowImportModal} />
 
-      {/* Bulk delete confirm dialog */}
       <Dialog open={showDeleteConfirm} onOpenChange={(v) => !v && setShowDeleteConfirm(false)}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
@@ -317,7 +323,6 @@ export default function ContactsPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Table */}
       <ContactsTable
         contacts={tableContacts}
         selectedIds={selectedIds}
@@ -329,7 +334,6 @@ export default function ContactsPage() {
         canEdit={canEditContacts}
       />
 
-      {/* Pagination */}
       {!isLoading && !isError && filtered.length > 0 && (
         <Pagination
           currentPage={safeCurrentPage}

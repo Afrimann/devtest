@@ -40,9 +40,6 @@ export async function apiRequest<T>(endpoint: string, options: RequestOptions = 
     headers["Content-Type"] = "application/json";
   }
 
-  // if (token) {
-  //   headers['Authorization'] = `Bearer ${token}`
-  // }
 
   const response = await fetch(`${BASE_URL}${endpoint}`, {
     method,

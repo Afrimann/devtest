@@ -4,6 +4,15 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { Loader2, ShieldCheck, ShieldOff, Monitor, X, Copy } from 'lucide-react'
 import { Input } from '@/components/ui/input'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogFooter,
+  DialogTitle,
+  DialogDescription,
+  DialogCloseButton,
+} from '@/components/ui/dialog'
 import { useUserStore } from '@/lib/stores/user.store'
 import {
   useChangePassword,
@@ -42,11 +51,11 @@ function PasswordForm() {
   return (
     <form onSubmit={handleSubmit} className="rounded-2xl border border-border-card p-5 flex flex-col gap-4">
       <p className="text-xs font-bold uppercase tracking-widest text-subtle">Change password</p>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Current password</label>
-          <Input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required />
-        </div>
+      <div className="flex flex-col gap-1.5">
+        <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Current password</label>
+        <Input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required className="sm:max-w-sm" />
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="flex flex-col gap-1.5">
           <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">New password</label>
           <Input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} minLength={8} required />
@@ -78,6 +87,7 @@ function TwoFactorCard() {
   const [setupData, setSetupData] = useState<{ qrCodeUrl: string; secret: string } | null>(null)
   const [code, setCode] = useState('')
   const [backupCodes, setBackupCodes] = useState<string[] | null>(null)
+  const [showDisableConfirm, setShowDisableConfirm] = useState(false)
   const enabled = !!user?.twoFactorEnabled
 
   function handleStart() {
@@ -101,8 +111,9 @@ function TwoFactorCard() {
   }
 
   function handleDisable() {
-    if (!confirm('Disable two-factor authentication?')) return
-    disable2FA.mutate()
+    disable2FA.mutate(undefined, {
+      onSuccess: () => setShowDisableConfirm(false),
+    })
   }
 
   function copyBackupCodes() {
@@ -124,11 +135,10 @@ function TwoFactorCard() {
         </div>
         {enabled ? (
           <button
-            onClick={handleDisable}
-            disabled={disable2FA.isPending}
-            className="shrink-0 rounded-xl px-4 py-2 text-sm font-semibold text-destructive border border-destructive/30 bg-destructive/5 hover:bg-destructive/10 transition-colors duration-150 disabled:opacity-50"
+            onClick={() => setShowDisableConfirm(true)}
+            className="shrink-0 rounded-xl px-4 py-2 text-sm font-semibold text-destructive border border-destructive/30 bg-destructive/5 hover:bg-destructive/10 transition-colors duration-150"
           >
-            {disable2FA.isPending ? 'Disabling…' : 'Disable'}
+            Disable
           </button>
         ) : (
           !setupData && (
@@ -177,6 +187,36 @@ function TwoFactorCard() {
           </div>
         </form>
       )}
+
+      <Dialog open={showDisableConfirm} onOpenChange={setShowDisableConfirm}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Disable 2FA</DialogTitle>
+            <DialogCloseButton />
+          </DialogHeader>
+          <div className="px-6 py-4">
+            <DialogDescription>
+              Disable two-factor authentication? Your account will be less secure.
+            </DialogDescription>
+          </div>
+          <DialogFooter>
+            <button
+              onClick={() => setShowDisableConfirm(false)}
+              className="rounded-xl px-4 py-2.5 text-sm font-semibold border border-border bg-surface text-body hover:bg-surface-hover transition-colors duration-150"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleDisable}
+              disabled={disable2FA.isPending}
+              className="rounded-xl px-4 py-2.5 text-sm font-semibold text-white bg-destructive hover:opacity-90 transition-opacity duration-150 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            >
+              {disable2FA.isPending && <Loader2 size={14} className="animate-spin" />}
+              {disable2FA.isPending ? 'Disabling…' : 'Disable 2FA'}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {backupCodes && (
         <div className="border-t border-border-subtle pt-4 flex flex-col gap-3">

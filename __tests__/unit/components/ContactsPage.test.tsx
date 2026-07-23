@@ -22,11 +22,12 @@ vi.mock('@/lib/hooks/useTeams', () => ({
 vi.mock('@/lib/hooks/useContacts', () => ({
   useContacts: vi.fn(),
   useBulkDeleteContacts: vi.fn(),
+  useBatchUpdateContactStatus: vi.fn(() => ({ mutate: vi.fn(), isPending: false })),
   useContact: vi.fn(),
   useCreateContact: vi.fn(() => ({ mutate: vi.fn(), isPending: false })),
   useUpdateContact: vi.fn(() => ({ mutate: vi.fn(), isPending: false })),
   useDeleteContact: vi.fn(() => ({ mutate: vi.fn(), isPending: false })),
-  useImportContacts: vi.fn(() => ({ mutate: vi.fn(), isPending: false })),
+  useBatchCreateContacts: vi.fn(() => ({ mutateAsync: vi.fn(), isPending: false })),
 }))
 
 const mockUseCurrentMember = vi.mocked(useCurrentMember)

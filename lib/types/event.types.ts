@@ -2,7 +2,7 @@ export interface Event {
   id: string
   workspaceId: string
   name: string
-  description?: string
+  description?: string | null
   date: string
   time: string
   latitude: number

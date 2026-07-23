@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
+import { Loader2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { useWorkspaceSetup } from "@/lib/hooks/useAuth";
 
 const containerVariants = {
@@ -100,7 +102,7 @@ export default function WorkspacePage() {
           >
             <motion.div className="flex flex-col gap-1.5" variants={itemVariants}>
               <label htmlFor="name" className="label">Workspace name</label>
-              <input
+              <Input
                 id="name"
                 name="name"
                 type="text"
@@ -108,18 +110,19 @@ export default function WorkspacePage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                className="input h-12"
+                className="h-12"
               />
             </motion.div>
 
             <motion.button
               type="submit"
               disabled={workspaceSetup.isPending}
-              className="btn-primary w-full mt-2 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="btn-primary w-full mt-2 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               variants={itemVariants}
               whileHover={{ scale: 0.99 }}
               whileTap={{ scale: 0.97 }}
             >
+              {workspaceSetup.isPending && <Loader2 size={16} className="animate-spin" />}
               {workspaceSetup.isPending ? "Saving…" : "Continue"}
             </motion.button>
           </motion.form>

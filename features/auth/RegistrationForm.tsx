@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { Eye, EyeOff, UserPlus } from "lucide-react";
+import { Eye, EyeOff, UserPlus, Loader2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { useSignup } from "@/lib/hooks/useAuth";
 import OAuthButtons from "@/features/auth/OAuthButtons";
 import { HttpError } from "@/lib/types/api.types";
@@ -104,14 +105,14 @@ export default function RegistrationForm({ invitationToken }: Props) {
             <label htmlFor="signup-email" className="label">
               Email
             </label>
-            <input
+            <Input
               id="signup-email"
               type="email"
               placeholder="Enter email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="input h-12"
+              className="h-12"
             />
           </motion.div>
 
@@ -121,14 +122,14 @@ export default function RegistrationForm({ invitationToken }: Props) {
               Password
             </label>
             <div className="relative">
-              <input
+              <Input
                 id="signup-password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="input h-12 pr-12 w-full"
+                className="h-12 pr-12"
               />
               <button
                 type="button"
@@ -149,10 +150,11 @@ export default function RegistrationForm({ invitationToken }: Props) {
             <motion.button
               type="submit"
               disabled={signup.isPending}
-              className="btn-primary w-full disabled:opacity-60 disabled:cursor-not-allowed"
+              className="btn-primary w-full disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               whileHover={{ scale: 0.99 }}
               whileTap={{ scale: 0.97 }}
             >
+              {signup.isPending && <Loader2 size={16} className="animate-spin" />}
               {signup.isPending ? "Creating account…" : "Sign up"}
             </motion.button>
 

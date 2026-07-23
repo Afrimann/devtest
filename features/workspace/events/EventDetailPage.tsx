@@ -10,7 +10,7 @@ import { useReverseGeocode } from '@/lib/hooks/useGeocoding'
 import { useUserStore } from '@/lib/stores/user.store'
 import { canActOnEvent } from '@/lib/utils/event-permissions'
 import { ErrorState } from '@/components/ui/error-state'
-import { formatEventDate, formatEventTime } from './event-format'
+import { formatEventDate, formatEventTime, getEventStatus } from './event-format'
 import EventEditModal from './EventEditModal'
 import EventReport from './EventReport'
 import InviteContactsModal from './invite/InviteContactsModal'
@@ -19,9 +19,35 @@ import type { Event } from '@/lib/types/event.types'
 function EventSkeleton() {
   return (
     <div className="animate-pulse flex flex-col gap-5">
-      <div className="h-8 w-32 rounded-lg bg-gray-100" />
-      <div className="rounded-2xl bg-white p-6 sm:p-8 h-48" style={{ border: '1px solid #f0f0f0' }} />
-      <div className="rounded-2xl bg-white p-6 h-64" style={{ border: '1px solid #f0f0f0' }} />
+      {/* Hero card skeleton */}
+      <div className="rounded-2xl bg-white overflow-hidden" style={{ border: '1px solid #f0f0f0' }}>
+        <div className="h-48 bg-gray-100" />
+        <div className="p-6 sm:p-8 flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <div className="h-7 w-56 rounded-lg bg-gray-100" />
+            <div className="h-4 w-80 rounded-lg bg-gray-100" />
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-6">
+            <div className="h-4 w-32 rounded bg-gray-100" />
+            <div className="h-4 w-24 rounded bg-gray-100" />
+            <div className="h-4 w-44 rounded bg-gray-100" />
+          </div>
+        </div>
+      </div>
+
+      {/* Report skeleton */}
+      <div className="rounded-2xl bg-white p-5 sm:p-6 flex flex-col gap-5" style={{ border: '1px solid #f0f0f0' }}>
+        <div className="h-3 w-16 rounded bg-gray-100" />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="rounded-xl bg-gray-50 p-4 h-16" />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div className="rounded bg-gray-50 h-[180px]" />
+          <div className="rounded bg-gray-50 h-[180px]" />
+        </div>
+      </div>
     </div>
   )
 }
@@ -127,11 +153,19 @@ export default function EventDetailPage() {
                 <div className="flex flex-col sm:flex-row gap-3 sm:gap-6 text-sm text-body">
                   <div className="flex items-center gap-2">
                     <Calendar size={15} className="text-subtle" />
-                    {formatEventDate(event.date)}
+                    <span className="font-medium text-heading">{formatEventDate(event.date)}</span>
+                    {getEventStatus(event) === 'today' && (
+                      <span
+                        className="rounded-full px-2 py-0.5 text-xs font-semibold"
+                        style={{ backgroundColor: '#fef3c7', color: '#92400e' }}
+                      >
+                        Today
+                      </span>
+                    )}
                   </div>
                   <div className="flex items-center gap-2">
                     <Clock size={15} className="text-subtle" />
-                    {formatEventTime(event.time)}
+                    <span className="font-medium text-heading">{formatEventTime(event.time)}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <MapPin size={15} className="text-subtle" />

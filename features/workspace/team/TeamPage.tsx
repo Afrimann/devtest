@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Plus, Users, Shield, UserCheck } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 import { useUserStore } from "@/lib/stores/user.store";
 import { usePermissions, useMembers, useCurrentMember } from "@/lib/hooks/useTeams";
@@ -151,31 +152,14 @@ export default function TeamPage() {
           <div className="relative sm:w-64">
             <Search
               size={15}
-              className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-              style={{ color: "#9ca3af" }}
+              className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-subtle"
             />
-            <input
+            <Input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search members…"
-              className="w-full rounded-full py-2.5 pl-9 pr-4 text-sm outline-none border transition-all duration-150"
-              style={{
-                backgroundColor: "#f9fafb",
-                borderColor: search ? "#2E9E52" : "#e5e7eb",
-                boxShadow: search ? "0 0 0 3px rgba(46,158,82,0.1)" : "none",
-              }}
-              onFocus={(e) => {
-                e.currentTarget.style.borderColor = "#2E9E52";
-                e.currentTarget.style.boxShadow =
-                  "0 0 0 3px rgba(46,158,82,0.1)";
-              }}
-              onBlur={(e) => {
-                if (!search) {
-                  e.currentTarget.style.borderColor = "#e5e7eb";
-                  e.currentTarget.style.boxShadow = "none";
-                }
-              }}
+              className="rounded-full pl-9 pr-4"
             />
           </div>
         </motion.div>

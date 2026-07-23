@@ -1,6 +1,7 @@
 "use client";
 
 import { Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import HeaderActions from "./HeaderActions";
 
 export default function DashboardHeader() {
@@ -13,13 +14,12 @@ export default function DashboardHeader() {
         <div className="flex relative items-center">
           <Search
             size={13}
-            className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-            style={{ color: "#9ca3af" }}
+            className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-subtle"
           />
-          <input
+          <Input
             type="search"
             placeholder="Search contacts, tasks, events..."
-            className="w-[400px] rounded-[8px] py-1 pl-8 pr-9 text-sm outline-none bg-[#F4F4F4] border border-[#E5E5E5] placeholder:text-[12px]"
+            className="w-[400px] pl-8 pr-9"
           />
         </div>
       </div>
