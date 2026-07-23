@@ -1,6 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
+import { Users } from 'lucide-react'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { initials } from '@/lib/utils'
 import StatusBadge from './StatusBadge'
@@ -70,9 +71,20 @@ export default function ContactsTable({
 
   if (contacts.length === 0) {
     return (
-      <p className="text-center py-20 text-sm" style={{ color: '#9ca3af' }}>
-        No contacts found.
-      </p>
+      <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-border-card bg-white py-20 text-center">
+        <div
+          className="flex items-center justify-center rounded-2xl"
+          style={{ width: 56, height: 56, backgroundColor: 'var(--color-success-muted)' }}
+        >
+          <Users size={26} className="text-success-text" />
+        </div>
+        <div>
+          <p className="text-sm font-semibold text-heading">No contacts found</p>
+          <p className="text-sm text-muted-foreground mt-1 max-w-xs">
+            Add your first contact manually, import a CSV, or share your QR code.
+          </p>
+        </div>
+      </div>
     )
   }
 

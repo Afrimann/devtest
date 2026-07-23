@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import {
@@ -126,7 +127,6 @@ export default function ContactDetailPage() {
   return (
     <div className="flex-1 overflow-y-auto" style={{ backgroundColor: '#f9fafb' }}>
     <div className="p-4 sm:p-6 max-w-4xl mx-auto flex flex-col gap-5">
-      {/* Back */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <button
           onClick={() => router.back()}
@@ -204,12 +204,10 @@ export default function ContactDetailPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
         >
-          {/* Hero card */}
           <div
             className="bg-white rounded-2xl overflow-hidden"
             style={{ border: '1px solid #f0f0f0' }}
           >
-            {/* Gradient banner */}
             <div
               className="h-20 w-full"
               style={{
@@ -217,7 +215,6 @@ export default function ContactDetailPage() {
               }}
             />
             <div className="px-4 sm:px-8 pb-6 sm:pb-7">
-              {/* Avatar overlapping banner */}
               <div className="flex items-end justify-between" style={{ marginTop: -32 }}>
                 <div
                   className="flex items-center justify-center rounded-2xl font-bold text-white shrink-0"
@@ -265,9 +262,7 @@ export default function ContactDetailPage() {
             </div>
           </div>
 
-          {/* Info grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            {/* Contact info */}
             <div
               className="bg-white rounded-2xl p-6 flex flex-col gap-5"
               style={{ border: '1px solid #f0f0f0' }}
@@ -278,10 +273,33 @@ export default function ContactDetailPage() {
               <InfoRow icon={<Mail size={15} />} label="Email" value={contact.email} />
               <InfoRow icon={<Phone size={15} />} label="Phone" value={contact.phone} />
               <InfoRow icon={<UserCog size={15} />} label="Assigned to" value={contact.evangelist} />
-              <InfoRow icon={<Calendar size={15} />} label="Event" value={contact.eventName} />
+              {contact.event ? (
+                <Link href={`/${workspaceId}/events/${contact.event.id}`} className="flex items-start gap-3 group">
+                  <div
+                    className="flex items-center justify-center rounded-lg shrink-0 mt-0.5"
+                    style={{ width: 32, height: 32, backgroundColor: '#f3f4f6' }}
+                  >
+                    <Calendar size={15} style={{ color: '#6b7280' }} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium uppercase tracking-wide mb-0.5" style={{ color: '#9ca3af' }}>
+                      Event
+                    </p>
+                    <p className="text-sm font-medium truncate group-hover:underline" style={{ color: '#111827' }}>
+                      {contact.event.name}
+                    </p>
+                    <p className="text-xs" style={{ color: '#9ca3af' }}>
+                      {new Date(contact.event.date).toLocaleDateString('en-GB', {
+                        day: 'numeric', month: 'short', year: 'numeric',
+                      })} · {contact.event.time}
+                    </p>
+                  </div>
+                </Link>
+              ) : (
+                <InfoRow icon={<Calendar size={15} />} label="Event" value={contact.eventName} />
+              )}
             </div>
 
-            {/* Address */}
             <div
               className="bg-white rounded-2xl p-6 flex flex-col gap-5"
               style={{ border: '1px solid #f0f0f0' }}
@@ -310,7 +328,6 @@ export default function ContactDetailPage() {
             </div>
           </div>
 
-          {/* Metadata */}
           <div
             className="bg-white rounded-2xl px-5 py-5 sm:px-6"
             style={{ border: '1px solid #f0f0f0' }}

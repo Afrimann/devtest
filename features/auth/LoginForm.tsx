@@ -4,7 +4,8 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { useLogin } from "@/lib/hooks/useAuth";
 import OAuthButtons from "@/features/auth/OAuthButtons";
 import { HttpError } from "@/lib/types/api.types";
@@ -81,14 +82,14 @@ export default function LoginForm() {
             <label htmlFor="login-email" className="label">
               Email
             </label>
-            <input
+            <Input
               id="login-email"
               type="email"
               placeholder="Enter email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="input h-12"
+              className="h-12"
             />
           </motion.div>
 
@@ -107,14 +108,14 @@ export default function LoginForm() {
               </button>
             </div>
             <div className="relative">
-              <input
+              <Input
                 id="login-password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="input h-12 pr-12 w-full"
+                className="h-12 pr-12"
               />
               <button
                 type="button"
@@ -132,10 +133,11 @@ export default function LoginForm() {
             <motion.button
               type="submit"
               disabled={login.isPending}
-              className="btn-primary w-full disabled:opacity-60 disabled:cursor-not-allowed"
+              className="btn-primary w-full disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               whileHover={{ scale: 0.99 }}
               whileTap={{ scale: 0.97 }}
             >
+              {login.isPending && <Loader2 size={16} className="animate-spin" />}
               {login.isPending ? "Signing in…" : "Sign in"}
             </motion.button>
 

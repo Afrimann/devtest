@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown, Loader2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import {
   useSubmitPublicContactInvite,
   useValidatePublicContactInvite,
@@ -25,9 +26,7 @@ const emptyForm: FormData = {
   address: "",
 };
 
-function fieldClassName() {
-  return "w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-gray-900 placeholder:text-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#2E9E52]/35 focus:border-[#2E9E52] transition-all duration-150";
-}
+const fieldClasses = "py-3 bg-white";
 
 function labelClassName() {
   return "block text-sm font-semibold text-[#2E9E52]";
@@ -166,28 +165,28 @@ function ContactJoinInner() {
             <label htmlFor="firstName" className={labelClassName()}>
               First name
             </label>
-            <input
+            <Input
               id="firstName"
               type="text"
               required
               value={form.firstName}
               onChange={(e) => patch("firstName", e.target.value)}
               placeholder="Amara"
-              className={fieldClassName()}
+              className={fieldClasses}
             />
           </div>
           <div className="space-y-1.5">
             <label htmlFor="lastName" className={labelClassName()}>
               Last name
             </label>
-            <input
+            <Input
               id="lastName"
               type="text"
               required
               value={form.lastName}
               onChange={(e) => patch("lastName", e.target.value)}
               placeholder="Okafor"
-              className={fieldClassName()}
+              className={fieldClasses}
             />
           </div>
         </div>
@@ -196,14 +195,14 @@ function ContactJoinInner() {
           <label htmlFor="phone" className={labelClassName()}>
             Phone number
           </label>
-          <input
+          <Input
             id="phone"
             type="tel"
             required
             value={form.phone}
             onChange={(e) => patch("phone", e.target.value)}
             placeholder="+234 800 000 0000"
-            className={fieldClassName()}
+            className={fieldClasses}
           />
         </div>
 
@@ -236,60 +235,60 @@ function ContactJoinInner() {
                     <label htmlFor="email" className={labelClassName()}>
                       Email
                     </label>
-                    <input
+                    <Input
                       id="email"
                       type="email"
                       value={form.email}
                       onChange={(e) => patch("email", e.target.value)}
                       placeholder="name@example.com"
-                      className={fieldClassName()}
+                      className={fieldClasses}
                     />
                   </div>
 
                   <div className="space-y-3">
                     <p className={labelClassName()}>Address</p>
-                    <input
+                    <Input
                       id="address"
                       type="text"
                       value={form.address}
                       onChange={(e) => patch("address", e.target.value)}
                       placeholder="Street address"
-                      className={fieldClassName()}
+                      className={fieldClasses}
                     />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <input
+                      <Input
                         id="city"
                         type="text"
                         value={form.city}
                         onChange={(e) => patch("city", e.target.value)}
                         placeholder="City"
-                        className={fieldClassName()}
+                        className={fieldClasses}
                       />
-                      <input
+                      <Input
                         id="state"
                         type="text"
                         value={form.state}
                         onChange={(e) => patch("state", e.target.value)}
                         placeholder="State / Province"
-                        className={fieldClassName()}
+                        className={fieldClasses}
                       />
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <input
+                      <Input
                         id="zip"
                         type="text"
                         value={form.zip}
                         onChange={(e) => patch("zip", e.target.value)}
                         placeholder="ZIP / Postal code"
-                        className={fieldClassName()}
+                        className={fieldClasses}
                       />
-                      <input
+                      <Input
                         id="country"
                         type="text"
                         value={form.country}
                         onChange={(e) => patch("country", e.target.value)}
                         placeholder="Country"
-                        className={fieldClassName()}
+                        className={fieldClasses}
                       />
                     </div>
                   </div>

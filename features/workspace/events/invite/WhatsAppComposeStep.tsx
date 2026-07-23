@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { Check, ImageIcon, Send } from 'lucide-react'
+import { Textarea } from '@/components/ui/textarea'
 import { useUserStore } from '@/lib/stores/user.store'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { useReverseGeocode } from '@/lib/hooks/useGeocoding'
@@ -92,12 +93,11 @@ export default function WhatsAppComposeStep({ event, contacts }: WhatsAppCompose
             {template.length}/{EVENT_INVITE_TEMPLATE_MAX_LENGTH}
           </span>
         </div>
-        <textarea
+        <Textarea
           value={template}
           onChange={(e) => setTemplate(e.target.value.slice(0, EVENT_INVITE_TEMPLATE_MAX_LENGTH))}
           maxLength={EVENT_INVITE_TEMPLATE_MAX_LENGTH}
           rows={4}
-          className="flex w-full rounded-xl border border-border bg-surface-muted px-3 py-2.5 text-sm text-heading placeholder:text-subtle outline-none transition-all duration-150 focus:border-primary focus:bg-surface focus:shadow-[0_0_0_3px_rgba(26,122,60,0.12)] resize-none"
         />
         <div className="flex flex-wrap gap-1.5">
           {PLACEHOLDERS.map((p) => (

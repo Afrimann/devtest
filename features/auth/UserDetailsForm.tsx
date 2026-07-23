@@ -2,6 +2,8 @@
 
 import React, { Dispatch, SetStateAction, useState } from "react";
 import { motion } from "framer-motion";
+import { Loader2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { useUserDetails } from "@/lib/hooks/useAuth";
 import { HttpError } from "@/lib/types/api.types";
 
@@ -95,7 +97,7 @@ export default function UserDetailsForm({ setAuthStep }: UserDetailsFormProps) {
             <label htmlFor="username" className="label">
               Name
             </label>
-            <input
+            <Input
               id="username"
               name="username"
               type="text"
@@ -103,7 +105,7 @@ export default function UserDetailsForm({ setAuthStep }: UserDetailsFormProps) {
               value={formData.username}
               onChange={handleInputChange}
               required
-              className="input h-12"
+              className="h-12"
             />
           </motion.div>
 
@@ -112,7 +114,7 @@ export default function UserDetailsForm({ setAuthStep }: UserDetailsFormProps) {
             <label htmlFor="phoneNumber" className="label">
               Phone number
             </label>
-            <input
+            <Input
               id="phoneNumber"
               name="phoneNumber"
               type="tel"
@@ -120,7 +122,7 @@ export default function UserDetailsForm({ setAuthStep }: UserDetailsFormProps) {
               value={formData.phoneNumber}
               onChange={handleInputChange}
               required
-              className="input h-12"
+              className="h-12"
             />
           </motion.div>
 
@@ -154,11 +156,12 @@ export default function UserDetailsForm({ setAuthStep }: UserDetailsFormProps) {
           <motion.button
             type="submit"
             disabled={userDetails.isPending}
-            className="btn-primary w-full mt-2 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="btn-primary w-full mt-2 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             variants={itemVariants}
             whileHover={{ scale: 0.99 }}
             whileTap={{ scale: 0.97 }}
           >
+            {userDetails.isPending && <Loader2 size={16} className="animate-spin" />}
             {userDetails.isPending ? "Setting up workspace…" : "Get started"}
           </motion.button>
         </motion.form>

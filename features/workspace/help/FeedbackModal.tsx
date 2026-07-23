@@ -12,6 +12,7 @@ import {
   DialogCloseButton,
 } from '@/components/ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import { useSubmitFeedback } from '@/lib/hooks/useHelp'
 import type { FeedbackPayload } from '@/lib/types/help.types'
 
@@ -77,13 +78,12 @@ export default function FeedbackModal({ open, onOpenChange }: FeedbackModalProps
               <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Message <span className="text-destructive">*</span>
               </label>
-              <textarea
+              <Textarea
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="What would you like to tell us?"
                 rows={5}
                 required
-                className="flex w-full rounded-xl border border-border bg-surface-muted px-3 py-2.5 text-sm text-heading placeholder:text-subtle outline-none transition-all duration-150 focus:border-primary focus:bg-surface focus:shadow-[0_0_0_3px_rgba(26,122,60,0.12)] resize-none"
               />
             </div>
           </div>

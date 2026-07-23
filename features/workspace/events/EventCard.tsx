@@ -4,7 +4,7 @@ import { useRouter, useParams } from 'next/navigation'
 import { Calendar, Clock, MapPin, Send, ArrowRight } from 'lucide-react'
 import type { Event } from '@/lib/types/event.types'
 import { useReverseGeocode } from '@/lib/hooks/useGeocoding'
-import { formatEventDate, formatEventTime, getEventStatus } from './event-format'
+import { formatEventDateShort, formatEventTime, getEventStatus, parseEventDate } from './event-format'
 
 interface EventCardProps {
   event: Event
@@ -24,7 +24,7 @@ export default function EventCard({ event, onInvite }: EventCardProps) {
 
   const status = getEventStatus(event)
   const statusStyle = STATUS_STYLES[status]
-  const dateObj = new Date(`${event.date}T00:00:00`)
+  const dateObj = parseEventDate(event.date)
   const day = Number.isNaN(dateObj.getTime()) ? '' : dateObj.getDate()
   const month = Number.isNaN(dateObj.getTime())
     ? ''
@@ -88,9 +88,11 @@ export default function EventCard({ event, onInvite }: EventCardProps) {
         </div>
 
         <div className="flex flex-col gap-2 text-sm text-body">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 min-w-0">
             <Clock size={13} className="shrink-0 text-subtle" />
-            <span className="truncate">{formatEventDate(event.date)} &middot; {formatEventTime(event.time)}</span>
+            <span className="truncate">{formatEventDateShort(event.date)}</span>
+            <span className="shrink-0 text-subtle">&middot;</span>
+            <span className="shrink-0 font-medium text-heading">{formatEventTime(event.time)}</span>
           </div>
           <div className="flex items-center gap-2">
             <MapPin size={13} className="shrink-0 text-subtle" />

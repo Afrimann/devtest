@@ -3,8 +3,10 @@
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
 import type { ApiPermission } from "@/lib/types/team.types";
 import { HttpError } from "@/lib/types/api.types";
+import { Input } from "@/components/ui/input";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 import { useInviteMember } from "@/lib/hooks/useTeams";
 import { buildPresets, type PermissionGroup } from "./types";
@@ -105,29 +107,13 @@ export function InviteModal({
             >
               Email address
             </label>
-            <input
+            <Input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="colleague@example.com"
               autoFocus
-              className="w-full rounded-xl px-4 py-3 text-sm outline-none border transition-all duration-150"
-              style={{
-                borderColor: email ? "#1A7A3C" : "#e5e7eb",
-                boxShadow: email ? "0 0 0 3px rgba(46,158,82,0.1)" : "none",
-                backgroundColor: "#f9fafb",
-              }}
-              onFocus={(e) => {
-                e.currentTarget.style.borderColor = "#1A7A3C";
-                e.currentTarget.style.boxShadow =
-                  "0 0 0 3px rgba(46,158,82,0.1)";
-              }}
-              onBlur={(e) => {
-                if (!email) {
-                  e.currentTarget.style.borderColor = "#e5e7eb";
-                  e.currentTarget.style.boxShadow = "none";
-                }
-              }}
+              className="py-3"
             />
           </div>
 
@@ -212,12 +198,13 @@ export function InviteModal({
           <button
             onClick={handleInvite}
             disabled={!canSend}
-            className={`rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 ${
+            className={`rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 flex items-center gap-2 ${
               canSend
                 ? "bg-[#1A7A3C] hover:bg-[#155c2d] cursor-pointer"
                 : "bg-gray-400 cursor-not-allowed"
             }`}
           >
+            {isPending && <Loader2 size={14} className="animate-spin" />}
             {isPending ? "Sending…" : "Send invite"}
           </button>
         </DialogFooter>

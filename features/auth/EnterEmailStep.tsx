@@ -3,6 +3,8 @@
 import React, { Dispatch, SetStateAction, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { Loader2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import ForgotPasswordLayout from "./ForgotPasswordLayout";
 import { useForgotPassword } from "@/lib/hooks/useAuth";
 import { HttpError } from "@/lib/types/api.types";
@@ -72,14 +74,14 @@ export default function EnterEmailStep({ setStep }: EnterEmailStepProps) {
           >
             Email Address
           </label>
-          <input
+          <Input
             id="email"
             type="email"
             placeholder="Enter your email address"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="input h-12 border border-[#D1D5DB] rounded-lg px-4 py-2 focus:outline-none focus:border-[#2E9E52] focus:ring-2 focus:ring-[#2E9E52]/20"
+            className="h-12"
           />
           <span className="text-xs text-[#6B7280]">
             We&apos;ll send a verification code to this email
@@ -90,9 +92,10 @@ export default function EnterEmailStep({ setStep }: EnterEmailStepProps) {
         <motion.button
           type="submit"
           disabled={forgotPassword.isPending}
-          className="mt-4 h-12 bg-[#1A7A3C] text-white rounded-lg font-semibold hover:bg-[#155c2d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="mt-4 h-12 bg-[#1A7A3C] text-white rounded-lg font-semibold hover:bg-[#155c2d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           variants={itemVariants}
         >
+          {forgotPassword.isPending && <Loader2 size={16} className="animate-spin" />}
           {forgotPassword.isPending ? "Sending OTP…" : "Send OTP"}
         </motion.button>
 

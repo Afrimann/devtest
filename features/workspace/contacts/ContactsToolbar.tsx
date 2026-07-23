@@ -1,6 +1,9 @@
 ﻿"use client";
 
 import { Search, Filter, X } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import type { ContactStage } from "@/lib/types/contact.types";
 
 export type StageFilter =
   | "All"
@@ -29,10 +32,14 @@ interface ContactsToolbarProps {
   onClearSelection: () => void;
   onBulkDelete: () => void;
   onExportSelected: () => void;
+  onChangeStage: (stage: ContactStage) => void;
   isBulkDeleting?: boolean;
+  isChangingStage?: boolean;
   canUpdate?: boolean;
   canDelete?: boolean;
 }
+
+const STAGE_OPTIONS = FILTER_STAGES.filter((s): s is ContactStage => s !== "All");
 
 export default function ContactsToolbar({
   search,
@@ -44,32 +51,27 @@ export default function ContactsToolbar({
   onClearSelection,
   onBulkDelete,
   onExportSelected,
+  onChangeStage,
   isBulkDeleting,
+  isChangingStage,
   canUpdate = true,
   canDelete = true,
 }: ContactsToolbarProps) {
   return (
     <div className="flex flex-col gap-3">
-      {/* Search + filter tabs */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-start">
         <div className="flex items-center gap-2">
           <div className="relative flex-1 sm:w-64">
             <Search
               size={15}
-              className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-              style={{ color: "#9ca3af" }}
+              className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-subtle"
             />
-            <input
+            <Input
               type="text"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search by name, phone..."
-              className="w-full rounded-lg py-2 pl-9 pr-4 text-sm outline-none border transition-all duration-150"
-              style={{
-                backgroundColor: "#ffffff",
-                borderColor: search ? "#2E9E52" : "#e5e7eb",
-                boxShadow: search ? "0 0 0 3px rgba(46,158,82,0.1)" : "none",
-              }}
+              className="pl-9 pr-8"
             />
             {search && (
               <button
@@ -95,7 +97,6 @@ export default function ContactsToolbar({
           </button>
         </div>
 
-        {/* Filter tabs */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
           {FILTER_STAGES.map((stage) => {
             const isActive = stage === activeFilter;
@@ -127,13 +128,11 @@ export default function ContactsToolbar({
         </div>
       </div>
 
-      {/* Bulk action bar */}
       {selectedCount > 0 && (
         <div
           className="rounded-xl px-4 py-3"
           style={{ backgroundColor: "#f0fdf4", border: "1px solid #bbf7d0" }}
         >
-          {/* Mobile layout: count + clear on one row, actions scroll below */}
           <div className="sm:hidden">
             <div className="flex items-center justify-between mb-2.5">
               <div className="flex items-center gap-2">
@@ -156,7 +155,9 @@ export default function ContactsToolbar({
             </div>
             <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-hide">
               {canUpdate && <BulkBtn>Assign Missionary</BulkBtn>}
-              {canUpdate && <BulkBtn>Change Stage</BulkBtn>}
+              {canUpdate && (
+                <ChangeStageButton onChangeStage={onChangeStage} isChangingStage={isChangingStage} />
+              )}
               <BulkBtn onClick={onExportSelected}>Export Selected</BulkBtn>
               {canDelete && (
                 <BulkBtn danger onClick={onBulkDelete} disabled={isBulkDeleting}>
@@ -166,7 +167,6 @@ export default function ContactsToolbar({
             </div>
           </div>
 
-          {/* Desktop layout: single row */}
           <div className="hidden sm:flex sm:items-center sm:justify-between sm:gap-2 sm:flex-wrap">
             <div className="flex items-center gap-2">
               <div
@@ -179,7 +179,9 @@ export default function ContactsToolbar({
             </div>
             <div className="flex items-center gap-2 flex-wrap">
               {canUpdate && <BulkBtn>Assign Missionary</BulkBtn>}
-              {canUpdate && <BulkBtn>Change Stage</BulkBtn>}
+              {canUpdate && (
+                <ChangeStageButton onChangeStage={onChangeStage} isChangingStage={isChangingStage} />
+              )}
               <BulkBtn onClick={onExportSelected}>Export Selected</BulkBtn>
               {canDelete && (
                 <BulkBtn danger onClick={onBulkDelete} disabled={isBulkDeleting}>
@@ -201,6 +203,38 @@ export default function ContactsToolbar({
         </div>
       )}
     </div>
+  );
+}
+
+function ChangeStageButton({
+  onChangeStage,
+  isChangingStage,
+}: {
+  onChangeStage: (stage: ContactStage) => void;
+  isChangingStage?: boolean;
+}) {
+  return (
+    <Popover>
+      <PopoverTrigger
+        disabled={isChangingStage}
+        className="rounded-lg px-3 py-1.5 text-[12px] font-medium transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[#f9fafb]"
+        style={{ backgroundColor: "#ffffff", color: "#444444", border: "1px solid #d1d5db" }}
+      >
+        {isChangingStage ? "Moving…" : "Change Stage"}
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-40">
+        {STAGE_OPTIONS.map((stage) => (
+          <button
+            key={stage}
+            type="button"
+            onClick={() => onChangeStage(stage)}
+            className="block w-full rounded-lg px-2.5 py-1.5 text-left text-[13px] font-medium text-body transition-colors hover:bg-surface-hover"
+          >
+            {stage}
+          </button>
+        ))}
+      </PopoverContent>
+    </Popover>
   );
 }
 

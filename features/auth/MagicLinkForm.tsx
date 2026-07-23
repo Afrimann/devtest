@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { Mail } from "lucide-react";
+import { Mail, Loader2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { useMagicLink } from "@/lib/hooks/useAuth";
 import { HttpError } from "@/lib/types/api.types";
 
@@ -76,14 +77,14 @@ export default function MagicLinkForm() {
             <label htmlFor="magic-link-email" className="label">
               Email
             </label>
-            <input
+            <Input
               id="magic-link-email"
               type="email"
               placeholder="Enter your email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="input h-12"
+              className="h-12"
             />
           </motion.div>
 
@@ -96,7 +97,7 @@ export default function MagicLinkForm() {
               whileHover={{ scale: 0.99 }}
               whileTap={{ scale: 0.97 }}
             >
-              <Mail size={18} />
+              {magicLink.isPending ? <Loader2 size={18} className="animate-spin" /> : <Mail size={18} />}
               {magicLink.isPending ? "Sending…" : "Send magic link"}
             </motion.button>
           </motion.div>

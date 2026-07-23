@@ -1,7 +1,9 @@
 ﻿"use client";
 
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 type ContactMethod = "call" | "whatsapp" | "sms";
 
@@ -32,12 +34,17 @@ export default function ContactCaptureForm() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [prayer, setPrayer] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    // TODO: POST to /api/contacts
-    setSubmitted(true);
+    setSubmitting(true);
+    // TODO: POST to /api/contacts — for now simulate a brief delay
+    setTimeout(() => {
+      setSubmitting(false);
+      setSubmitted(true);
+    }, 800);
   }
 
   if (submitted) return <SuccessScreen />;
@@ -100,15 +107,14 @@ export default function ContactCaptureForm() {
                 <label htmlFor="name" className="block text-sm font-semibold text-[#2E9E52]">
                   Name
                 </label>
-                <input
+                <Input
                   id="name"
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Enter name"
-                  className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-gray-900 placeholder:text-gray-400 text-sm
-                             focus:outline-none focus:ring-2 focus:ring-[#2E9E52]/35 focus:border-[#2E9E52] transition-all duration-150"
+                  className="py-3 bg-white"
                 />
                 <p className="text-xs text-gray-400">Please enter your full name</p>
               </div>
@@ -118,15 +124,14 @@ export default function ContactCaptureForm() {
                 <label htmlFor="phone" className="block text-sm font-semibold text-[#2E9E52]">
                   Contact detail
                 </label>
-                <input
+                <Input
                   id="phone"
                   type="tel"
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="Enter phone number"
-                  className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-gray-900 placeholder:text-gray-400 text-sm
-                             focus:outline-none focus:ring-2 focus:ring-[#2E9E52]/35 focus:border-[#2E9E52] transition-all duration-150"
+                  className="py-3 bg-white"
                 />
                 <p className="text-xs text-gray-400">+234 90 XXX XXXX</p>
               </div>
@@ -158,26 +163,28 @@ export default function ContactCaptureForm() {
                 <label htmlFor="prayer" className="block text-sm font-semibold text-[#2E9E52]">
                   Prayer request
                 </label>
-                <textarea
+                <Textarea
                   id="prayer"
                   value={prayer}
                   onChange={(e) => setPrayer(e.target.value)}
                   rows={3}
                   placeholder="Share a prayer request (optional)"
-                  className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-gray-900 placeholder:text-gray-400 text-sm resize-none
-                             focus:outline-none focus:ring-2 focus:ring-[#2E9E52]/35 focus:border-[#2E9E52] transition-all duration-150"
+                  className="py-3 bg-white"
                 />
               </div>
 
               {/* Submit */}
               <button
                 type="submit"
+                disabled={submitting}
                 className="w-full py-3.5 rounded-xl bg-[#1A7A3C] text-white font-semibold text-sm
                            hover:bg-[#155c2d] hover:shadow-lg hover:shadow-green-500/25
                            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E9E52] focus-visible:ring-offset-2
-                           transition-all duration-200"
+                           transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed
+                           flex items-center justify-center gap-2"
               >
-                Continue
+                {submitting && <Loader2 size={16} className="animate-spin" />}
+                {submitting ? "Submitting…" : "Continue"}
               </button>
 
               <p className="text-xs text-center text-gray-400 leading-relaxed">

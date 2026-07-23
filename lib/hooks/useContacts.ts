@@ -139,22 +139,42 @@ export function useDeleteContact(workspaceId?: string) {
   })
 }
 
-export function useImportContacts() {
+export function useBatchCreateContacts() {
   const workspace = useWorkspaceStore((state) => state.workspace)
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ file, eventId }: { file: File; eventId?: string }) => {
+    mutationFn: (contacts: CreateContactRequest[]) => {
       const { accessToken } = useAuthStore.getState()
-      return contactRepository.importContacts(workspace!.id, file, accessToken!, eventId)
+      return contactRepository.batchCreateContacts(workspace!.id, contacts, accessToken!)
     },
     onSuccess: (response) => {
       queryClient.invalidateQueries({ queryKey: ['contacts', workspace?.id] })
-      const { imported, message } = response.data
-      toast.success(message ?? `${imported} contact${imported !== 1 ? 's' : ''} imported.`)
+      toast.success(`${response.createdCount} contact${response.createdCount !== 1 ? 's' : ''} added.`)
     },
     onError: (error) => {
-      toast.error(errorMsg(error, 'Could not import contacts. Please try again.'))
+      toast.error(errorMsg(error, 'Could not add contacts. Please try again.'))
+    },
+  })
+}
+
+export function useBatchUpdateContactStatus() {
+  const workspace = useWorkspaceStore((state) => state.workspace)
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ contactIds, stage }: { contactIds: string[]; stage: ContactStage }) => {
+      const { accessToken } = useAuthStore.getState()
+      return contactRepository.batchUpdateContactStatus(workspace!.id, contactIds, STAGE_TO_STATUS[stage], accessToken!)
+    },
+    onSuccess: (response, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['contacts', workspace?.id] })
+      toast.success(
+        `${response.updatedCount} contact${response.updatedCount !== 1 ? 's' : ''} moved to ${variables.stage}.`,
+      )
+    },
+    onError: (error) => {
+      toast.error(errorMsg(error, 'Could not update contact stages. Please try again.'))
     },
   })
 }

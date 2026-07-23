@@ -11,5 +11,6 @@ export function normalizeContact(dto: ContactDto, members: WorkspaceMember[]): C
     assignedMemberId: assignedMemberId ?? undefined,
     stage: STATUS_TO_STAGE[status] ?? 'New Contact',
     evangelist: assignedMember?.username || assignedMember?.email,
+    eventName: rest.event?.name ?? rest.eventName,
   }
 }

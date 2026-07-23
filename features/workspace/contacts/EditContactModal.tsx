@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import { Loader2 } from 'lucide-react'
 import { useUIStore } from '@/lib/stores/ui.store'
 import { useUpdateContact } from '@/lib/hooks/useContacts'
 import type { CreateContactRequest } from '@/lib/types/contact.types'
@@ -168,8 +169,9 @@ export default function EditContactModal() {
             <button
               type="submit"
               disabled={updateContact.isPending || !form.firstName.trim()}
-              className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-primary-dark transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-primary-dark transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
+              {updateContact.isPending && <Loader2 size={14} className="animate-spin" />}
               {updateContact.isPending ? 'Saving…' : 'Save changes'}
             </button>
           </DialogFooter>

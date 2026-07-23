@@ -154,6 +154,19 @@ body {
   box-shadow: 0 8px 16px rgba(46, 158, 82, 0.2);
 }
 
+/* iOS Safari auto-zooms the page on focus of any form field with a
+   computed font-size under 16px. Our form-field size token is 14px
+   (--font-size-md), so force 16px on mobile viewports only — desktop
+   keeps the 14px design size. !important is needed to beat Tailwind's
+   text-sm/text-xs utility classes already applied on individual fields. */
+@media screen and (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 /* ── Utility: hide scrollbar while keeping scroll behaviour ──────────── */
 .scrollbar-hide {
   -ms-overflow-style: none;

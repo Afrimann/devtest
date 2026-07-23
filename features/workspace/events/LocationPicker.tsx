@@ -1,12 +1,16 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet'
 import type { LeafletEvent, Marker as LeafletMarker } from 'leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { Search, Loader2, LocateFixed } from 'lucide-react'
-import { geocodeAddress } from '@/lib/utils/geocoding'
+import { Input } from '@/components/ui/input'
+import { geocodeAddress, reverseGeocode, searchAddresses, type AddressSuggestion } from '@/lib/utils/geocoding'
+
+const SUGGESTION_DEBOUNCE_MS = 350
+const MIN_QUERY_LENGTH = 3
 
 // Bundlers can't resolve Leaflet's default marker image paths at build time —
 // point the default icon at the CDN instead.
@@ -55,8 +59,76 @@ export default function LocationPicker({ value, onChange }: LocationPickerProps)
   const [searchError, setSearchError] = useState<string | null>(null)
   const [flyTo, setFlyTo] = useState<{ center: [number, number]; zoom: number } | null>(null)
 
+  const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([])
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false)
+  const [loadingSuggestions, setLoadingSuggestions] = useState(false)
+  const [highlightedIndex, setHighlightedIndex] = useState(-1)
+  const [reverseGeocoding, setReverseGeocoding] = useState(false)
+  const skipNextFetchRef = useRef(false)
+  const valueRef = useRef(value)
+
+  useEffect(() => {
+    valueRef.current = value
+  }, [value])
+
+  useEffect(() => {
+    if (skipNextFetchRef.current) {
+      skipNextFetchRef.current = false
+      return
+    }
+    const query = search.trim()
+    const delay = query.length < MIN_QUERY_LENGTH ? 0 : SUGGESTION_DEBOUNCE_MS
+    const timeout = setTimeout(async () => {
+      if (query.length < MIN_QUERY_LENGTH) {
+        setSuggestions([])
+        setSuggestionsOpen(false)
+        return
+      }
+      setLoadingSuggestions(true)
+      try {
+        const bias = valueRef.current ?? undefined
+        const results = await searchAddresses(query, 5, bias)
+        setSuggestions(results)
+        setSuggestionsOpen(results.length > 0)
+        setHighlightedIndex(-1)
+      } catch {
+        // Silently ignore — the user can still press Enter/Search for the exact-match flow.
+      } finally {
+        setLoadingSuggestions(false)
+      }
+    }, delay)
+    return () => clearTimeout(timeout)
+  }, [search])
+
+  function selectSuggestion(suggestion: AddressSuggestion) {
+    skipNextFetchRef.current = true
+    setSearch(suggestion.displayName)
+    setSuggestions([])
+    setSuggestionsOpen(false)
+    setSearchError(null)
+    onChange({ lat: suggestion.lat, lng: suggestion.lng })
+    setFlyTo({ center: [suggestion.lat, suggestion.lng], zoom: PIN_ZOOM })
+  }
+
+  async function handlePick(coords: Coordinates) {
+    onChange(coords)
+    setSuggestionsOpen(false)
+    setReverseGeocoding(true)
+    try {
+      const address = await reverseGeocode(coords.lat, coords.lng)
+      skipNextFetchRef.current = true
+      setSearch(address)
+    } finally {
+      setReverseGeocoding(false)
+    }
+  }
+
   async function handleSearch() {
     if (!search.trim() || searching) return
+    if (suggestionsOpen && highlightedIndex >= 0 && suggestions[highlightedIndex]) {
+      selectSuggestion(suggestions[highlightedIndex])
+      return
+    }
     setSearching(true)
     setSearchError(null)
     try {
@@ -67,10 +139,26 @@ export default function LocationPicker({ value, onChange }: LocationPickerProps)
       }
       onChange({ lat: result.lat, lng: result.lng })
       setFlyTo({ center: [result.lat, result.lng], zoom: PIN_ZOOM })
+      setSuggestionsOpen(false)
     } catch {
       setSearchError('Search failed. Please try again.')
     } finally {
       setSearching(false)
+    }
+  }
+
+  function handleSearchKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'ArrowDown' && suggestionsOpen) {
+      e.preventDefault()
+      setHighlightedIndex((i) => Math.min(i + 1, suggestions.length - 1))
+    } else if (e.key === 'ArrowUp' && suggestionsOpen) {
+      e.preventDefault()
+      setHighlightedIndex((i) => Math.max(i - 1, 0))
+    } else if (e.key === 'Enter') {
+      e.preventDefault()
+      handleSearch()
+    } else if (e.key === 'Escape') {
+      setSuggestionsOpen(false)
     }
   }
 
@@ -82,11 +170,17 @@ export default function LocationPicker({ value, onChange }: LocationPickerProps)
     setSearching(true)
     setSearchError(null)
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
+      async (pos) => {
         const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude }
         onChange(coords)
         setFlyTo({ center: [coords.lat, coords.lng], zoom: PIN_ZOOM })
-        setSearching(false)
+        try {
+          const address = await reverseGeocode(coords.lat, coords.lng)
+          skipNextFetchRef.current = true
+          setSearch(address)
+        } finally {
+          setSearching(false)
+        }
       },
       () => {
         setSearchError('Could not get your location.')
@@ -107,18 +201,40 @@ export default function LocationPicker({ value, onChange }: LocationPickerProps)
       <div className="flex gap-2">
         <div className="relative flex-1">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-subtle pointer-events-none" />
-          <input
+          <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault()
-                handleSearch()
-              }
-            }}
+            onKeyDown={handleSearchKeyDown}
+            onFocus={() => setSuggestionsOpen(suggestions.length > 0)}
+            onBlur={() => setTimeout(() => setSuggestionsOpen(false), 150)}
             placeholder="Search for a place or address"
-            className="w-full rounded-xl border border-border bg-surface-muted pl-8 pr-3 py-2.5 text-sm outline-none transition-all duration-150 focus:border-primary focus:bg-surface focus:shadow-[0_0_0_3px_rgba(26,122,60,0.12)]"
+            autoComplete="off"
+            className="pl-8"
           />
+          {(loadingSuggestions || reverseGeocoding) && (
+            <Loader2 size={14} className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-subtle" />
+          )}
+          {suggestionsOpen && suggestions.length > 0 && (
+            <ul className="absolute z-[1000] mt-1 w-full max-h-56 overflow-auto rounded-xl border border-border bg-surface shadow-lg">
+              {suggestions.map((suggestion, index) => (
+                <li key={`${suggestion.lat}-${suggestion.lng}`}>
+                  <button
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault()
+                      selectSuggestion(suggestion)
+                    }}
+                    onMouseEnter={() => setHighlightedIndex(index)}
+                    className={`block w-full truncate px-3 py-2 text-left text-sm transition-colors duration-100 ${
+                      index === highlightedIndex ? 'bg-surface-hover' : 'hover:bg-surface-hover'
+                    }`}
+                  >
+                    {suggestion.displayName}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         <button
           type="button"
@@ -147,7 +263,7 @@ export default function LocationPicker({ value, onChange }: LocationPickerProps)
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
-          <ClickHandler onPick={onChange} />
+          <ClickHandler onPick={handlePick} />
           {flyTo && <Recenter center={flyTo.center} zoom={flyTo.zoom} />}
           {value && (
             <Marker
@@ -156,7 +272,7 @@ export default function LocationPicker({ value, onChange }: LocationPickerProps)
               eventHandlers={{
                 dragend: (e: LeafletEvent) => {
                   const pos = (e.target as LeafletMarker).getLatLng()
-                  onChange({ lat: pos.lat, lng: pos.lng })
+                  handlePick({ lat: pos.lat, lng: pos.lng })
                 },
               }}
             />
