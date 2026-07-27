@@ -3,36 +3,26 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { notificationRepository } from '@/lib/repositories/notification.repository'
-import { useAuthStore } from '@/lib/stores/auth.store'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { getErrorMessage } from '@/lib/utils/errors'
 import type { NotificationsResponse } from '@/lib/types/notification.types'
 
 export function useNotifications() {
-  const { accessToken } = useAuthStore()
   const workspace = useWorkspaceStore((state) => state.workspace)
 
   return useQuery({
     queryKey: ['notifications', workspace?.id],
-    queryFn: () =>
-      notificationRepository.list(
-        { limit: 20, offset: 0, workspaceId: workspace?.id },
-        useAuthStore.getState().accessToken!,
-      ),
-    enabled: !!accessToken,
+    queryFn: () => notificationRepository.list({ limit: 20, offset: 0, workspaceId: workspace?.id }),
     staleTime: 60 * 1000,
   })
 }
 
 export function useUnreadNotificationCount() {
-  const { accessToken } = useAuthStore()
   const workspace = useWorkspaceStore((state) => state.workspace)
 
   return useQuery({
     queryKey: ['notifications', 'unread-count', workspace?.id],
-    queryFn: () =>
-      notificationRepository.unreadCount(workspace?.id, useAuthStore.getState().accessToken!),
-    enabled: !!accessToken,
+    queryFn: () => notificationRepository.unreadCount(workspace?.id),
     staleTime: 60 * 1000,
   })
 }
@@ -42,10 +32,7 @@ export function useMarkNotificationRead() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (id: string) => {
-      const { accessToken } = useAuthStore.getState()
-      return notificationRepository.markAsRead(id, accessToken!)
-    },
+    mutationFn: (id: string) => notificationRepository.markAsRead(id),
     onSuccess: (response) => {
       queryClient.setQueryData<NotificationsResponse>(['notifications', workspace?.id], (old) => {
         if (!old) return old
@@ -68,10 +55,7 @@ export function useMarkAllNotificationsRead() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: () => {
-      const { accessToken } = useAuthStore.getState()
-      return notificationRepository.markAllAsRead(workspace?.id, accessToken!)
-    },
+    mutationFn: () => notificationRepository.markAllAsRead(workspace?.id),
     onSuccess: () => {
       queryClient.setQueryData<NotificationsResponse>(['notifications', workspace?.id], (old) => {
         if (!old) return old

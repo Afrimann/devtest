@@ -4,19 +4,18 @@ import { useAuthStore } from "@/lib/stores/auth.store";
 import { useUserStore } from "@/lib/stores/user.store";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
-
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 interface RequestOptions {
   method?: Method;
   body?: unknown;
-  token?: string;
+  // True for calls that require a session (auth flows via the httpOnly
+  // session cookie already, via credentials: "include") — a 401 on one of
+  // these means the session expired, unlike a 401 on a public endpoint like
+  // login where it just means bad credentials.
+  authenticated?: boolean;
 }
 
-// A 401 on a request that carried a bearer token means that token expired or
-// was revoked server-side — distinct from a 401 on an unauthenticated request
-// (e.g. bad credentials on the login endpoint itself).
 function handleExpiredSession() {
   if (typeof window === "undefined") return;
 
@@ -31,17 +30,17 @@ function handleExpiredSession() {
 }
 
 export async function apiRequest<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
-  const { method = "GET", body, token } = options;
+  const { method = "GET", body, authenticated } = options;
   const isFormData = body instanceof FormData;
 
   const headers: Record<string, string> = {};
-  // Let fetch set Content-Type (with multipart boundary) itself for FormData bodies.
   if (!isFormData) {
     headers["Content-Type"] = "application/json";
   }
 
 
-  const response = await fetch(`${BASE_URL}${endpoint}`, {
+  // Relative path so this stays same-origin and goes through the rewrite in next.config.ts, not a direct cross-origin fetch.
+  const response = await fetch(endpoint, {
     method,
     headers,
     credentials: "include",
@@ -61,7 +60,7 @@ export async function apiRequest<T>(endpoint: string, options: RequestOptions = 
       // keep default message
     }
 
-    if (response.status === 401 && token) {
+    if (response.status === 401 && authenticated) {
       handleExpiredSession();
     }
 

@@ -119,7 +119,7 @@ export function buildPresets(
   ];
 }
 
-export type MemberStatus = "active" | "deactivated";
+export type MemberStatus = "active" | "deactivated" | "pending";
 
 export interface TeamMember {
   id: string;

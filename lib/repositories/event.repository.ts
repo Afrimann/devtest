@@ -20,29 +20,29 @@ function toEventFormData(payload: CreateEventRequest | UpdateEventRequest): Form
 }
 
 export const eventRepository = {
-  getEvents: (workspaceId: string, token: string) =>
-    apiRequest<EventsResponse>(`/api/workspaces/${workspaceId}/events`, { token }),
+  getEvents: (workspaceId: string) =>
+    apiRequest<EventsResponse>(`/api/workspaces/${workspaceId}/events`, { authenticated: true }),
 
-  getEventById: (workspaceId: string, eventId: string, token: string) =>
-    apiRequest<EventResponse>(`/api/workspaces/${workspaceId}/events/${eventId}`, { token }),
+  getEventById: (workspaceId: string, eventId: string) =>
+    apiRequest<EventResponse>(`/api/workspaces/${workspaceId}/events/${eventId}`, { authenticated: true }),
 
-  createEvent: (workspaceId: string, payload: CreateEventRequest, token: string) =>
+  createEvent: (workspaceId: string, payload: CreateEventRequest) =>
     apiRequest<CreateEventResponse>(`/api/workspaces/${workspaceId}/events`, {
       method: 'POST',
       body: toEventFormData(payload),
-      token,
+      authenticated: true,
     }),
 
-  updateEvent: (workspaceId: string, eventId: string, payload: UpdateEventRequest, token: string) =>
+  updateEvent: (workspaceId: string, eventId: string, payload: UpdateEventRequest) =>
     apiRequest<EventResponse>(`/api/workspaces/${workspaceId}/events/${eventId}`, {
       method: 'PATCH',
       body: toEventFormData(payload),
-      token,
+      authenticated: true,
     }),
 
-  deleteEvent: (workspaceId: string, eventId: string, token: string) =>
+  deleteEvent: (workspaceId: string, eventId: string) =>
     apiRequest<void>(`/api/workspaces/${workspaceId}/events/${eventId}`, {
       method: 'DELETE',
-      token,
+      authenticated: true,
     }),
 }

@@ -2,24 +2,16 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { contactInviteRepository } from '@/lib/repositories/contact-invite.repository'
-import { useAuthStore } from '@/lib/stores/auth.store'
 
 export function useContactInvite(
   workspaceId: string | undefined,
   evangelistId: string | undefined,
   enabled: boolean,
 ) {
-  const accessToken = useAuthStore((state) => state.accessToken)
-
   return useQuery({
     queryKey: ['contact-invite', workspaceId, evangelistId],
-    queryFn: () =>
-      contactInviteRepository.create(
-        workspaceId!,
-        { evangelistId: evangelistId! },
-        useAuthStore.getState().accessToken!,
-      ),
-    enabled: enabled && !!workspaceId && !!evangelistId && !!accessToken,
+    queryFn: () => contactInviteRepository.create(workspaceId!, { evangelistId: evangelistId! }),
+    enabled: enabled && !!workspaceId && !!evangelistId,
     // The invite is stable per missionary — reuse it across remounts (e.g.
     // navigating away and back to the QR tab) instead of re-issuing a
     // create call every time, which only needs to run once every few
@@ -37,13 +29,10 @@ export function useInviteQrImage(
   inviteId: string | undefined,
   enabled: boolean,
 ) {
-  const accessToken = useAuthStore((state) => state.accessToken)
-
   return useQuery({
     queryKey: ['contact-invite-qr', workspaceId, inviteId],
-    queryFn: () =>
-      contactInviteRepository.getQr(workspaceId!, inviteId!, useAuthStore.getState().accessToken!),
-    enabled: enabled && !!workspaceId && !!inviteId && !!accessToken,
+    queryFn: () => contactInviteRepository.getQr(workspaceId!, inviteId!),
+    enabled: enabled && !!workspaceId && !!inviteId,
     staleTime: 0,
     retry: 1,
   })
@@ -57,11 +46,7 @@ export function useRegenerateContactInvite(
 
   return useMutation({
     mutationFn: () =>
-      contactInviteRepository.create(
-        workspaceId!,
-        { evangelistId: evangelistId!, forceRegenerate: true },
-        useAuthStore.getState().accessToken!,
-      ),
+      contactInviteRepository.create(workspaceId!, { evangelistId: evangelistId!, forceRegenerate: true }),
     onSuccess: (response) => {
       queryClient.setQueryData(['contact-invite', workspaceId, evangelistId], response)
     },

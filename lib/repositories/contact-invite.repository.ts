@@ -9,16 +9,16 @@ import type {
 } from "@/lib/types/contact-invite.types";
 
 export const contactInviteRepository = {
-  create: (workspaceId: string, body: CreateContactInviteRequest, token: string) =>
+  create: (workspaceId: string, body: CreateContactInviteRequest) =>
     apiRequest<ContactInviteResponse>(`/api/workspaces/${workspaceId}/contact-invites`, {
       method: "POST",
       body,
-      token,
+      authenticated: true,
     }),
 
-  getQr: (workspaceId: string, inviteId: string, token: string) =>
+  getQr: (workspaceId: string, inviteId: string) =>
     apiRequest<InviteQrResponse>(`/api/workspaces/${workspaceId}/contact-invites/${inviteId}/qr`, {
-      token,
+      authenticated: true,
     }),
 
   validatePublic: (token: string) =>

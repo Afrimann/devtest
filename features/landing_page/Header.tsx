@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Leaf, Menu, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { useAuthStore } from "@/lib/stores/auth.store";
+import { useSession } from "@/lib/hooks/useAuth";
 
 const NAV_LINKS = [
   { name: "Features", href: "#features" },
@@ -16,7 +16,7 @@ const NAV_LINKS = [
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const isAuthenticated = useSession().isSuccess;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);

@@ -1,12 +1,7 @@
+"use client";
 
-import ComingSoon from "@/features/workspace/ComingSoon";
+import QrAnalyticsPage from "@/features/workspace/analytics/QrAnalyticsPage";
 
-export default function QrAnalyticsPage() {
-  return (
-    <ComingSoon
-      badge="Coming Soon"
-      title="QR Analytics"
-      description="Track how many people scanned your QR codes, which missionaries are driving the most contacts, and how scan activity trends over time."
-    />
-  );
+export default function QrAnalyticsRoute() {
+  return <QrAnalyticsPage />;
 }

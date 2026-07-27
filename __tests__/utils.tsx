@@ -27,24 +27,14 @@ export function createWrapper() {
 
 /** Seed Zustand stores with an authenticated owner session */
 export function seedOwnerSession() {
-  useAuthStore.setState({
-    accessToken: 'test-token-abc',
-    isAuthenticated: true,
-    pendingEmail: null,
-    pendingOtp: null,
-  })
+  useAuthStore.setState({ pendingEmail: null, pendingOtp: null })
   useWorkspaceStore.setState({ workspace: WORKSPACE })
   useUserStore.setState({ user: OWNER_USER })
 }
 
 /** Reset all stores to initial (unauthenticated) state */
 export function resetStores() {
-  useAuthStore.setState({
-    accessToken: null,
-    isAuthenticated: false,
-    pendingEmail: null,
-    pendingOtp: null,
-  })
+  useAuthStore.setState({ pendingEmail: null, pendingOtp: null })
   useWorkspaceStore.setState({ workspace: null })
   useUserStore.setState({ user: null })
 }

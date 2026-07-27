@@ -9,36 +9,36 @@ import {
 } from "../types/team.types";
 
 export const teamRepository = {
-  fetchPermissions: (token: string) =>
-    apiRequest<PermissionsResponse>("/api/workspaces/permissions", { token }),
+  fetchPermissions: () =>
+    apiRequest<PermissionsResponse>("/api/workspaces/permissions", { authenticated: true }),
 
-  fetchMembers: (workspaceId: string, token: string) =>
-    apiRequest<WorkspaceMembersResponse>(`/api/workspaces/${workspaceId}/members`, { token }),
+  fetchMembers: (workspaceId: string) =>
+    apiRequest<WorkspaceMembersResponse>(`/api/workspaces/${workspaceId}/members`, { authenticated: true }),
 
-  inviteMember: (workspaceId: string, body: InviteMemberRequest, token: string) =>
+  inviteMember: (workspaceId: string, body: InviteMemberRequest) =>
     apiRequest<MemberResponse>(`/api/workspaces/${workspaceId}/members`, {
       method: "POST",
       body,
-      token,
+      authenticated: true,
     }),
 
-  updatePermissions: (workspaceId: string, userId: string, body: UpdatePermissionsRequest, token: string) =>
+  updatePermissions: (workspaceId: string, userId: string, body: UpdatePermissionsRequest) =>
     apiRequest<MemberResponse>(`/api/workspaces/${workspaceId}/members/${userId}/permissions`, {
       method: "PATCH",
       body,
-      token,
+      authenticated: true,
     }),
 
-  removeMember: (workspaceId: string, userId: string, token: string) =>
+  removeMember: (workspaceId: string, userId: string) =>
     apiRequest<void>(`/api/workspaces/${workspaceId}/members/${userId}`, {
       method: "DELETE",
-      token,
+      authenticated: true,
     }),
 
-  acceptInvite: (inviteToken: string, command: string, authToken?: string) =>
+  acceptInvite: (inviteToken: string, command: string) =>
     apiRequest<AcceptInviteResponse>(`/api/workspaces/invite`, {
       method: "PATCH",
       body: { token: inviteToken, command },
-      token: authToken,
+      authenticated: true,
     }),
 };

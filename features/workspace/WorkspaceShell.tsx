@@ -2,9 +2,8 @@
 
 import { useEffect, useState, useMemo } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
-import { useAuthStore } from '@/lib/stores/auth.store'
+import { useSession } from '@/lib/hooks/useAuth'
 import { useWorkspaceSync } from '@/lib/hooks/useWorkspace'
-import { useAuthHydrated } from '@/lib/hooks/useAuthHydrated'
 import { useIsMobile } from '@/lib/hooks/useIsMobile'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import Sidebar from './Sidebar'
@@ -30,11 +29,10 @@ function derivePageTitle(pathname: string): string {
 }
 
 export default function WorkspaceShell({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated } = useAuthStore()
+  const session = useSession()
   const workspace = useWorkspaceStore((state) => state.workspace)
   const router = useRouter()
   const pathname = usePathname()
-  const storeHydrated = useAuthHydrated()
   const isMobile = useIsMobile()
 
   const pageTitle = useMemo(() => derivePageTitle(pathname), [pathname])
@@ -59,12 +57,12 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
   }
 
   useEffect(() => {
-    if (storeHydrated && !isAuthenticated) {
+    if (session.isError) {
       router.replace('/auth')
     }
-  }, [storeHydrated, isAuthenticated, router])
+  }, [session.isError, router])
 
-  if (!storeHydrated || !isAuthenticated) return null
+  if (session.isLoading || session.isError) return null
 
   return (
     <div className="flex h-dvh overflow-hidden">

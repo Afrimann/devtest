@@ -9,12 +9,13 @@ import RecentContacts from "@/features/workspace/dashboard/RecentContacts";
 import { useDashboardStats } from "@/features/workspace/dashboard/stats/use-dashboard-stats";
 import { useUserStore } from "@/lib/stores/user.store";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
+import { ErrorState } from "@/components/ui/error-state";
 
 export default function Dashboard() {
   const user = useUserStore((state) => state.user);
   const workspace = useWorkspaceStore((state) => state.workspace);
   const workspaceName = workspace?.name ?? user?.workspaceName;
-  const { data: stats, isLoading: statsLoading } = useDashboardStats();
+  const { data: stats, isLoading: statsLoading, isError: statsError } = useDashboardStats();
   return (
     <>
       <DashboardHeader />
@@ -40,7 +41,11 @@ export default function Dashboard() {
 
         {/* Mobile layout */}
         <div className="flex flex-col gap-4 md:hidden">
-          <StatCards stats={stats} isLoading={statsLoading} />
+          {statsError ? (
+            <ErrorState error={undefined} fallbackMessage="Could not load your dashboard stats." />
+          ) : (
+            <StatCards stats={stats} isLoading={statsLoading} />
+          )}
           <QRScansChart />
           <UpcomingFollowUps />
           <RecentActivity />
@@ -50,7 +55,11 @@ export default function Dashboard() {
         {/* Desktop layout */}
         <div className="hidden md:grid md:grid-cols-[1fr_280px] gap-4">
           <div className="flex flex-col gap-4">
-            <StatCards stats={stats} isLoading={statsLoading} />
+            {statsError ? (
+              <ErrorState error={undefined} fallbackMessage="Could not load your dashboard stats." />
+            ) : (
+              <StatCards stats={stats} isLoading={statsLoading} />
+            )}
             <QRScansChart />
             <TeamPerformanceChart />
             <RecentContacts />

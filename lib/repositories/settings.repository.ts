@@ -24,61 +24,61 @@ function toProfileFormData(data: UpdateProfileRequest): FormData {
 }
 
 export const settingsRepository = {
-  getProfile: (token: string) =>
-    apiRequest<ProfileResponse>('/api/settings/profile', { token }),
+  getProfile: () =>
+    apiRequest<ProfileResponse>('/api/settings/profile', { authenticated: true }),
 
-  updateProfile: (data: UpdateProfileRequest, token: string) =>
+  updateProfile: (data: UpdateProfileRequest) =>
     apiRequest<ProfileResponse>('/api/settings/profile', {
       method: 'PATCH',
       body: toProfileFormData(data),
-      token,
+      authenticated: true,
     }),
 
-  changePassword: (data: ChangePasswordRequest, token: string) =>
+  changePassword: (data: ChangePasswordRequest) =>
     apiRequest<MessageResponse>('/api/settings/password', {
       method: 'PATCH',
       body: data,
-      token,
+      authenticated: true,
     }),
 
-  updateNotifications: (preferences: NotificationPreferences, token: string) =>
+  updateNotifications: (preferences: NotificationPreferences) =>
     apiRequest<ProfileResponse>('/api/settings/notifications', {
       method: 'PATCH',
       body: { preferences },
-      token,
+      authenticated: true,
     }),
 
-  setup2FA: (token: string) =>
+  setup2FA: () =>
     apiRequest<Setup2FAResponse>('/api/settings/2fa/setup', {
       method: 'POST',
-      token,
+      authenticated: true,
     }),
 
-  verify2FA: (data: Verify2FARequest, token: string) =>
+  verify2FA: (data: Verify2FARequest) =>
     apiRequest<Verify2FAResponse>('/api/settings/2fa/verify', {
       method: 'POST',
       body: data,
-      token,
+      authenticated: true,
     }),
 
-  disable2FA: (token: string) =>
+  disable2FA: () =>
     apiRequest<MessageResponse>('/api/settings/2fa', {
       method: 'DELETE',
-      token,
+      authenticated: true,
     }),
 
-  getSessions: (token: string) =>
-    apiRequest<SessionsResponse>('/api/settings/sessions', { token }),
+  getSessions: () =>
+    apiRequest<SessionsResponse>('/api/settings/sessions', { authenticated: true }),
 
-  revokeSession: (sessionId: string, token: string) =>
+  revokeSession: (sessionId: string) =>
     apiRequest<MessageResponse>(`/api/settings/sessions/${sessionId}`, {
       method: 'DELETE',
-      token,
+      authenticated: true,
     }),
 
-  regenerateQr: (token: string) =>
+  regenerateQr: () =>
     apiRequest<RegenerateQrResponse>('/api/qr/regenerate', {
       method: 'POST',
-      token,
+      authenticated: true,
     }),
 }

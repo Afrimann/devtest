@@ -78,6 +78,7 @@ export function MemberCard({
   const abbr = initials(nameParts[0], nameParts[nameParts.length - 1]);
   const colorSet = avatarPalette[index % avatarPalette.length];
   const isDeactivated = member.status === "deactivated";
+  const isPending = member.status === "pending";
   const activeGroups = groupsForMember(allGroups, member.permissions);
   const totalPerms = member.permissions.length;
 
@@ -100,7 +101,7 @@ export function MemberCard({
       disabled: false,
       onClick: () => { setEditOpen(true); setMenuOpen(false); },
     },
-    canRemove && {
+    canRemove && !isPending && {
       id: "deactivate",
       label: isDeactivated ? "Reactivate" : "Deactivate",
       danger: !isDeactivated,
@@ -109,7 +110,7 @@ export function MemberCard({
     },
     canRemove && {
       id: "remove",
-      label: removing ? "Removing…" : "Remove member",
+      label: removing ? (isPending ? "Cancelling…" : "Removing…") : isPending ? "Cancel invite" : "Remove member",
       danger: true,
       disabled: removing,
       onClick: () => {
@@ -130,7 +131,7 @@ export function MemberCard({
       whileHover="hover"
       transition={{ duration: 0.4, delay: index * 0.06, ease: "easeOut" }}
       className="bg-white rounded-2xl p-5 relative flex flex-col"
-      style={{ border: "1px solid #f0f0f0", opacity: isDeactivated ? 0.72 : 1 }}
+      style={{ border: "1px solid #f0f0f0", opacity: isDeactivated || isPending ? 0.72 : 1 }}
     >
       {/* Header */}
       <div className="flex items-start gap-3 mb-4">
@@ -164,6 +165,14 @@ export function MemberCard({
                 style={{ backgroundColor: "#eef2ff", color: "#4f46e5" }}
               >
                 Owner
+              </span>
+            )}
+            {isPending && (
+              <span
+                className="shrink-0 rounded-full px-1.5 py-0.5 text-xs font-semibold leading-none"
+                style={{ backgroundColor: "#fffbeb", color: "#b45309" }}
+              >
+                Pending
               </span>
             )}
           </div>
@@ -264,6 +273,11 @@ export function MemberCard({
         {isDeactivated && (
           <p className="text-xs font-medium mt-2" style={{ color: "#9ca3af" }}>
             Deactivated
+          </p>
+        )}
+        {isPending && (
+          <p className="text-xs font-medium mt-2" style={{ color: "#9ca3af" }}>
+            Invite sent — waiting for them to accept
           </p>
         )}
       </div>

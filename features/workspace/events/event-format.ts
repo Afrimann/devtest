@@ -1,6 +1,4 @@
-// Backend may send a plain date ("2026-07-26") or a full ISO datetime
-// ("2026-07-26T00:00:00.000Z") — always parse as local midnight on the
-// date portion so the calendar date shown never shifts with timezone.
+// Backend sends either a plain date or a full ISO datetime — always parse just the date part, as local midnight, so it never shifts with timezone.
 export function parseEventDate(isoDate: string): Date {
   const datePart = isoDate.split('T')[0]
   return new Date(`${datePart}T00:00:00`)

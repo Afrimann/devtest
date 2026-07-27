@@ -6,8 +6,7 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { workspaceRepository } from '@/lib/repositories/workspace.repository'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
-import { useAuthStore } from '@/lib/stores/auth.store'
-import { useAuthHydrated } from '@/lib/hooks/useAuthHydrated'
+import { useSession } from '@/lib/hooks/useAuth'
 import { HttpError } from '@/lib/types/api.types'
 import type { Workspace } from '@/lib/types/auth.types'
 
@@ -21,13 +20,12 @@ export function setWorkspaceCookie(id: string) {
 
 // `emptyFallback` controls where to send users who have no workspaces yet.
 export async function resolveWorkspaces(
-  token: string,
   router: ReturnType<typeof useRouter>,
   emptyFallback = '/auth/details',
 ) {
   const [ownedResult, joinedResult] = await Promise.allSettled([
-    workspaceRepository.getOwned(token),
-    workspaceRepository.getJoined(token),
+    workspaceRepository.getOwned(),
+    workspaceRepository.getJoined(),
   ])
 
   const ownedData = ownedResult.status === 'fulfilled' ? (ownedResult.value.data ?? []) : []
@@ -54,23 +52,19 @@ export async function resolveWorkspaces(
 
 // Used on the select-workspace page to list all available workspaces.
 export function useWorkspaces() {
-  const token = useAuthStore((state) => state.accessToken)
-  const hydrated = useAuthHydrated()
+  const session = useSession()
 
   const query = useQuery({
     queryKey: ['workspaces'],
     queryFn: async () => {
-      const [owned, joined] = await Promise.all([
-        workspaceRepository.getOwned(token!),
-        workspaceRepository.getJoined(token!),
-      ])
+      const [owned, joined] = await Promise.all([workspaceRepository.getOwned(), workspaceRepository.getJoined()])
       return [...owned.data, ...joined.data]
     },
-    enabled: hydrated && !!token,
+    enabled: session.isSuccess,
     staleTime: 2 * 60 * 1000,
   })
 
-  return { ...query, isLoading: !hydrated || query.isLoading }
+  return { ...query, isLoading: session.isLoading || query.isLoading }
 }
 
 // Silently keeps the Zustand workspace store in sync with the server.
@@ -81,11 +75,7 @@ export function useWorkspaceSync() {
 
   const query = useQuery({
     queryKey: ['workspace', workspace?.id],
-    queryFn: async () => {
-      const token = useAuthStore.getState().accessToken
-      const res = await workspaceRepository.getById(workspace!.id, token ?? undefined)
-      return res.data
-    },
+    queryFn: () => workspaceRepository.getById(workspace!.id).then((res) => res.data),
     enabled: !!workspace?.id,
     staleTime: 2 * 60 * 1000,
     retry: (failureCount, error) =>
@@ -116,19 +106,15 @@ export function useDeleteWorkspace() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (workspaceId: string) => {
-      const token = useAuthStore.getState().accessToken!
-      return workspaceRepository.deleteWorkspace(workspaceId, token)
-    },
+    mutationFn: (workspaceId: string) => workspaceRepository.deleteWorkspace(workspaceId),
     onSuccess: async () => {
       useWorkspaceStore.getState().clearWorkspace()
       queryClient.removeQueries({ queryKey: ['workspaces'] })
       document.cookie = 'workspace_id=; path=/; max-age=0'
       document.cookie = 'onboarding_done=; path=/; max-age=0'
       toast.success('Workspace deleted.')
-      const { accessToken } = useAuthStore.getState()
       try {
-        await resolveWorkspaces(accessToken!, router, '/auth/workspace')
+        await resolveWorkspaces(router, '/auth/workspace')
       } catch {
         router.push('/auth/workspace')
       }

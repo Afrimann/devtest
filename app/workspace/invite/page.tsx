@@ -6,8 +6,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { UserPlus, CheckCircle, Loader2, XCircle } from "lucide-react";
 import { useAcceptInvite } from "@/lib/hooks/useTeams";
-import { useAuthStore } from "@/lib/stores/auth.store";
-import { useAuthHydrated } from "@/lib/hooks/useAuthHydrated";
+import { useSession } from "@/lib/hooks/useAuth";
 import { HttpError } from "@/lib/types/api.types";
 
 const PENDING_INVITE_KEY = "pending_invite_token";
@@ -16,8 +15,9 @@ function InviteInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const token = searchParams.get("token");
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const hydrated = useAuthHydrated();
+  const session = useSession();
+  const isAuthenticated = session.isSuccess;
+  const hydrated = !session.isLoading;
   const acceptInvite = useAcceptInvite();
   const accepted = useRef(false);
   const [done, setDone] = useState(false);

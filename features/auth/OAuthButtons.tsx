@@ -29,7 +29,6 @@ function GoogleIcon({ className }: { className?: string }) {
 
 const providers: { id: Provider; label: string; icon: React.ReactNode }[] = [
   { id: "google", label: "Google", icon: <GoogleIcon className="w-5 h-5 shrink-0" /> },
-  { id: "github", label: "GitHub", icon: <GitHubIcon className="w-5 h-5 shrink-0" /> },
 ];
 
 function startOAuth(provider: Provider) {
