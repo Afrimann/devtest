@@ -7,7 +7,7 @@ import type {
 } from '../types/help.types'
 
 export const helpRepository = {
-  submitSupportRequest: (workspaceId: string, payload: SupportRequestPayload, token: string) => {
+  submitSupportRequest: (workspaceId: string, payload: SupportRequestPayload) => {
     const body = new FormData()
     body.append('subject', payload.subject)
     body.append('message', payload.message)
@@ -16,14 +16,14 @@ export const helpRepository = {
     return apiRequest<SupportRequestResponse>(`/api/workspaces/${workspaceId}/support-requests`, {
       method: 'POST',
       body,
-      token,
+      authenticated: true,
     })
   },
 
-  submitFeedback: (workspaceId: string, payload: FeedbackPayload, token: string) =>
+  submitFeedback: (workspaceId: string, payload: FeedbackPayload) =>
     apiRequest<FeedbackResponse>(`/api/workspaces/${workspaceId}/feedback`, {
       method: 'POST',
       body: payload,
-      token,
+      authenticated: true,
     }),
 }

@@ -14,7 +14,7 @@ function OAuthCallbackInner() {
   useEffect(() => {
     if (!token || called.current) return;
     called.current = true;
-    oauthCallback.mutate(token);
+    oauthCallback.mutate();
   }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (

@@ -3,7 +3,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { helpRepository } from '@/lib/repositories/help.repository'
-import { useAuthStore } from '@/lib/stores/auth.store'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { getErrorMessage as errorMsg } from '@/lib/utils/errors'
 import type { SupportRequestPayload, FeedbackPayload } from '@/lib/types/help.types'
@@ -12,10 +11,7 @@ export function useSubmitSupportRequest() {
   const workspace = useWorkspaceStore((state) => state.workspace)
 
   return useMutation({
-    mutationFn: (payload: SupportRequestPayload) => {
-      const { accessToken } = useAuthStore.getState()
-      return helpRepository.submitSupportRequest(workspace!.id, payload, accessToken!)
-    },
+    mutationFn: (payload: SupportRequestPayload) => helpRepository.submitSupportRequest(workspace!.id, payload),
     onSuccess: () => {
       toast.success("Support request sent. We'll get back to you soon.")
     },
@@ -29,10 +25,7 @@ export function useSubmitFeedback() {
   const workspace = useWorkspaceStore((state) => state.workspace)
 
   return useMutation({
-    mutationFn: (payload: FeedbackPayload) => {
-      const { accessToken } = useAuthStore.getState()
-      return helpRepository.submitFeedback(workspace!.id, payload, accessToken!)
-    },
+    mutationFn: (payload: FeedbackPayload) => helpRepository.submitFeedback(workspace!.id, payload),
     onSuccess: () => {
       toast.success('Thanks for the feedback!')
     },

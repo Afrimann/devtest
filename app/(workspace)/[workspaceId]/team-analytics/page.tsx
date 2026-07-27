@@ -1,13 +1,7 @@
 "use client";
 
-import ComingSoon from "@/features/workspace/ComingSoon";
+import TeamAnalyticsPage from "@/features/workspace/analytics/TeamAnalyticsPage";
 
-export default function TeamAnalyticsPage() {
-  return (
-    <ComingSoon
-      badge="Coming Soon"
-      title="Team Analytics"
-      description="Measure individual and team performance — contacts added, follow-ups completed, and conversion rates — so you can celebrate wins and support those who need it."
-    />
-  );
+export default function TeamAnalyticsRoute() {
+  return <TeamAnalyticsPage />;
 }

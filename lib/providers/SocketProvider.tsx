@@ -6,12 +6,11 @@ import {
   useEffect,
   useMemo,
   useState,
-  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import type { Socket } from "socket.io-client";
 import { useQueryClient } from "@tanstack/react-query";
-import { useAuthStore } from "@/lib/stores/auth.store";
+import { useSession } from "@/lib/hooks/useAuth";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 import { connectSocket, disconnectSocket, getSocket } from "@/lib/socket/socket";
 import type { SocketConnectionStatus, SocketContextValue } from "@/lib/socket/socket.types";
@@ -23,20 +22,10 @@ const SocketContext = createContext<SocketContextValue>({
   isConnected: false,
 });
 
-function subscribeAuthHydration(onStoreChange: () => void) {
-  if (useAuthStore.persist?.hasHydrated()) {
-    return () => {};
-  }
-  return useAuthStore.persist?.onFinishHydration(onStoreChange) ?? (() => {});
-}
-
 export function SocketProvider({ children }: { children: ReactNode }) {
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const hydrated = useSyncExternalStore(
-    subscribeAuthHydration,
-    () => useAuthStore.persist?.hasHydrated() ?? true,
-    () => false,
-  );
+  const session = useSession();
+  const isAuthenticated = session.isSuccess;
+  const hydrated = !session.isLoading;
   const [status, setStatus] = useState<SocketConnectionStatus>("idle");
   const [socket, setSocket] = useState<Socket | null>(null);
   const queryClient = useQueryClient();

@@ -2,15 +2,15 @@ import { apiRequest } from '@/lib/api/api-client'
 import type { WorkspaceListResponse, WorkspaceSetupResponse } from '@/lib/types/auth.types'
 
 export const workspaceRepository = {
-  getOwned: (token: string) =>
-    apiRequest<WorkspaceListResponse>('/api/workspaces', { token }),
+  getOwned: () =>
+    apiRequest<WorkspaceListResponse>('/api/workspaces', { authenticated: true }),
 
-  getJoined: (token: string) =>
-    apiRequest<WorkspaceListResponse>('/api/workspaces/joined', { token }),
+  getJoined: () =>
+    apiRequest<WorkspaceListResponse>('/api/workspaces/joined', { authenticated: true }),
 
-  getById: (workspaceId: string, token?: string) =>
-    apiRequest<WorkspaceSetupResponse>(`/api/workspaces/${workspaceId}`, token ? { token } : {}),
+  getById: (workspaceId: string) =>
+    apiRequest<WorkspaceSetupResponse>(`/api/workspaces/${workspaceId}`, { authenticated: true }),
 
-  deleteWorkspace: (workspaceId: string, token: string) =>
-    apiRequest<void>(`/api/workspaces/${workspaceId}`, { method: 'DELETE', token }),
+  deleteWorkspace: (workspaceId: string) =>
+    apiRequest<void>(`/api/workspaces/${workspaceId}`, { method: 'DELETE', authenticated: true }),
 }

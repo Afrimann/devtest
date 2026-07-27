@@ -10,50 +10,50 @@ import type {
 } from '@/lib/types/contact.types'
 
 export const contactRepository = {
-  getContacts: (workspaceId: string, token: string) =>
-    apiRequest<ContactDtoListResponse>(`/api/workspaces/${workspaceId}/contacts`, { token }),
+  getContacts: (workspaceId: string) =>
+    apiRequest<ContactDtoListResponse>(`/api/workspaces/${workspaceId}/contacts`, { authenticated: true }),
 
-  getContactById: (workspaceId: string, contactId: string, token: string) =>
-    apiRequest<ContactDtoResponse>(`/api/workspaces/${workspaceId}/contacts/${contactId}`, { token }),
+  getContactById: (workspaceId: string, contactId: string) =>
+    apiRequest<ContactDtoResponse>(`/api/workspaces/${workspaceId}/contacts/${contactId}`, { authenticated: true }),
 
-  createContact: (workspaceId: string, data: CreateContactRequest, token: string) =>
+  createContact: (workspaceId: string, data: CreateContactRequest) =>
     apiRequest<ContactDtoResponse>(`/api/workspaces/${workspaceId}/contacts`, {
       method: 'POST',
       body: data,
-      token,
+      authenticated: true,
     }),
 
-  updateContact: (workspaceId: string, contactId: string, data: Partial<CreateContactRequest>, token: string) =>
+  updateContact: (workspaceId: string, contactId: string, data: Partial<CreateContactRequest>) =>
     apiRequest<ContactDtoResponse>(`/api/workspaces/${workspaceId}/contacts/${contactId}`, {
       method: 'PATCH',
       body: data,
-      token,
+      authenticated: true,
     }),
 
-  removeContact: (workspaceId: string, contactId: string, token: string) =>
+  removeContact: (workspaceId: string, contactId: string) =>
     apiRequest<void>(`/api/workspaces/${workspaceId}/contacts/${contactId}`, {
       method: 'DELETE',
-      token,
+      authenticated: true,
     }),
 
-  updateContactStatus: (workspaceId: string, contactId: string, status: ContactStatus, token: string) =>
+  updateContactStatus: (workspaceId: string, contactId: string, status: ContactStatus) =>
     apiRequest<UpdateContactStatusResponse>(`/api/workspaces/${workspaceId}/contacts/${contactId}/status`, {
       method: 'PATCH',
       body: { status },
-      token,
+      authenticated: true,
     }),
 
-  batchCreateContacts: (workspaceId: string, contacts: CreateContactRequest[], token: string) =>
+  batchCreateContacts: (workspaceId: string, contacts: CreateContactRequest[]) =>
     apiRequest<BatchCreateContactsResponse>(`/api/workspaces/${workspaceId}/contacts/batch`, {
       method: 'POST',
       body: { contacts },
-      token,
+      authenticated: true,
     }),
 
-  batchUpdateContactStatus: (workspaceId: string, contactIds: string[], status: ContactStatus, token: string) =>
+  batchUpdateContactStatus: (workspaceId: string, contactIds: string[], status: ContactStatus) =>
     apiRequest<BatchUpdateContactStatusResponse>(`/api/workspaces/${workspaceId}/contacts/batch/status`, {
       method: 'PATCH',
       body: { contactIds, status },
-      token,
+      authenticated: true,
     }),
 }

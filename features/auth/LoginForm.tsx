@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useLogin } from "@/lib/hooks/useAuth";
@@ -23,12 +23,18 @@ const itemVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.3 } },
 };
 
-export default function LoginForm() {
+function LoginFormInner() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
   const login = useLogin();
+  const searchParams = useSearchParams();
+
+  // OAuth failures redirect here as query params instead of a REST error
+  // response, e.g. /auth/login?status=error&message=...
+  const oauthError =
+    searchParams.get("status") === "error" ? searchParams.get("message") : null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,14 +72,15 @@ export default function LoginForm() {
           onSubmit={handleSubmit}
         >
           {/* API error */}
-          {login.error && (
+          {(login.error || oauthError) && (
             <motion.p
               className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
               variants={itemVariants}
             >
-              {login.error instanceof HttpError
-                ? login.error.message
-                : "Something went wrong. Please try again."}
+              {oauthError ??
+                (login.error instanceof HttpError
+                  ? login.error.message
+                  : "Something went wrong. Please try again.")}
             </motion.p>
           )}
 
@@ -162,5 +169,13 @@ export default function LoginForm() {
         </motion.p>
       </div>
     </motion.div>
+  );
+}
+
+export default function LoginForm() {
+  return (
+    <Suspense fallback={null}>
+      <LoginFormInner />
+    </Suspense>
   );
 }

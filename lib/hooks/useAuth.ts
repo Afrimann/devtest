@@ -12,7 +12,6 @@ import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 import { resolveWorkspaces } from "@/lib/hooks/useWorkspace";
 import type { UserDetailsRequest } from "@/lib/types/auth.types";
 import { getErrorMessage } from "@/lib/utils/errors";
-import { apiRequest } from "../api/api-client";
 
 const PENDING_INVITE_KEY = "pending_invite_token";
 
@@ -24,14 +23,14 @@ function clearPendingInviteToken() {
   try { localStorage.removeItem(PENDING_INVITE_KEY); } catch { /* ignore */ }
 }
 
-async function consumePendingInvite(authToken: string): Promise<string | null> {
+async function consumePendingInvite(): Promise<string | null> {
   const inviteToken = getPendingInviteToken();
   if (!inviteToken) return null;
   clearPendingInviteToken();
   try {
-    const res = await teamRepository.acceptInvite(inviteToken, "accept", authToken);
+    const res = await teamRepository.acceptInvite(inviteToken, "accept");
     const wsId = res.data.workspaceId;
-    const wsRes = await workspaceRepository.getById(wsId, authToken);
+    const wsRes = await workspaceRepository.getById(wsId);
     useWorkspaceStore.getState().setWorkspace(wsRes.data);
     document.cookie = `workspace_id=${wsId}; path=/; max-age=31536000; SameSite=Lax`;
     return wsId;
@@ -60,7 +59,6 @@ export function useSignup() {
 }
 
 export function useLogin() {
-  const { setAuth } = useAuthStore();
   const router = useRouter();
 
   return useMutation({
@@ -68,9 +66,8 @@ export function useLogin() {
     onSuccess: async (response) => {
       document.cookie = "onboarding_done=; path=/; max-age=0";
       document.cookie = "workspace_id=; path=/; max-age=0";
-      setAuth(response.token);
       useUserStore.getState().setUser(response.data);
-      const wsId = await consumePendingInvite(response.token);
+      const wsId = await consumePendingInvite();
       if (wsId) {
         document.cookie = "onboarding_done=1; path=/; max-age=31536000; SameSite=Lax";
         toast.success("You've joined the workspace!");
@@ -79,7 +76,7 @@ export function useLogin() {
       }
       const emptyFallback = response.data.username ? "/auth/workspace" : "/auth/details";
       try {
-        await resolveWorkspaces(response.token, router, emptyFallback);
+        await resolveWorkspaces(router, emptyFallback);
       } catch {
         toast.error("Could not load your workspaces. Please try again.");
       }
@@ -96,15 +93,11 @@ export function useUserDetails() {
   const router = useRouter();
 
   return useMutation({
-    mutationFn: (data: UserDetailsRequest) => {
-      const { accessToken } = useAuthStore.getState();
-      return authRepository.updateProfile(data, accessToken!);
-    },
+    mutationFn: (data: UserDetailsRequest) => authRepository.updateProfile(data),
     onSuccess: async (response) => {
       useUserStore.getState().setUser(response.data);
-      const { accessToken } = useAuthStore.getState();
       try {
-        await resolveWorkspaces(accessToken!, router, "/auth/workspace");
+        await resolveWorkspaces(router, "/auth/workspace");
       } catch {
         router.push("/auth/workspace");
       }
@@ -136,20 +129,14 @@ export function useLogout() {
   });
 }
 
-export function useCurrentUser() {
-  const { accessToken, isAuthenticated } = useAuthStore();
-
+// Backend-verified auth check — used wherever a screen needs to know "is this
+// user actually logged in" instead of trusting a local flag.
+export function useSession() {
   return useQuery({
-    queryKey: ["auth", "me"],
-    queryFn: async () => {
-      const user = await authRepository.me(
-        useAuthStore.getState().accessToken!,
-      );
-      useUserStore.getState().setUser(user);
-      return user;
-    },
-    enabled: isAuthenticated && !!accessToken,
-    staleTime: 5 * 60 * 1000,
+    queryKey: ["auth", "session"],
+    queryFn: () => authRepository.session(),
+    retry: false,
+    staleTime: 60 * 1000,
   });
 }
 
@@ -175,7 +162,6 @@ export function useVerifyOTP() {
 }
 
 export function useVerifyEmail() {
-  const { setAuth } = useAuthStore();
   const router = useRouter();
 
   return useMutation({
@@ -183,11 +169,10 @@ export function useVerifyEmail() {
     onSuccess: async (response) => {
       document.cookie = "onboarding_done=; path=/; max-age=0";
       document.cookie = "workspace_id=; path=/; max-age=0";
-      setAuth(response.token);
       useUserStore.getState().setUser(response.data);
 
       const profileComplete = !!response.data.username;
-      const wsId = await consumePendingInvite(response.token);
+      const wsId = await consumePendingInvite();
 
       if (wsId && !profileComplete) {
         toast.success("Email verified! Complete your profile to get started.");
@@ -210,7 +195,7 @@ export function useVerifyEmail() {
 
       toast.success("Signed in!");
       try {
-        await resolveWorkspaces(response.token, router, "/auth/workspace");
+        await resolveWorkspaces(router, "/auth/workspace");
       } catch {
         toast.error("Could not load your workspaces. Please try again.");
         router.push("/auth/workspace");
@@ -223,7 +208,7 @@ export function useVerifyEmail() {
           "Verification failed. The link may have expired.",
         ),
       );
-      router.push("/auth/signup");
+      router.push("/auth/check-email");
     },
   });
 }
@@ -284,20 +269,17 @@ export function useTokenResetPassword() {
 }
 
 export function useOAuthCallback() {
-  const { setAuth } = useAuthStore();
   const router = useRouter();
 
   return useMutation({
-    mutationFn: async (token: string) => {
-      const user = await authRepository.me(token);
-      return { user, token };
-    },
-    onSuccess: async ({ user, token }) => {
-      setAuth(token);
+    // The OAuth redirect already leaves the backend's session cookie set —
+    // this just confirms it landed and fetches the profile it unlocked.
+    mutationFn: () => authRepository.me(),
+    onSuccess: async (user) => {
       useUserStore.getState().setUser(user);
       const emptyFallback = user.username ? "/auth/workspace" : "/auth/details";
       try {
-        await resolveWorkspaces(token, router, emptyFallback);
+        await resolveWorkspaces(router, emptyFallback);
       } catch {
         toast.error("Sign-in failed. Please try again.");
         router.push("/auth/login");
@@ -311,7 +293,6 @@ export function useOAuthCallback() {
 }
 
 export function useVerifyMagicLink() {
-  const { setAuth } = useAuthStore();
   const router = useRouter();
 
   return useMutation({
@@ -319,11 +300,10 @@ export function useVerifyMagicLink() {
     onSuccess: async (response) => {
       document.cookie = "onboarding_done=; path=/; max-age=0";
       document.cookie = "workspace_id=; path=/; max-age=0";
-      setAuth(response.token);
       useUserStore.getState().setUser(response.data);
 
       const profileComplete = !!response.data.username;
-      const wsId = await consumePendingInvite(response.token);
+      const wsId = await consumePendingInvite();
 
       if (wsId && !profileComplete) {
         toast.success("Email verified! Complete your profile to get started.");
@@ -346,7 +326,7 @@ export function useVerifyMagicLink() {
 
       toast.success("Signed in!");
       try {
-        await resolveWorkspaces(response.token, router, "/auth/workspace");
+        await resolveWorkspaces(router, "/auth/workspace");
       } catch {
         toast.error("Could not load your workspaces. Please try again.");
         router.push("/auth/workspace");
@@ -359,7 +339,7 @@ export function useVerifyMagicLink() {
           "Verification failed. The link may have expired.",
         ),
       );
-      router.push("/auth");
+      router.push("/auth/check-email?type=magic-link");
     },
   });
 }
@@ -387,10 +367,7 @@ export function useWorkspaceSetup() {
   const router = useRouter();
 
   return useMutation({
-    mutationFn: (data: { name: string }) => {
-      const { accessToken } = useAuthStore.getState();
-      return authRepository.workspaceSetup(data, accessToken!);
-    },
+    mutationFn: (data: { name: string }) => authRepository.workspaceSetup(data),
     onSuccess: (response) => {
       useWorkspaceStore.getState().setWorkspace(response.data);
       router.push("/auth/setting-up");
@@ -408,10 +385,7 @@ export function useCreateWorkspace() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: { name: string }) => {
-      const { accessToken } = useAuthStore.getState();
-      return authRepository.workspaceSetup(data, accessToken!);
-    },
+    mutationFn: (data: { name: string }) => authRepository.workspaceSetup(data),
     onSuccess: (response) => {
       useWorkspaceStore.getState().setWorkspace(response.data);
       queryClient.invalidateQueries({ queryKey: ["workspaces"] });
@@ -426,4 +400,3 @@ export function useCreateWorkspace() {
     },
   });
 }
-

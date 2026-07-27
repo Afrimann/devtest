@@ -123,6 +123,18 @@ export type MessageResponse = {
   message: string;
 };
 
+export type SessionUser = {
+  id: string;
+  email: string;
+  username: string | null;
+  image: string | null;
+  emailVerified: string | null;
+};
+
+export type SessionResponse = {
+  data: SessionUser;
+};
+
 export type VerifyEmailResponse = {
   success: boolean;
   data: User;

@@ -16,22 +16,20 @@ function toQueryString(params: Record<string, string | number | boolean | undefi
 }
 
 export const notificationRepository = {
-  list: (
-    params: { limit?: number; offset?: number; unreadOnly?: boolean; workspaceId?: string },
-    token: string,
-  ) => apiRequest<NotificationsResponse>(`/api/notifications${toQueryString(params)}`, { token }),
+  list: (params: { limit?: number; offset?: number; unreadOnly?: boolean; workspaceId?: string }) =>
+    apiRequest<NotificationsResponse>(`/api/notifications${toQueryString(params)}`, { authenticated: true }),
 
-  unreadCount: (workspaceId: string | undefined, token: string) =>
+  unreadCount: (workspaceId: string | undefined) =>
     apiRequest<UnreadCountResponse>(`/api/notifications/unread-count${toQueryString({ workspaceId })}`, {
-      token,
+      authenticated: true,
     }),
 
-  markAsRead: (id: string, token: string) =>
-    apiRequest<MarkReadResponse>(`/api/notifications/${id}/read`, { method: 'PATCH', token }),
+  markAsRead: (id: string) =>
+    apiRequest<MarkReadResponse>(`/api/notifications/${id}/read`, { method: 'PATCH', authenticated: true }),
 
-  markAllAsRead: (workspaceId: string | undefined, token: string) =>
+  markAllAsRead: (workspaceId: string | undefined) =>
     apiRequest<MarkAllReadResponse>(`/api/notifications/read-all${toQueryString({ workspaceId })}`, {
       method: 'POST',
-      token,
+      authenticated: true,
     }),
 }

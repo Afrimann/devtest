@@ -51,7 +51,7 @@ export default function TeamPage() {
         image: m.image,
         isOwner: m.isOwner,
         isSelf: m.email === currentUserEmail,
-        status: "active" as MemberStatus,
+        status: (m.isInvited ? "pending" : "active") as MemberStatus,
         permissions: m.permissions,
       })) ?? [],
     [membersData, currentUserEmail],

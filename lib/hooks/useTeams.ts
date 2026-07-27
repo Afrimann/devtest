@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { teamRepository } from "../repositories/team.repository";
 import { workspaceRepository } from "../repositories/workspace.repository";
-import { useAuthStore } from "../stores/auth.store";
 import { useWorkspaceStore } from "../stores/workspace.store";
 import { useUserStore } from "../stores/user.store";
 import { getErrorMessage } from "../utils/errors";
@@ -16,20 +15,14 @@ import type {
 export function usePermissions() {
   return useQuery({
     queryKey: ["permissions"],
-    queryFn: () => {
-      const token = useAuthStore.getState().accessToken!;
-      return teamRepository.fetchPermissions(token);
-    },
+    queryFn: () => teamRepository.fetchPermissions(),
   });
 }
 
 export function useMembers(workspaceId: string | undefined) {
   return useQuery({
     queryKey: ["members", workspaceId],
-    queryFn: () => {
-      const token = useAuthStore.getState().accessToken!;
-      return teamRepository.fetchMembers(workspaceId!, token);
-    },
+    queryFn: () => teamRepository.fetchMembers(workspaceId!),
     enabled: !!workspaceId,
   });
 }
@@ -38,10 +31,7 @@ export function useInviteMember(workspaceId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (body: InviteMemberRequest) => {
-      const token = useAuthStore.getState().accessToken!;
-      return teamRepository.inviteMember(workspaceId, body, token);
-    },
+    mutationFn: (body: InviteMemberRequest) => teamRepository.inviteMember(workspaceId, body),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["members", workspaceId] });
     },
@@ -58,10 +48,8 @@ export function useUpdatePermissions(workspaceId: string) {
     mutationFn: ({
       userId,
       ...body
-    }: UpdatePermissionsRequest & { userId: string }) => {
-      const token = useAuthStore.getState().accessToken!;
-      return teamRepository.updatePermissions(workspaceId, userId, body, token);
-    },
+    }: UpdatePermissionsRequest & { userId: string }) =>
+      teamRepository.updatePermissions(workspaceId, userId, body),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["members", workspaceId] });
     },
@@ -75,10 +63,7 @@ export function useRemoveMember(workspaceId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (userId: string) => {
-      const token = useAuthStore.getState().accessToken!;
-      return teamRepository.removeMember(workspaceId, userId, token);
-    },
+    mutationFn: (userId: string) => teamRepository.removeMember(workspaceId, userId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["members", workspaceId] });
     },
@@ -110,8 +95,7 @@ export function useAcceptInvite() {
     onSuccess: async (response) => {
       const workspaceId = response.data.workspaceId;
       try {
-        const token = useAuthStore.getState().accessToken ?? undefined;
-        const ws = await workspaceRepository.getById(workspaceId, token);
+        const ws = await workspaceRepository.getById(workspaceId);
         useWorkspaceStore.getState().setWorkspace(ws.data);
       } catch {
         // store update failed — navigation still proceeds

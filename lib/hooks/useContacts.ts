@@ -4,7 +4,6 @@ import { useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { contactRepository } from '@/lib/repositories/contact.repository'
-import { useAuthStore } from '@/lib/stores/auth.store'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { useUIStore } from '@/lib/stores/ui.store'
 import { useMembers } from '@/lib/hooks/useTeams'
@@ -14,14 +13,13 @@ import type { CreateContactRequest, ContactStage } from '@/lib/types/contact.typ
 import { getErrorMessage as errorMsg } from '@/lib/utils/errors'
 
 export function useContact(contactId: string, workspaceId: string) {
-  const { accessToken } = useAuthStore()
   const { data: membersData } = useMembers(workspaceId)
   const members = useMemo(() => membersData?.data ?? [], [membersData])
 
   const query = useQuery({
     queryKey: ['contacts', workspaceId, contactId],
-    queryFn: () => contactRepository.getContactById(workspaceId, contactId, useAuthStore.getState().accessToken!),
-    enabled: !!accessToken && !!workspaceId && !!contactId,
+    queryFn: () => contactRepository.getContactById(workspaceId, contactId),
+    enabled: !!workspaceId && !!contactId,
     staleTime: 2 * 60 * 1000,
   })
 
@@ -34,15 +32,14 @@ export function useContact(contactId: string, workspaceId: string) {
 }
 
 export function useContacts() {
-  const { accessToken } = useAuthStore()
   const workspace = useWorkspaceStore((state) => state.workspace)
   const { data: membersData } = useMembers(workspace?.id)
   const members = useMemo(() => membersData?.data ?? [], [membersData])
 
   const query = useQuery({
     queryKey: ['contacts', workspace?.id],
-    queryFn: () => contactRepository.getContacts(workspace!.id, useAuthStore.getState().accessToken!),
-    enabled: !!accessToken && !!workspace?.id,
+    queryFn: () => contactRepository.getContacts(workspace!.id),
+    enabled: !!workspace?.id,
     staleTime: 2 * 60 * 1000,
   })
 
@@ -60,10 +57,7 @@ export function useCreateContact() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (data: CreateContactRequest) => {
-      const { accessToken } = useAuthStore.getState()
-      return contactRepository.createContact(workspace!.id, data, accessToken!)
-    },
+    mutationFn: (data: CreateContactRequest) => contactRepository.createContact(workspace!.id, data),
     onSuccess: (response) => {
       queryClient.invalidateQueries({ queryKey: ['contacts', workspace?.id] })
       const name = [response.data.firstName, response.data.lastName].filter(Boolean).join(' ')
@@ -82,10 +76,8 @@ export function useUpdateContact() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<CreateContactRequest> }) => {
-      const { accessToken } = useAuthStore.getState()
-      return contactRepository.updateContact(workspace!.id, id, data, accessToken!)
-    },
+    mutationFn: ({ id, data }: { id: string; data: Partial<CreateContactRequest> }) =>
+      contactRepository.updateContact(workspace!.id, id, data),
     onSuccess: (response) => {
       queryClient.invalidateQueries({ queryKey: ['contacts', workspace?.id] })
       const name = [response.data.firstName, response.data.lastName].filter(Boolean).join(' ')
@@ -103,10 +95,8 @@ export function useUpdateContactStatus() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ id, stage }: { id: string; stage: ContactStage }) => {
-      const { accessToken } = useAuthStore.getState()
-      return contactRepository.updateContactStatus(workspace!.id, id, STAGE_TO_STATUS[stage], accessToken!)
-    },
+    mutationFn: ({ id, stage }: { id: string; stage: ContactStage }) =>
+      contactRepository.updateContactStatus(workspace!.id, id, STAGE_TO_STATUS[stage]),
     onSuccess: (response) => {
       queryClient.invalidateQueries({ queryKey: ['contacts', workspace?.id] })
       queryClient.invalidateQueries({ queryKey: ['contacts', workspace?.id, response.data.id] })
@@ -125,10 +115,7 @@ export function useDeleteContact(workspaceId?: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (contactId: string) => {
-      const { accessToken } = useAuthStore.getState()
-      return contactRepository.removeContact(wsId!, contactId, accessToken!)
-    },
+    mutationFn: (contactId: string) => contactRepository.removeContact(wsId!, contactId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['contacts', wsId] })
       toast.success('Contact deleted.')
@@ -144,10 +131,7 @@ export function useBatchCreateContacts() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (contacts: CreateContactRequest[]) => {
-      const { accessToken } = useAuthStore.getState()
-      return contactRepository.batchCreateContacts(workspace!.id, contacts, accessToken!)
-    },
+    mutationFn: (contacts: CreateContactRequest[]) => contactRepository.batchCreateContacts(workspace!.id, contacts),
     onSuccess: (response) => {
       queryClient.invalidateQueries({ queryKey: ['contacts', workspace?.id] })
       toast.success(`${response.createdCount} contact${response.createdCount !== 1 ? 's' : ''} added.`)
@@ -163,10 +147,8 @@ export function useBatchUpdateContactStatus() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ contactIds, stage }: { contactIds: string[]; stage: ContactStage }) => {
-      const { accessToken } = useAuthStore.getState()
-      return contactRepository.batchUpdateContactStatus(workspace!.id, contactIds, STAGE_TO_STATUS[stage], accessToken!)
-    },
+    mutationFn: ({ contactIds, stage }: { contactIds: string[]; stage: ContactStage }) =>
+      contactRepository.batchUpdateContactStatus(workspace!.id, contactIds, STAGE_TO_STATUS[stage]),
     onSuccess: (response, variables) => {
       queryClient.invalidateQueries({ queryKey: ['contacts', workspace?.id] })
       toast.success(
@@ -184,12 +166,8 @@ export function useBulkDeleteContacts() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (contactIds: string[]) => {
-      const { accessToken } = useAuthStore.getState()
-      return Promise.allSettled(
-        contactIds.map((id) => contactRepository.removeContact(workspace!.id, id, accessToken!)),
-      )
-    },
+    mutationFn: (contactIds: string[]) =>
+      Promise.allSettled(contactIds.map((id) => contactRepository.removeContact(workspace!.id, id))),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['contacts', workspace?.id] })
     },

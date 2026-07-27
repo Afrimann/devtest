@@ -16,6 +16,7 @@ import type {
   WorkspaceSetup,
   WorkspaceSetupResponse,
   MagicLinkResponse,
+  SessionResponse,
 } from "@/lib/types/auth.types";
 
 export const authRepository = {
@@ -31,7 +32,12 @@ export const authRepository = {
       body: data,
     }),
 
-  me: (token: string) => apiRequest<User>("/api/auth/me", { token }),
+  me: () => apiRequest<User>("/api/auth/me", { authenticated: true }),
+
+  // Backend is the sole source of truth for auth state — this reads the
+  // httpOnly session cookie, which can't be forged the way a client-side
+  // flag could.
+  session: () => apiRequest<SessionResponse>("/api/auth/session"),
 
   authWithMagicLink: (email: string) =>
     apiRequest<MagicLinkResponse>("/api/auth/magic-link", {
@@ -39,21 +45,21 @@ export const authRepository = {
       body: { email },
     }),
 
-  updateProfile: (data: UserDetailsRequest, token: string) =>
+  updateProfile: (data: UserDetailsRequest) =>
     apiRequest<UserDetailsResponse>("/api/users/me", {
       method: "PATCH",
       body: data,
-      token,
+      authenticated: true,
     }),
 
-  workspaceSetup: (data: WorkspaceSetup, token: string) =>
+  workspaceSetup: (data: WorkspaceSetup) =>
     apiRequest<WorkspaceSetupResponse>("/api/workspaces", {
       method: "POST",
       body: data,
-      token,
+      authenticated: true,
     }),
 
-  logout: () => apiRequest<void>("/api/auth/logout", { method: "POST" }),
+  logout: () => apiRequest<void>("/api/auth/signout", { method: "POST" }),
 
   forgotPassword: (data: ForgotPasswordRequest) =>
     apiRequest<MessageResponse>("/api/auth/forgot-password", {

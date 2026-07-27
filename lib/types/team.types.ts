@@ -27,6 +27,7 @@ export interface WorkspaceMember {
   username: string;
   image: string | null;
   isOwner: boolean;
+  isInvited?: boolean;
   permissions: ApiPermission[];
 }
 

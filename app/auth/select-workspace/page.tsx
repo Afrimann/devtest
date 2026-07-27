@@ -7,24 +7,22 @@ import { toast } from "sonner";
 import { Wheat, ChevronRight } from "lucide-react";
 import { useWorkspaces, useActivateWorkspace } from "@/lib/hooks/useWorkspace";
 import { useUserStore } from "@/lib/stores/user.store";
-import { useAuthStore } from "@/lib/stores/auth.store";
-import { useAuthHydrated } from "@/lib/hooks/useAuthHydrated";
+import { useSession } from "@/lib/hooks/useAuth";
 
 export default function SelectWorkspacePage() {
   const router = useRouter();
   const user = useUserStore((state) => state.user);
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const hydrated = useAuthHydrated();
+  const session = useSession();
+  const isAuthenticated = session.isSuccess;
   const { data: workspaces, isLoading, isError } = useWorkspaces();
   const activate = useActivateWorkspace();
 
   useEffect(() => {
-    if (!hydrated) return;
-    if (!isAuthenticated) {
+    if (session.isError) {
       toast.error("You're not signed in.");
       router.replace("/auth/login");
     }
-  }, [hydrated, isAuthenticated, router]);
+  }, [session.isError, router]);
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -32,7 +30,7 @@ export default function SelectWorkspacePage() {
     if (workspaces?.length === 0) router.replace("/auth/workspace");
   }, [workspaces, isAuthenticated]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!hydrated || !isAuthenticated) {
+  if (session.isLoading || session.isError) {
     return <div className="min-h-dvh" />;
   }
 
