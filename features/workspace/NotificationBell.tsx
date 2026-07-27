@@ -1,6 +1,7 @@
 'use client'
 
-import { Bell } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Bell, Loader2 } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
   useNotifications,
@@ -36,14 +37,36 @@ export default function NotificationBell({
   className,
   variant = 'default',
 }: NotificationBellProps) {
-  const { data, isLoading, isError, error } = useNotifications()
+  const {
+    notifications,
+    unreadCount,
+    isLoading,
+    isError,
+    error,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+  } = useNotifications()
   const markAsRead = useMarkNotificationRead()
   const markAllAsRead = useMarkAllNotificationsRead()
-  const notifications = data?.data ?? []
-  const unreadCount = data?.unreadCount ?? 0
+
+  const [open, setOpen] = useState(false)
+  const [sentinel, setSentinel] = useState<HTMLDivElement | null>(null)
+  useEffect(() => {
+    if (!sentinel || !hasNextPage || isFetchingNextPage) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) fetchNextPage()
+      },
+      { rootMargin: '120px' },
+    )
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [sentinel, hasNextPage, isFetchingNextPage, fetchNextPage])
 
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button
           type="button"
@@ -165,6 +188,26 @@ export default function NotificationBell({
                   </li>
                 )
               })}
+              {hasNextPage && (
+                <li>
+                  <div ref={setSentinel} className="flex items-center justify-center py-2">
+                    {isFetchingNextPage ? (
+                      <span className="flex items-center gap-2 py-1 text-xs text-muted-foreground">
+                        <Loader2 size={13} className="animate-spin" />
+                        Loading more…
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => fetchNextPage()}
+                        className="w-full py-1 text-xs font-semibold text-primary hover:text-primary-dark transition-colors"
+                      >
+                        Load more
+                      </button>
+                    )}
+                  </div>
+                </li>
+              )}
             </ul>
           )}
         </div>

@@ -101,6 +101,13 @@ export interface ContactDtoListResponse {
   data: ContactDto[]
 }
 
+export interface ContactsQueryParams {
+  limit?: number
+  offset?: number
+  status?: ContactStatus
+  q?: string
+}
+
 export interface CreateContactResponse {
   data: Contact
 }

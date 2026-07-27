@@ -5,19 +5,20 @@ import { QrCode } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { ErrorState } from '@/components/ui/error-state'
 import { useRecentContactsAnalytics, useTeamAnalytics } from '@/lib/hooks/useAnalytics'
+import { RECENT_CONTACTS_MAX_LIMIT } from '@/lib/repositories/analytics.repository'
 import { rangeFromPreset, type RangePreset } from '@/lib/utils/analytics-range'
 import { timeAgo, initials } from '@/lib/utils'
 import RangeSelect from './RangeSelect'
 
 function QrAnalyticsSkeleton() {
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-4">
+    <div className="flex flex-col gap-4 shrink-0">
+      <div className="grid grid-cols-2 gap-4 shrink-0">
         {Array.from({ length: 2 }).map((_, i) => (
           <div key={i} className="h-24 rounded-2xl border border-border-card bg-surface-hover animate-pulse" />
         ))}
       </div>
-      <div className="h-56 rounded-2xl border border-border-card bg-surface-hover animate-pulse" />
+      <div className="h-56 rounded-2xl border border-border-card bg-surface-hover animate-pulse shrink-0" />
     </div>
   )
 }
@@ -26,7 +27,7 @@ export default function QrAnalyticsPage() {
   const [rangePreset, setRangePreset] = useState<RangePreset>('30')
   const range = useMemo(() => rangeFromPreset(rangePreset), [rangePreset])
   const team = useTeamAnalytics(range)
-  const recent = useRecentContactsAnalytics(50)
+  const recent = useRecentContactsAnalytics(RECENT_CONTACTS_MAX_LIMIT)
 
   const members = useMemo(() => team.data?.data ?? [], [team.data])
   const qrContacts = useMemo(() => (recent.data?.data ?? []).filter((c) => c.viaQr), [recent.data])
@@ -58,7 +59,7 @@ export default function QrAnalyticsPage() {
 
   return (
     <div className="flex flex-col gap-5 p-4 sm:p-6 flex-1 overflow-y-auto">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between shrink-0">
         <div>
           <h1 className="font-bold text-2xl text-heading">QR Analytics</h1>
           <p className="text-sm text-muted-foreground">
@@ -74,7 +75,7 @@ export default function QrAnalyticsPage() {
         <ErrorState error={team.error ?? recent.error} fallbackMessage="Could not load QR analytics." />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-4 shrink-0">
             <div className="bg-white rounded-2xl p-5 border border-border-card">
               <p className="text-sm text-muted-foreground">Contacts via QR</p>
               <p className="font-bold text-2xl text-heading mt-1">{totals.viaQr.toLocaleString()}</p>
@@ -85,7 +86,7 @@ export default function QrAnalyticsPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl p-5 border border-border-card">
+          <div className="bg-white rounded-2xl p-5 border border-border-card shrink-0">
             <div className="flex items-center gap-2 mb-3">
               <QrCode size={16} className="text-primary" />
               <h3 className="font-bold text-heading" style={{ fontSize: 16 }}>
@@ -105,9 +106,14 @@ export default function QrAnalyticsPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border-card overflow-hidden bg-surface">
-            <div className="px-5 py-4 border-b border-border-subtle">
+          <div className="rounded-2xl border border-border-card overflow-hidden bg-surface shrink-0">
+            <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-border-subtle">
               <h3 className="font-bold text-heading" style={{ fontSize: 16 }}>Recent QR contacts</h3>
+              {qrContacts.length > 0 && (
+                <span className="text-xs text-muted-foreground shrink-0">
+                  Showing {Math.min(qrContacts.length, 10)} of {qrContacts.length}
+                </span>
+              )}
             </div>
             {qrContacts.length === 0 ? (
               <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">

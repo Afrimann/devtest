@@ -268,30 +268,6 @@ export function useTokenResetPassword() {
   });
 }
 
-export function useOAuthCallback() {
-  const router = useRouter();
-
-  return useMutation({
-    // The OAuth redirect already leaves the backend's session cookie set —
-    // this just confirms it landed and fetches the profile it unlocked.
-    mutationFn: () => authRepository.me(),
-    onSuccess: async (user) => {
-      useUserStore.getState().setUser(user);
-      const emptyFallback = user.username ? "/auth/workspace" : "/auth/details";
-      try {
-        await resolveWorkspaces(router, emptyFallback);
-      } catch {
-        toast.error("Sign-in failed. Please try again.");
-        router.push("/auth/login");
-      }
-    },
-    onError: () => {
-      toast.error("Sign-in failed. Please try again.");
-      router.push("/auth/login");
-    },
-  });
-}
-
 export function useVerifyMagicLink() {
   const router = useRouter();
 

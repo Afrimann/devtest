@@ -35,9 +35,9 @@ interface TeamMetricsRow {
 
 function TeamAnalyticsSkeleton() {
   return (
-    <div className="flex flex-col gap-4">
-      <div className="h-56 rounded-2xl border border-border-card bg-surface-hover animate-pulse" />
-      <div className="rounded-2xl border border-border-card overflow-hidden">
+    <div className="flex flex-col gap-4 shrink-0">
+      <div className="h-56 rounded-2xl border border-border-card bg-surface-hover animate-pulse shrink-0" />
+      <div className="rounded-2xl border border-border-card overflow-hidden shrink-0">
         {Array.from({ length: 5 }).map((_, i) => (
           <div key={i} className="flex items-center gap-3 px-5 py-3.5 border-b border-border-subtle last:border-b-0">
             <div className="h-9 w-9 rounded-full bg-surface-hover animate-pulse shrink-0" />
@@ -69,7 +69,7 @@ export default function TeamAnalyticsPage() {
 
   return (
     <div className="flex flex-col gap-5 p-4 sm:p-6 flex-1 overflow-y-auto">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between shrink-0">
         <div>
           <h1 className="font-bold text-2xl text-heading">Team Analytics</h1>
           <p className="text-sm text-muted-foreground">
@@ -84,13 +84,13 @@ export default function TeamAnalyticsPage() {
       ) : isError ? (
         <ErrorState error={error} fallbackMessage="Could not load team analytics." />
       ) : members.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border-card px-6 py-16 text-center">
+        <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border-card px-6 py-16 text-center shrink-0">
           <Users size={22} className="text-subtle" />
           <p className="text-sm text-muted-foreground">No team activity in this period.</p>
         </div>
       ) : (
         <>
-          <div className="bg-white rounded-2xl p-5 border border-border-card">
+          <div className="bg-white rounded-2xl p-5 border border-border-card shrink-0">
             <div className="flex items-center gap-2 mb-3">
               <BarChart2 size={16} className="text-primary" />
               <h3 className="font-bold text-heading" style={{ fontSize: 16 }}>
@@ -110,17 +110,25 @@ export default function TeamAnalyticsPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border-card overflow-auto bg-surface">
+          <div className="rounded-2xl border border-border-card bg-surface overflow-hidden shrink-0">
+            <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-border-subtle">
+              <h3 className="font-bold text-heading" style={{ fontSize: 16 }}>
+                Member breakdown
+              </h3>
+              <span className="text-xs text-muted-foreground shrink-0">
+                {members.length} member{members.length !== 1 ? 's' : ''}
+              </span>
+            </div>
             <Table>
               <TableHeader>
                 <TableRow className="border-border-subtle bg-surface-hover hover:bg-surface-hover">
-                  <TableHead className="h-11 text-left font-semibold text-xs tracking-wide text-subtle">
+                  <TableHead className="h-11 min-w-[200px] text-left font-semibold text-xs tracking-wide text-subtle">
                     MEMBER
                   </TableHead>
                   {METRIC_COLUMNS.map((col) => (
                     <TableHead
                       key={col.key}
-                      className="h-11 text-right font-semibold text-xs tracking-wide text-subtle whitespace-nowrap"
+                      className="h-11 w-px px-4 text-right font-semibold text-xs tracking-wide text-subtle whitespace-nowrap"
                     >
                       {col.label.toUpperCase()}
                     </TableHead>
@@ -130,7 +138,7 @@ export default function TeamAnalyticsPage() {
               <TableBody>
                 {members.map((m) => (
                   <TableRow key={m.userId} className="border-border-subtle">
-                    <TableCell className="py-3">
+                    <TableCell className="py-3 min-w-[200px]">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <Avatar className="h-8 w-8 shrink-0">
                           <AvatarImage src={m.image ?? undefined} alt={m.username || m.email} />
@@ -143,7 +151,10 @@ export default function TeamAnalyticsPage() {
                       </div>
                     </TableCell>
                     {METRIC_COLUMNS.map((col) => (
-                      <TableCell key={col.key} className="py-3 text-right tabular-nums text-body">
+                      <TableCell
+                        key={col.key}
+                        className="py-3 w-px px-4 text-right tabular-nums text-body whitespace-nowrap"
+                      >
                         {m.metrics[col.key].toLocaleString()}
                       </TableCell>
                     ))}

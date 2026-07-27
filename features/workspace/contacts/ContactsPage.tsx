@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react'
 import { toast } from 'sonner'
 import { Download, Upload, Plus, UserPen, QrCode } from 'lucide-react'
 import { useContacts, useBulkDeleteContacts, useBatchUpdateContactStatus } from '@/lib/hooks/useContacts'
+import { useDebouncedValue } from '@/lib/hooks/useDebouncedValue'
 import { useUIStore } from '@/lib/stores/ui.store'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { useUserStore } from '@/lib/stores/user.store'
@@ -26,6 +27,7 @@ import ContactsTable, { type TableContact } from './ContactsTable'
 import Pagination from './Pagination'
 import ContactQrModal from './ContactQrModal'
 import ImportContactsModal from './ImportContactsModal'
+import { STAGE_TO_STATUS } from '@/lib/types/contact.types'
 import type { Contact, ContactStage } from '@/lib/types/contact.types'
 import { canActOnContact } from '@/lib/utils/contact-permissions'
 
@@ -65,7 +67,27 @@ export default function ContactsPage() {
   const openContactModal = useUIStore((state) => state.openContactModal)
   const workspace = useWorkspaceStore((state) => state.workspace)
   const user = useUserStore((state) => state.user)
-  const { data, isLoading, isError, error } = useContacts()
+
+  const debouncedSearch = useDebouncedValue(search, 300)
+  const statusFilter = activeFilter === 'All' ? undefined : STAGE_TO_STATUS[activeFilter as ContactStage]
+
+  // Unfiltered — powers the stats cards and per-stage tab counts, which
+  // should reflect workspace-wide totals regardless of the current search/filter.
+  // Its own isLoading is kept separate so the stats section doesn't flicker
+  // into a loading state every time the (filtered) table query refetches.
+  const { data: allData, isLoading: statsLoading } = useContacts()
+  const allContacts = useMemo(() => allData?.data ?? [], [allData])
+
+  // Search and stage filter are applied server-side (via q/status) rather
+  // than filtering the fetched list client-side.
+  const { data, isLoading, isFetching, isError, error } = useContacts({
+    q: debouncedSearch.trim() || undefined,
+    status: statusFilter,
+  })
+  // True only for a background refetch (new search/filter while previous
+  // rows are still showing) — distinct from isLoading, which is just the
+  // very first load with nothing to show yet.
+  const isRefetching = isFetching && !isLoading
   const { member: currentMember, isLoading: memberLoading } = useCurrentMember()
   const isOwner = !memberLoading && (!currentMember || currentMember.isOwner)
   const canCreate = isOwner || (!memberLoading && !!currentMember?.permissions.includes('CONTACT_CREATE'))
@@ -77,42 +99,31 @@ export default function ContactsPage() {
   const contacts = data?.data ?? []
 
   const stageCounts = useMemo(() => {
-    const counts: Record<string, number> = { All: contacts.length }
+    const counts: Record<string, number> = { All: allContacts.length }
     for (const stage of FILTER_STAGES.filter((s) => s !== 'All')) {
       const s = stage as ContactStage
-      counts[stage] = contacts.filter((c) => (c.stage ?? 'New Contact') === s).length
+      counts[stage] = allContacts.filter((c) => (c.stage ?? 'New Contact') === s).length
     }
     return counts
-  }, [contacts])
+  }, [allContacts])
 
   const stats = useMemo(
     () => [
-      { label: 'Total', value: contacts.length },
+      { label: 'Total', value: allContacts.length },
       { label: 'New Contact', value: stageCounts['New Contact'] ?? 0 },
       { label: 'Contacted', value: stageCounts['Contacted'] ?? 0 },
       { label: 'Interested', value: stageCounts['Interested'] ?? 0 },
       { label: 'Discipleship', value: stageCounts['Discipleship'] ?? 0 },
       { label: 'Joined Church', value: stageCounts['Joined Church'] ?? 0 },
     ],
-    [contacts.length, stageCounts],
+    [allContacts.length, stageCounts],
   )
 
-  const filtered = useMemo(() => {
-    const q = search.toLowerCase()
-    return contacts.filter((c) => {
-      const name = [c.firstName, c.lastName].filter(Boolean).join(' ').toLowerCase()
-      const matchesSearch = !q || name.includes(q) || (c.phone ?? '').includes(q)
-      const stage: ContactStage = c.stage ?? 'New Contact'
-      const matchesStage = activeFilter === 'All' || stage === activeFilter
-      return matchesSearch && matchesStage
-    })
-  }, [contacts, search, activeFilter])
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / rowsPerPage))
+  const totalPages = Math.max(1, Math.ceil(contacts.length / rowsPerPage))
   const safeCurrentPage = Math.min(currentPage, totalPages)
   const startIndex = (safeCurrentPage - 1) * rowsPerPage
   const endIndex = startIndex + rowsPerPage
-  const paginated = filtered.slice(startIndex, endIndex)
+  const paginated = contacts.slice(startIndex, endIndex)
   const tableContacts: TableContact[] = paginated.map((c) =>
     toTableContact(c, { isOwner, currentMemberId: currentMember?.id, canUpdate, canDelete }),
   )
@@ -150,6 +161,12 @@ export default function ContactsPage() {
     setSelectedIds(new Set())
   }
 
+  function handleSearchChange(value: string) {
+    setSearch(value)
+    setCurrentPage(1)
+    setSelectedIds(new Set())
+  }
+
   function exportContacts(list: Contact[], suffix: string) {
     if (list.length === 0) {
       toast.info('No contacts to export.')
@@ -161,7 +178,7 @@ export default function ContactsPage() {
   }
 
   function handleExportAll() {
-    exportContacts(filtered, 'contacts')
+    exportContacts(contacts, 'contacts')
   }
 
   function handleExportSelected() {
@@ -195,9 +212,9 @@ export default function ContactsPage() {
             Contacts
           </h1>
           <p style={{ fontSize: 13, color: '#6b7280', marginTop: 2 }}>
-            {isLoading
+            {statsLoading
               ? 'Loading…'
-              : `${contacts.length} contact${contacts.length !== 1 ? 's' : ''} in ${workspaceName} workspace`}
+              : `${allContacts.length} contact${allContacts.length !== 1 ? 's' : ''} in ${workspaceName} workspace`}
           </p>
         </div>
 
@@ -265,11 +282,11 @@ export default function ContactsPage() {
         </div>
       </div>
 
-      <ContactsStats stats={stats} isLoading={isLoading} />
+      <ContactsStats stats={stats} isLoading={statsLoading} />
 
       <ContactsToolbar
         search={search}
-        onSearchChange={setSearch}
+        onSearchChange={handleSearchChange}
         activeFilter={activeFilter}
         onFilterChange={handleFilterChange}
         stageCounts={stageCounts}
@@ -323,22 +340,24 @@ export default function ContactsPage() {
         </DialogContent>
       </Dialog>
 
-      <ContactsTable
-        contacts={tableContacts}
-        selectedIds={selectedIds}
-        onToggleSelect={handleToggleSelect}
-        onToggleSelectAll={handleToggleSelectAll}
-        isLoading={isLoading}
-        isError={isError}
-        error={error}
-        canEdit={canEditContacts}
-      />
+      <div className={`transition-opacity duration-150 ${isRefetching ? 'opacity-60' : 'opacity-100'}`}>
+        <ContactsTable
+          contacts={tableContacts}
+          selectedIds={selectedIds}
+          onToggleSelect={handleToggleSelect}
+          onToggleSelectAll={handleToggleSelectAll}
+          isLoading={isLoading}
+          isError={isError}
+          error={error}
+          canEdit={canEditContacts}
+        />
+      </div>
 
-      {!isLoading && !isError && filtered.length > 0 && (
+      {!isLoading && !isError && contacts.length > 0 && (
         <Pagination
           currentPage={safeCurrentPage}
           totalPages={totalPages}
-          totalItems={filtered.length}
+          totalItems={contacts.length}
           rowsPerPage={rowsPerPage}
           startIndex={startIndex}
           endIndex={endIndex}

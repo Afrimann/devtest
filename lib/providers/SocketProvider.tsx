@@ -9,12 +9,14 @@ import {
   type ReactNode,
 } from "react";
 import type { Socket } from "socket.io-client";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { useSession } from "@/lib/hooks/useAuth";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 import { connectSocket, disconnectSocket, getSocket } from "@/lib/socket/socket";
 import type { SocketConnectionStatus, SocketContextValue } from "@/lib/socket/socket.types";
 import type { AppNotification, NotificationsResponse } from "@/lib/types/notification.types";
+
+type NotificationsPages = InfiniteData<NotificationsResponse, number>;
 
 const SocketContext = createContext<SocketContextValue>({
   socket: null,
@@ -60,16 +62,23 @@ export function SocketProvider({ children }: { children: ReactNode }) {
     };
     const onNewNotification = (notification: AppNotification) => {
       const activeWorkspaceId = useWorkspaceStore.getState().workspace?.id;
-      queryClient.setQueryData<NotificationsResponse>(
+      queryClient.setQueryData<NotificationsPages>(
         ["notifications", activeWorkspaceId],
         (old) => {
           if (!old || notification.workspaceId !== activeWorkspaceId) return old;
-          if (old.data.some((n) => n.id === notification.id)) return old;
+          if (old.pages.some((page) => page.data.some((n) => n.id === notification.id))) return old;
+          const [firstPage, ...rest] = old.pages;
           return {
             ...old,
-            data: [notification, ...old.data],
-            totalRecords: old.totalRecords + 1,
-            unreadCount: notification.readAt ? old.unreadCount : old.unreadCount + 1,
+            pages: [
+              {
+                ...firstPage,
+                data: [notification, ...firstPage.data],
+                totalRecords: firstPage.totalRecords + 1,
+                unreadCount: notification.readAt ? firstPage.unreadCount : firstPage.unreadCount + 1,
+              },
+              ...rest,
+            ],
           };
         },
       );

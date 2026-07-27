@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { contactRepository } from '@/lib/repositories/contact.repository'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
@@ -9,7 +9,7 @@ import { useUIStore } from '@/lib/stores/ui.store'
 import { useMembers } from '@/lib/hooks/useTeams'
 import { normalizeContact } from '@/lib/utils/contact-normalize'
 import { STAGE_TO_STATUS, STATUS_TO_STAGE } from '@/lib/types/contact.types'
-import type { CreateContactRequest, ContactStage } from '@/lib/types/contact.types'
+import type { CreateContactRequest, ContactStage, ContactsQueryParams } from '@/lib/types/contact.types'
 import { getErrorMessage as errorMsg } from '@/lib/utils/errors'
 
 export function useContact(contactId: string, workspaceId: string) {
@@ -31,16 +31,17 @@ export function useContact(contactId: string, workspaceId: string) {
   return { ...query, data }
 }
 
-export function useContacts() {
+export function useContacts(filters: Pick<ContactsQueryParams, 'q' | 'status'> = {}) {
   const workspace = useWorkspaceStore((state) => state.workspace)
   const { data: membersData } = useMembers(workspace?.id)
   const members = useMemo(() => membersData?.data ?? [], [membersData])
 
   const query = useQuery({
-    queryKey: ['contacts', workspace?.id],
-    queryFn: () => contactRepository.getContacts(workspace!.id),
+    queryKey: ['contacts', workspace?.id, filters],
+    queryFn: () => contactRepository.getContacts(workspace!.id, filters),
     enabled: !!workspace?.id,
     staleTime: 2 * 60 * 1000,
+    placeholderData: keepPreviousData,
   })
 
   const data = useMemo(

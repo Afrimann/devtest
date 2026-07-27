@@ -5,20 +5,39 @@ import type {
   ContactDtoListResponse,
   ContactDtoResponse,
   ContactStatus,
+  ContactsQueryParams,
   CreateContactRequest,
   UpdateContactStatusResponse,
 } from '@/lib/types/contact.types'
 
+function toQueryString(params: object): string {
+  const search = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null) search.set(key, String(value))
+  }
+  const query = search.toString()
+  return query ? `?${query}` : ''
+}
+
+// The endpoint paginates (default limit 20) — most of the app still expects
+// the full contact list for client-side search/filtering, stage-grouped
+// boards, and aggregate counts, so default to a page large enough to cover
+// realistic workspace sizes until those call sites move to real pagination.
+const DEFAULT_LIST_LIMIT = 1000
+
 export const contactRepository = {
-  getContacts: (workspaceId: string) =>
-    apiRequest<ContactDtoListResponse>(`/api/workspaces/${workspaceId}/contacts`, { authenticated: true }),
+  getContacts: (workspaceId: string, params: ContactsQueryParams = {}) =>
+    apiRequest<ContactDtoListResponse>(
+      `/api/workspaces/${workspaceId}/contacts${toQueryString({ limit: DEFAULT_LIST_LIMIT, offset: 0, ...params })}`,
+      { authenticated: true },
+    ),
 
   getContactById: (workspaceId: string, contactId: string) =>
     apiRequest<ContactDtoResponse>(`/api/workspaces/${workspaceId}/contacts/${contactId}`, { authenticated: true }),
 
   createContact: (workspaceId: string, data: CreateContactRequest) =>
     apiRequest<ContactDtoResponse>(`/api/workspaces/${workspaceId}/contacts`, {
-      method: 'POST',
+    method: 'POST',
       body: data,
       authenticated: true,
     }),
