@@ -12,6 +12,7 @@ import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 import { resolveWorkspaces } from "@/lib/hooks/useWorkspace";
 import type { UserDetailsRequest } from "@/lib/types/auth.types";
 import { getErrorMessage } from "@/lib/utils/errors";
+import { resetClientState } from "@/lib/utils/reset-client-state";
 
 const PENDING_INVITE_KEY = "pending_invite_token";
 
@@ -42,12 +43,14 @@ async function consumePendingInvite(): Promise<string | null> {
 export function useSignup() {
   const { setPendingEmail } = useAuthStore();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: authRepository.signup,
     onSuccess: (_, variables) => {
-      document.cookie = "onboarding_done=; path=/; max-age=0";
-      document.cookie = "workspace_id=; path=/; max-age=0";
+      // A brand-new account must never inherit whatever the previously
+      // signed-in account left behind on this device.
+      resetClientState(queryClient);
       setPendingEmail(variables.email);
       toast.success("Account created! Check your email to verify.");
       router.push("/auth/check-email");
@@ -60,12 +63,12 @@ export function useSignup() {
 
 export function useLogin() {
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: authRepository.login,
     onSuccess: async (response) => {
-      document.cookie = "onboarding_done=; path=/; max-age=0";
-      document.cookie = "workspace_id=; path=/; max-age=0";
+      resetClientState(queryClient);
       useUserStore.getState().setUser(response.data);
       const wsId = await consumePendingInvite();
       if (wsId) {
@@ -163,12 +166,12 @@ export function useVerifyOTP() {
 
 export function useVerifyEmail() {
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: authRepository.verifyEmail,
     onSuccess: async (response) => {
-      document.cookie = "onboarding_done=; path=/; max-age=0";
-      document.cookie = "workspace_id=; path=/; max-age=0";
+      resetClientState(queryClient);
       useUserStore.getState().setUser(response.data);
 
       const profileComplete = !!response.data.username;
@@ -268,38 +271,14 @@ export function useTokenResetPassword() {
   });
 }
 
-export function useOAuthCallback() {
-  const router = useRouter();
-
-  return useMutation({
-    // The OAuth redirect already leaves the backend's session cookie set —
-    // this just confirms it landed and fetches the profile it unlocked.
-    mutationFn: () => authRepository.me(),
-    onSuccess: async (user) => {
-      useUserStore.getState().setUser(user);
-      const emptyFallback = user.username ? "/auth/workspace" : "/auth/details";
-      try {
-        await resolveWorkspaces(router, emptyFallback);
-      } catch {
-        toast.error("Sign-in failed. Please try again.");
-        router.push("/auth/login");
-      }
-    },
-    onError: () => {
-      toast.error("Sign-in failed. Please try again.");
-      router.push("/auth/login");
-    },
-  });
-}
-
 export function useVerifyMagicLink() {
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: authRepository.verifyMagicLink,
     onSuccess: async (response) => {
-      document.cookie = "onboarding_done=; path=/; max-age=0";
-      document.cookie = "workspace_id=; path=/; max-age=0";
+      resetClientState(queryClient);
       useUserStore.getState().setUser(response.data);
 
       const profileComplete = !!response.data.username;

@@ -5,6 +5,7 @@ import { GitBranch } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { ErrorState } from '@/components/ui/error-state'
 import { useRecentContactsAnalytics, useTeamAnalytics } from '@/lib/hooks/useAnalytics'
+import { RECENT_CONTACTS_MAX_LIMIT } from '@/lib/repositories/analytics.repository'
 import { rangeFromPreset, type RangePreset } from '@/lib/utils/analytics-range'
 import { STATUS_TO_STAGE, type ContactStage, type ContactStatus } from '@/lib/types/contact.types'
 import RangeSelect from './RangeSelect'
@@ -13,9 +14,9 @@ const STAGE_ORDER: ContactStage[] = ['New Contact', 'Contacted', 'Interested', '
 
 function PipelineAnalyticsSkeleton() {
   return (
-    <div className="flex flex-col gap-4">
-      <div className="h-24 rounded-2xl border border-border-card bg-surface-hover animate-pulse" />
-      <div className="h-56 rounded-2xl border border-border-card bg-surface-hover animate-pulse" />
+    <div className="flex flex-col gap-4 shrink-0">
+      <div className="h-24 rounded-2xl border border-border-card bg-surface-hover animate-pulse shrink-0" />
+      <div className="h-56 rounded-2xl border border-border-card bg-surface-hover animate-pulse shrink-0" />
     </div>
   )
 }
@@ -24,7 +25,7 @@ export default function PipelineAnalyticsPage() {
   const [rangePreset, setRangePreset] = useState<RangePreset>('30')
   const range = useMemo(() => rangeFromPreset(rangePreset), [rangePreset])
   const team = useTeamAnalytics(range)
-  const recent = useRecentContactsAnalytics(100)
+  const recent = useRecentContactsAnalytics(RECENT_CONTACTS_MAX_LIMIT)
 
   const contacts = useMemo(() => recent.data?.data ?? [], [recent.data])
   const members = useMemo(() => team.data?.data ?? [], [team.data])
@@ -48,7 +49,7 @@ export default function PipelineAnalyticsPage() {
 
   return (
     <div className="flex flex-col gap-5 p-4 sm:p-6 flex-1 overflow-y-auto">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between shrink-0">
         <div>
           <h1 className="font-bold text-2xl text-heading">Pipeline Analytics</h1>
           <p className="text-sm text-muted-foreground">
@@ -64,12 +65,12 @@ export default function PipelineAnalyticsPage() {
         <ErrorState error={team.error ?? recent.error} fallbackMessage="Could not load pipeline analytics." />
       ) : (
         <>
-          <div className="bg-white rounded-2xl p-5 border border-border-card">
+          <div className="bg-white rounded-2xl p-5 border border-border-card shrink-0">
             <p className="text-sm text-muted-foreground">Stage moves in this period</p>
             <p className="font-bold text-2xl text-heading mt-1">{totalStageMoves.toLocaleString()}</p>
           </div>
 
-          <div className="bg-white rounded-2xl p-5 border border-border-card">
+          <div className="bg-white rounded-2xl p-5 border border-border-card shrink-0">
             <div className="flex items-center gap-2 mb-3">
               <GitBranch size={16} className="text-primary" />
               <h3 className="font-bold text-heading" style={{ fontSize: 16 }}>

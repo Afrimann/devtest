@@ -17,6 +17,13 @@ export default function SelectWorkspacePage() {
   const { data: workspaces, isLoading, isError } = useWorkspaces();
   const activate = useActivateWorkspace();
 
+  // The OAuth flow lands here directly without any of our sign-in code
+  // running, so the user store can legitimately be empty — fall back to the
+  // session's own profile rather than greeting nobody.
+  const sessionUser = session.data?.data;
+  const displayName =
+    user?.username || user?.email || sessionUser?.username || sessionUser?.email || "there";
+
   useEffect(() => {
     if (session.isError) {
       toast.error("You're not signed in.");
@@ -57,7 +64,7 @@ export default function SelectWorkspacePage() {
         <div className="text-center mb-8">
           <h1 className="text-2xl font-semibold text-gray-900">Choose a workspace</h1>
           <p className="mt-1 text-sm text-gray-500">
-            Welcome back, {user?.username || user?.email}. Select a workspace to continue.
+            Welcome back, {displayName}. Select a workspace to continue.
           </p>
         </div>
 

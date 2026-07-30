@@ -7,7 +7,8 @@ import { server } from '../../mocks/server'
 import { http, HttpResponse } from 'msw'
 import { WORKSPACE_ID } from '../../mocks/fixtures'
 
-const BASE = 'https://harvest-track-backend.onrender.com'
+// Same-origin: apiRequest issues relative requests through the rewrite.
+const BASE = ''
 
 describe('useBulkDeleteContacts', () => {
   beforeEach(() => seedOwnerSession())

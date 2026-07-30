@@ -26,10 +26,19 @@ interface Props {
   invitationToken?: string;
 }
 
+interface FieldErrors {
+  email?: string;
+  password?: string;
+}
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MIN_PASSWORD_LENGTH = 8;
+
 export default function RegistrationForm({ invitationToken }: Props) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const signup = useSignup();
 
   useEffect(() => {
@@ -38,9 +47,23 @@ export default function RegistrationForm({ invitationToken }: Props) {
     }
   }, [invitationToken]);
 
+  function validate(): boolean {
+    const next: FieldErrors = {};
+    if (!email.trim()) next.email = "Email is required";
+    else if (!EMAIL_PATTERN.test(email.trim())) next.email = "Enter a valid email address";
+    if (!password) next.password = "Password is required";
+    else if (password.length < MIN_PASSWORD_LENGTH)
+      next.password = `Password must be at least ${MIN_PASSWORD_LENGTH} characters`;
+    setFieldErrors(next);
+    return Object.keys(next).length === 0;
+  }
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    signup.mutate({ email, password });
+    // noValidate on the form, so report every invalid field at once here
+    // instead of the browser halting at the first with a native tooltip.
+    if (!validate()) return;
+    signup.mutate({ email: email.trim(), password });
   };
 
   return (
@@ -74,6 +97,7 @@ export default function RegistrationForm({ invitationToken }: Props) {
           initial="hidden"
           animate="visible"
           onSubmit={handleSubmit}
+          noValidate
         >
           {/* Invitation banner */}
           {invitationToken && (
@@ -88,11 +112,15 @@ export default function RegistrationForm({ invitationToken }: Props) {
             </motion.div>
           )}
 
-          {/* API error */}
+          {/* API error — explicit initial/animate rather than inherited
+              variants, so it always renders when it mounts after the form's
+              own entrance animation has already finished. */}
           {signup.error && (
             <motion.p
+              role="alert"
               className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
-              variants={itemVariants}
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
             >
               {signup.error instanceof HttpError
                 ? signup.error.message
@@ -110,10 +138,20 @@ export default function RegistrationForm({ invitationToken }: Props) {
               type="email"
               placeholder="Enter email address"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
+              }}
               required
+              aria-invalid={!!fieldErrors.email}
+              aria-describedby={fieldErrors.email ? "signup-email-error" : undefined}
               className="h-12"
             />
+            {fieldErrors.email && (
+              <p id="signup-email-error" role="alert" className="text-xs text-red-600">
+                {fieldErrors.email}
+              </p>
+            )}
           </motion.div>
 
           {/* Password */}
@@ -127,8 +165,13 @@ export default function RegistrationForm({ invitationToken }: Props) {
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: undefined }));
+                }}
                 required
+                aria-invalid={!!fieldErrors.password}
+                aria-describedby={fieldErrors.password ? "signup-password-error" : undefined}
                 className="h-12 pr-12"
               />
               <button
@@ -140,6 +183,11 @@ export default function RegistrationForm({ invitationToken }: Props) {
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
+            {fieldErrors.password && (
+              <p id="signup-password-error" role="alert" className="text-xs text-red-600">
+                {fieldErrors.password}
+              </p>
+            )}
           </motion.div>
 
           {/* Actions */}

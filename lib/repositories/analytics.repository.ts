@@ -17,6 +17,10 @@ function toQueryString(params: object): string {
   return query ? `?${query}` : ''
 }
 
+// The endpoint rejects anything outside 1–50 with a 400, so clamp rather
+// than letting a caller's larger request fail the whole query.
+export const RECENT_CONTACTS_MAX_LIMIT = 50
+
 export const analyticsRepository = {
   getSummary: (workspaceId: string, params: AnalyticsRange & { segment?: AnalyticsSegment } = {}) =>
     apiRequest<AnalyticsSummaryResponse>(
@@ -37,7 +41,9 @@ export const analyticsRepository = {
 
   getRecentContacts: (workspaceId: string, limit?: number) =>
     apiRequest<RecentContactsAnalyticsResponse>(
-      `/api/workspaces/${workspaceId}/analytics/contacts/recent${toQueryString({ limit })}`,
+      `/api/workspaces/${workspaceId}/analytics/contacts/recent${toQueryString({
+        limit: limit === undefined ? undefined : Math.min(Math.max(1, limit), RECENT_CONTACTS_MAX_LIMIT),
+      })}`,
       { authenticated: true },
     ),
 }

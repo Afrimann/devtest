@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Suspense } from "react";
 import QueryProvider from "@/lib/providers/QueryProvider";
+import { SessionScopeGuard } from "@/lib/providers/SessionScopeGuard";
 import { SocketProvider } from "@/lib/providers/SocketProvider";
 import { NavigationProgress } from "@/components/ui/navigation-progress";
 import { Toaster } from "sonner";
@@ -99,33 +100,35 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <QueryProvider>
-          <SocketProvider>
-            <Suspense>
-              <NavigationProgress />
-            </Suspense>
-            {children}
-            <Toaster
-              position="top-right"
-              richColors
-              closeButton
-              style={
-                {
-                  "--normal-bg": "#ffffff",
-                  "--normal-text": "#111827",
-                  "--normal-border": "#e5e7eb",
-                  "--success-bg": "#e8f5ee",
-                  "--success-text": "#166534",
-                  "--success-border": "#2E9E52",
-                  "--error-bg": "#fef2f2",
-                  "--error-text": "#991b1b",
-                  "--error-border": "#fca5a5",
-                  "--info-bg": "#eff6ff",
-                  "--info-text": "#1e40af",
-                  "--info-border": "#93c5fd",
-                } as React.CSSProperties
-              }
-            />
-          </SocketProvider>
+          <SessionScopeGuard>
+            <SocketProvider>
+              <Suspense>
+                <NavigationProgress />
+              </Suspense>
+              {children}
+              <Toaster
+                position="top-right"
+                richColors
+                closeButton
+                style={
+                  {
+                    "--normal-bg": "#ffffff",
+                    "--normal-text": "#111827",
+                    "--normal-border": "#e5e7eb",
+                    "--success-bg": "#e8f5ee",
+                    "--success-text": "#166534",
+                    "--success-border": "#2E9E52",
+                    "--error-bg": "#fef2f2",
+                    "--error-text": "#991b1b",
+                    "--error-border": "#fca5a5",
+                    "--info-bg": "#eff6ff",
+                    "--info-text": "#1e40af",
+                    "--info-border": "#93c5fd",
+                  } as React.CSSProperties
+                }
+              />
+            </SocketProvider>
+          </SessionScopeGuard>
         </QueryProvider>
       </body>
     </html>
