@@ -8,7 +8,10 @@ import {
   RESTRICTED_MEMBER,
 } from "./fixtures";
 
-const BASE = "https://harvest-track-backend.onrender.com";
+// apiRequest issues same-origin relative requests so they pass through the
+// rewrite in next.config.ts — the mocks have to match that, not the
+// backend's absolute URL.
+const BASE = "";
 
 export const handlers = [
   // ── Auth ────────────────────────────────────────────────────────────────
