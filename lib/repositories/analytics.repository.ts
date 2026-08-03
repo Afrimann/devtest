@@ -2,6 +2,7 @@ import { apiRequest } from '../api/api-client'
 import type {
   AnalyticsRange,
   AnalyticsSegment,
+  AnalyticsSegmentedSummaryResponse,
   AnalyticsSummaryResponse,
   MemberAnalyticsResponse,
   RecentContactsAnalyticsResponse,
@@ -22,8 +23,19 @@ function toQueryString(params: object): string {
 export const RECENT_CONTACTS_MAX_LIMIT = 50
 
 export const analyticsRepository = {
-  getSummary: (workspaceId: string, params: AnalyticsRange & { segment?: AnalyticsSegment } = {}) =>
+  getSummary: (workspaceId: string, params: AnalyticsRange = {}) =>
     apiRequest<AnalyticsSummaryResponse>(
+      `/api/workspaces/${workspaceId}/analytics/summary${toQueryString(params)}`,
+      { authenticated: true },
+    ),
+
+  // Separate from getSummary because the endpoint switches response shape on
+  // `segment`, and `from`/`to` are required once it's present — a 400 otherwise.
+  getSegmentedSummary: (
+    workspaceId: string,
+    params: Required<AnalyticsRange> & { segment: AnalyticsSegment },
+  ) =>
+    apiRequest<AnalyticsSegmentedSummaryResponse>(
       `/api/workspaces/${workspaceId}/analytics/summary${toQueryString(params)}`,
       { authenticated: true },
     ),

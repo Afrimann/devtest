@@ -8,6 +8,8 @@ import { ErrorState } from '@/components/ui/error-state'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
 import { useTeamAnalytics } from '@/lib/hooks/useAnalytics'
 import { rangeFromPreset, type RangePreset } from '@/lib/utils/analytics-range'
+import { memberDisplayName, topMembersByContactsCreated } from '@/lib/utils/analytics-team'
+import { AXIS_TICK, AXIS_TICK_LABEL, CHART_COLORS } from '@/lib/constants/chart'
 import { initials } from '@/lib/utils'
 import RangeSelect from './RangeSelect'
 
@@ -58,14 +60,7 @@ export default function TeamAnalyticsPage() {
   const { data, isLoading, isError, error } = useTeamAnalytics(range)
   const members = useMemo(() => data?.data ?? [], [data])
 
-  const chartData = useMemo(
-    () =>
-      [...members]
-        .sort((a, b) => b.metrics.contactsCreated - a.metrics.contactsCreated)
-        .slice(0, 8)
-        .map((m) => ({ name: m.username || m.email.split('@')[0], contacts: m.metrics.contactsCreated })),
-    [members],
-  )
+  const chartData = useMemo(() => topMembersByContactsCreated(members, 8), [members])
 
   return (
     <div className="flex flex-col gap-5 p-4 sm:p-6 flex-1 overflow-y-auto">
@@ -100,11 +95,11 @@ export default function TeamAnalyticsPage() {
             <div style={{ height: 220 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} margin={{ top: 8, right: 4, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="4 4" stroke="#f3f4f6" vertical={false} />
-                  <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#9ca3af' }} tickLine={false} axisLine={false} />
-                  <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} tickLine={false} axisLine={false} allowDecimals={false} />
+                  <CartesianGrid strokeDasharray="4 4" stroke={CHART_COLORS.grid} vertical={false} />
+                  <XAxis dataKey="name" tick={AXIS_TICK_LABEL} tickLine={false} axisLine={false} />
+                  <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} allowDecimals={false} />
                   <Tooltip cursor={{ fill: 'rgba(0,0,0,0.03)' }} />
-                  <Bar dataKey="contacts" fill="#2E9E52" radius={[4, 4, 0, 0]} maxBarSize={36} />
+                  <Bar dataKey="contacts" fill={CHART_COLORS.primary} radius={[4, 4, 0, 0]} maxBarSize={36} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -145,7 +140,7 @@ export default function TeamAnalyticsPage() {
                           <AvatarFallback className="text-xs">{initials(m.username || m.email)}</AvatarFallback>
                         </Avatar>
                         <div className="min-w-0">
-                          <p className="font-medium text-heading truncate">{m.username || m.email.split('@')[0]}</p>
+                          <p className="font-medium text-heading truncate">{memberDisplayName(m)}</p>
                           {m.isOwner && <p className="text-xs text-subtle">Owner</p>}
                         </div>
                       </div>

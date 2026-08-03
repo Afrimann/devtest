@@ -1,7 +1,7 @@
 "use client";
 import DashboardHeader from "@/features/workspace/DashboardHeader";
 import StatCards from "@/features/workspace/dashboard/StatCards";
-import QRScansChart from "@/features/workspace/dashboard/QRScansChart";
+import ContactsCapturedChart from "@/features/workspace/dashboard/ContactsCapturedChart";
 import RecentActivity from "@/features/workspace/dashboard/RecentActivity";
 import TeamPerformanceChart from "@/features/workspace/dashboard/TeamPerformanceChart";
 import UpcomingFollowUps from "@/features/workspace/dashboard/UpcomingFollowUps";
@@ -46,7 +46,7 @@ export default function Dashboard() {
           ) : (
             <StatCards stats={stats} isLoading={statsLoading} />
           )}
-          <QRScansChart />
+          <ContactsCapturedChart />
           <UpcomingFollowUps />
           <RecentActivity />
           <RecentContacts />
@@ -60,7 +60,7 @@ export default function Dashboard() {
             ) : (
               <StatCards stats={stats} isLoading={statsLoading} />
             )}
-            <QRScansChart />
+            <ContactsCapturedChart />
             <TeamPerformanceChart />
             <RecentContacts />
           </div>

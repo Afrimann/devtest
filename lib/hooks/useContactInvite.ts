@@ -2,6 +2,22 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { contactInviteRepository } from '@/lib/repositories/contact-invite.repository'
+import { useWorkspaceStore } from '@/lib/stores/workspace.store'
+
+/**
+ * Every QR invite in the workspace, with its `usedCount`. This is the only
+ * real QR-usage signal the API exposes — there is no scan-tracking endpoint.
+ */
+export function useContactInvites() {
+  const workspace = useWorkspaceStore((state) => state.workspace)
+
+  return useQuery({
+    queryKey: ['contact-invites', workspace?.id],
+    queryFn: () => contactInviteRepository.list(workspace!.id),
+    enabled: !!workspace?.id,
+    staleTime: 60 * 1000,
+  })
+}
 
 export function useContactInvite(
   workspaceId: string | undefined,
