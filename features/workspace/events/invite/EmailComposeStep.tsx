@@ -73,15 +73,15 @@ export default function EmailComposeStep({ event, contacts }: EmailComposeStepPr
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Subject</label>
+        <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Subject</label>
         <Input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Email subject" />
       </div>
 
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between">
-          <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Message template</label>
+          <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Message template</label>
           <span
-            className="text-xs font-medium tabular-nums"
+            className="text-sm font-medium tabular-nums"
             style={{ color: template.length >= EVENT_INVITE_EMAIL_TEMPLATE_MAX_LENGTH ? 'var(--color-destructive)' : 'var(--color-subtle)' }}
           >
             {template.length}/{EVENT_INVITE_EMAIL_TEMPLATE_MAX_LENGTH}
@@ -95,7 +95,7 @@ export default function EmailComposeStep({ event, contacts }: EmailComposeStepPr
         />
         <div className="flex flex-wrap gap-1.5">
           {PLACEHOLDERS.map((p) => (
-            <span key={p} className="rounded-full px-2 py-0.5 text-xs font-medium bg-surface-hover text-muted-foreground">
+            <span key={p} className="rounded-full px-2 py-0.5 text-sm font-medium bg-surface-hover text-muted-foreground">
               {p}
             </span>
           ))}
@@ -111,14 +111,14 @@ export default function EmailComposeStep({ event, contacts }: EmailComposeStepPr
       )}
 
       <div className="flex flex-col gap-1.5">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Preview</p>
+        <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Preview</p>
         <p className="rounded-xl border border-border-card bg-surface-muted px-3 py-2.5 text-sm text-body whitespace-pre-wrap">
           {preview}
         </p>
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground px-1">
+        <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground px-1">
           Recipients ({contacts.length})
         </p>
         <div className="rounded-2xl border border-border-card overflow-hidden max-h-64 overflow-y-auto">
@@ -126,7 +126,7 @@ export default function EmailComposeStep({ event, contacts }: EmailComposeStepPr
             <div key={c.id} className="flex items-center gap-3 px-4 py-3 border-b border-border-subtle last:border-b-0">
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-heading truncate">{getContactName(c)}</p>
-                <p className="text-xs text-muted-foreground">{c.email}</p>
+                <p className="text-sm text-muted-foreground">{c.email}</p>
               </div>
             </div>
           ))}

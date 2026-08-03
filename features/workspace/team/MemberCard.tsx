@@ -45,7 +45,7 @@ function PermissionGroupChip({ group }: { group: PermissionGroup }) {
   const Icon = group.icon;
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium"
+      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-sm font-medium"
       style={{ backgroundColor: group.bg, color: group.color }}
     >
       <Icon size={10} />
@@ -131,7 +131,7 @@ export function MemberCard({
       whileHover="hover"
       transition={{ duration: 0.4, delay: index * 0.06, ease: "easeOut" }}
       className="bg-white rounded-2xl p-5 relative flex flex-col"
-      style={{ border: "1px solid #f0f0f0", opacity: isDeactivated || isPending ? 0.72 : 1 }}
+      style={{ border: "1px solid var(--color-border-card)", opacity: isDeactivated || isPending ? 0.72 : 1 }}
     >
       {/* Header */}
       <div className="flex items-start gap-3 mb-4">
@@ -144,7 +144,7 @@ export function MemberCard({
             height: 44,
             backgroundColor: colorSet.bg,
             color: colorSet.text,
-            fontSize: 14,
+            fontSize: 'var(--font-size-md)',
             letterSpacing: "0.02em",
           }}
         >
@@ -155,13 +155,13 @@ export function MemberCard({
           <div className="flex items-center gap-1.5 flex-wrap">
             <p
               className="font-bold leading-snug truncate"
-              style={{ fontSize: 14, color: "#111827" }}
+              style={{ fontSize: 'var(--font-size-md)', color: "var(--color-heading)" }}
             >
               {member.isSelf ? "You" : member.name}
             </p>
             {member.isOwner && (
               <span
-                className="shrink-0 rounded-full px-1.5 py-0.5 text-xs font-semibold leading-none"
+                className="shrink-0 rounded-full px-1.5 py-0.5 text-sm font-semibold leading-none"
                 style={{ backgroundColor: "#eef2ff", color: "#4f46e5" }}
               >
                 Owner
@@ -169,7 +169,7 @@ export function MemberCard({
             )}
             {isPending && (
               <span
-                className="shrink-0 rounded-full px-1.5 py-0.5 text-xs font-semibold leading-none"
+                className="shrink-0 rounded-full px-1.5 py-0.5 text-sm font-semibold leading-none"
                 style={{ backgroundColor: "#fffbeb", color: "#b45309" }}
               >
                 Pending
@@ -177,8 +177,8 @@ export function MemberCard({
             )}
           </div>
           <div className="flex items-center gap-1 mt-0.5">
-            <Mail size={11} className="shrink-0" style={{ color: "#9ca3af" }} />
-            <p className="text-xs truncate" style={{ color: "#9ca3af" }}>
+            <Mail size={11} className="shrink-0" style={{ color: "var(--color-subtle)" }} />
+            <p className="text-sm truncate" style={{ color: "var(--color-subtle)" }}>
               {member.email}
             </p>
           </div>
@@ -189,7 +189,7 @@ export function MemberCard({
           <div className="relative shrink-0" ref={menuRef}>
             <button
               onClick={() => setMenuOpen((v) => !v)}
-              className="flex items-center justify-center rounded-lg p-1.5 transition-colors duration-150 text-[#9ca3af] hover:bg-gray-100 hover:text-gray-700"
+              className="flex items-center justify-center rounded-lg p-1.5 transition-colors duration-150 text-subtle hover:bg-surface-hover hover:text-body"
             >
               <MoreHorizontal size={15} />
             </button>
@@ -203,8 +203,8 @@ export function MemberCard({
                   exit="exit"
                   className="absolute right-0 top-full mt-1.5 z-20 rounded-xl overflow-hidden py-1"
                   style={{
-                    backgroundColor: "#ffffff",
-                    border: "1px solid #f0f0f0",
+                    backgroundColor: "var(--color-surface)",
+                    border: "1px solid var(--color-border-card)",
                     boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
                     minWidth: 172,
                   }}
@@ -216,10 +216,10 @@ export function MemberCard({
                       disabled={item.disabled}
                       className={`w-full text-left px-4 py-2.5 text-sm font-medium transition-colors duration-100 ${
                         item.disabled
-                          ? "text-gray-400 cursor-not-allowed"
+                          ? "text-subtle cursor-not-allowed"
                           : item.danger
-                            ? "text-red-500 hover:bg-red-50 cursor-pointer"
-                            : "text-[#374151] hover:bg-gray-50 cursor-pointer"
+                            ? "text-destructive hover:bg-destructive-muted cursor-pointer"
+                            : "text-body hover:bg-muted cursor-pointer"
                       }`}
                     >
                       {item.label}
@@ -236,12 +236,12 @@ export function MemberCard({
       <div className="mb-3">
         <div className="flex items-center justify-between mb-2">
           <span
-            className="text-xs font-semibold uppercase tracking-wide"
-            style={{ color: "#9ca3af" }}
+            className="text-sm font-semibold uppercase tracking-wide"
+            style={{ color: "var(--color-subtle)" }}
           >
             Permissions
           </span>
-          <span className="text-xs font-medium" style={{ color: "#6b7280" }}>
+          <span className="text-sm font-medium" style={{ color: "var(--color-muted)" }}>
             {totalPerms} granted
           </span>
         </div>
@@ -255,7 +255,7 @@ export function MemberCard({
           {!expanded && activeGroups.length > 4 && (
             <button
               onClick={() => setExpanded(true)}
-              className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-medium transition-colors duration-150 bg-gray-100 text-[#6b7280] hover:bg-gray-200"
+              className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-sm font-medium transition-colors duration-150 bg-surface-hover text-muted-foreground hover:bg-border"
             >
               +{activeGroups.length - 4} more
             </button>
@@ -263,7 +263,7 @@ export function MemberCard({
           {expanded && activeGroups.length > 4 && (
             <button
               onClick={() => setExpanded(false)}
-              className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-medium transition-colors duration-150 bg-gray-100 text-[#6b7280] hover:bg-gray-200"
+              className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-sm font-medium transition-colors duration-150 bg-surface-hover text-muted-foreground hover:bg-border"
             >
               Show less
             </button>
@@ -271,12 +271,12 @@ export function MemberCard({
         </div>
 
         {isDeactivated && (
-          <p className="text-xs font-medium mt-2" style={{ color: "#9ca3af" }}>
+          <p className="text-sm font-medium mt-2" style={{ color: "var(--color-subtle)" }}>
             Deactivated
           </p>
         )}
         {isPending && (
-          <p className="text-xs font-medium mt-2" style={{ color: "#9ca3af" }}>
+          <p className="text-sm font-medium mt-2" style={{ color: "var(--color-subtle)" }}>
             Invite sent — waiting for them to accept
           </p>
         )}

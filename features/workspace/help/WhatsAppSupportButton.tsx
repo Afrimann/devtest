@@ -26,9 +26,9 @@ export default function WhatsAppSupportButton() {
       target="_blank"
       rel="noopener noreferrer"
       className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold border transition-colors duration-150"
-      style={{ color: 'var(--color-body)', borderColor: 'var(--color-border)', backgroundColor: '#ffffff' }}
+      style={{ color: 'var(--color-body)', borderColor: 'var(--color-border)', backgroundColor: 'var(--color-surface)' }}
       onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-success-muted)')}
-      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#ffffff')}
+      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-surface)')}
     >
       WhatsApp support
     </a>

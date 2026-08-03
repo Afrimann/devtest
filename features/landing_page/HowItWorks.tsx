@@ -29,8 +29,8 @@ const STEPS: Step[] = [
     description:
       "On a phone screen, a sticker, or a printed flyer at a crusade. Each missionary has their own code so credit is attributed automatically.",
     icon: QrCode,
-    color: "#2E9E52",
-    iconBackground: "#2E9E52",
+    color: "var(--color-primary-bright)",
+    iconBackground: "var(--color-primary-bright)",
   },
   {
     number: "02",
@@ -96,15 +96,15 @@ export default function HowItWorks() {
               <div className="flex items-end justify-between gap-6">
                 {/* Badge + heading */}
                 <div className="space-y-3">
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-green-200 bg-white">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#1A7A3C]" aria-hidden="true" />
-                    <span className="text-xs font-bold text-[#2E9E52] uppercase tracking-widest">
+                  <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-success-ring bg-white">
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true" />
+                    <span className="text-sm font-bold text-primary-bright uppercase tracking-widest">
                       How it works
                     </span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl lg:text-[2.4rem] font-bold text-gray-900 leading-tight">
+                  <h2 className="text-2xl sm:text-3xl lg:text-[2.4rem] font-bold text-heading leading-tight">
                     From scan to Sunday —{" "}
-                    <span className="text-gray-400 font-medium">in four steps</span>
+                    <span className="text-subtle font-medium">in four steps</span>
                   </h2>
                 </div>
 
@@ -123,7 +123,7 @@ export default function HowItWorks() {
                       className="h-1.5 rounded-full"
                       animate={{
                         width: i === activeStep ? 40 : 28,
-                        backgroundColor: i <= activeStep ? "#2E9E52" : "#E5E7EB",
+                        backgroundColor: i <= activeStep ? "var(--color-primary-bright)" : "var(--color-border)",
                       }}
                       transition={{ duration: 0.3, ease: "easeOut" }}
                     />
@@ -131,7 +131,7 @@ export default function HowItWorks() {
                 </div>
               </div>
 
-              <div className="mt-6 border-t border-gray-200/60" />
+              <div className="mt-6 border-t border-border/60" />
             </div>
 
             {/* ── Step content ─────────────────────────────────────────────── */}
@@ -179,10 +179,10 @@ export default function HowItWorks() {
                   >
                     {step.number}
                   </span>
-                  <h3 className="text-xl sm:text-2xl lg:text-[1.85rem] font-bold text-gray-900 leading-snug">
+                  <h3 className="text-xl sm:text-2xl lg:text-[1.85rem] font-bold text-heading leading-snug">
                     {step.title}
                   </h3>
-                  <p className="text-sm sm:text-base text-gray-500 leading-relaxed max-w-xs sm:max-w-sm">
+                  <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-xs sm:max-w-sm">
                     {step.description}
                   </p>
                 </motion.div>

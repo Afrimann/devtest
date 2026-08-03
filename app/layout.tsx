@@ -112,13 +112,13 @@ export default function RootLayout({
                 closeButton
                 style={
                   {
-                    "--normal-bg": "#ffffff",
-                    "--normal-text": "#111827",
-                    "--normal-border": "#e5e7eb",
-                    "--success-bg": "#e8f5ee",
-                    "--success-text": "#166534",
-                    "--success-border": "#2E9E52",
-                    "--error-bg": "#fef2f2",
+                    "--normal-bg": "var(--color-surface)",
+                    "--normal-text": "var(--color-heading)",
+                    "--normal-border": "var(--color-border)",
+                    "--success-bg": "var(--color-success-muted)",
+                    "--success-text": "var(--color-success-text)",
+                    "--success-border": "var(--color-primary-bright)",
+                    "--error-bg": "var(--color-destructive-muted)",
                     "--error-text": "#991b1b",
                     "--error-border": "#fca5a5",
                     "--info-bg": "#eff6ff",

@@ -77,7 +77,7 @@ export default function ContactsToolbar({
               <button
                 onClick={() => onSearchChange("")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2"
-                style={{ color: "#9ca3af" }}
+                style={{ color: "var(--color-subtle)" }}
               >
                 <X size={15} />
               </button>
@@ -88,8 +88,8 @@ export default function ContactsToolbar({
             style={{
               width: 36,
               height: 36,
-              color: "#6b7280",
-              borderColor: "#e5e7eb",
+              color: "var(--color-muted)",
+              borderColor: "var(--color-border)",
             }}
             title="Advanced filters"
           >
@@ -106,18 +106,18 @@ export default function ContactsToolbar({
               <button
                 key={stage}
                 onClick={() => onFilterChange(stage)}
-                className="rounded-[8px] shadow-sm px-3.5 py-1.5 font-medium whitespace-nowrap transition-colors duration-150 text-[12px] border"
+                className="rounded-[8px] shadow-sm px-3.5 py-1.5 font-medium whitespace-nowrap transition-colors duration-150 text-sm border"
                 style={
                   isActive
                     ? {
-                        backgroundColor: "#1A7A3C",
-                        color: "#ffffff",
-                        borderColor: "#1A7A3C",
+                        backgroundColor: "var(--color-primary)",
+                        color: "var(--color-surface)",
+                        borderColor: "var(--color-primary)",
                       }
                     : {
-                        backgroundColor: "#ffffff",
-                        color: "#444444",
-                        borderColor: "#e5e7eb",
+                        backgroundColor: "var(--color-surface)",
+                        color: "var(--color-body)",
+                        borderColor: "var(--color-border)",
                       }
                 }
               >
@@ -131,23 +131,23 @@ export default function ContactsToolbar({
       {selectedCount > 0 && (
         <div
           className="rounded-xl px-4 py-3"
-          style={{ backgroundColor: "#f0fdf4", border: "1px solid #bbf7d0" }}
+          style={{ backgroundColor: "var(--color-surface-active)", border: "1px solid var(--color-success-ring)" }}
         >
           <div className="sm:hidden">
             <div className="flex items-center justify-between mb-2.5">
               <div className="flex items-center gap-2">
                 <div
                   className="rounded-full shrink-0"
-                  style={{ width: 8, height: 8, backgroundColor: "#1A7A3C" }}
+                  style={{ width: 8, height: 8, backgroundColor: "var(--color-primary)" }}
                 />
-                <span style={{ fontSize: 14, color: "#166534", fontWeight: 500 }}>
+                <span style={{ fontSize: 'var(--font-size-md)', color: "var(--color-success-text)", fontWeight: 500 }}>
                   {selectedCount} contact{selectedCount !== 1 ? "s" : ""} selected
                 </span>
               </div>
               <button
                 onClick={onClearSelection}
-                className="flex items-center gap-1 text-[12px] font-medium"
-                style={{ color: "#6b7280" }}
+                className="flex items-center gap-1 text-sm font-medium"
+                style={{ color: "var(--color-muted)" }}
               >
                 <X size={13} />
                 Clear
@@ -171,9 +171,9 @@ export default function ContactsToolbar({
             <div className="flex items-center gap-2">
               <div
                 className="rounded-full shrink-0"
-                style={{ width: 8, height: 8, backgroundColor: "#1A7A3C" }}
+                style={{ width: 8, height: 8, backgroundColor: "var(--color-primary)" }}
               />
-              <span style={{ fontSize: 14, color: "#166534", fontWeight: 500 }}>
+              <span style={{ fontSize: 'var(--font-size-md)', color: "var(--color-success-text)", fontWeight: 500 }}>
                 {selectedCount} contact{selectedCount !== 1 ? "s" : ""} selected
               </span>
             </div>
@@ -191,10 +191,10 @@ export default function ContactsToolbar({
             </div>
             <button
               onClick={onClearSelection}
-              className="flex items-center gap-1 text-[12px] font-medium transition-colors duration-150"
-              style={{ color: "#1A7A3C" }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = "#374151")}
-              onMouseLeave={(e) => (e.currentTarget.style.color = "#6b7280")}
+              className="flex items-center gap-1 text-sm font-medium transition-colors duration-150"
+              style={{ color: "var(--color-primary)" }}
+              onMouseEnter={(e) => (e.currentTarget.style.color = "var(--color-body)")}
+              onMouseLeave={(e) => (e.currentTarget.style.color = "var(--color-muted)")}
             >
               <X size={13} />
               Clear selection
@@ -217,8 +217,8 @@ function ChangeStageButton({
     <Popover>
       <PopoverTrigger
         disabled={isChangingStage}
-        className="rounded-lg px-3 py-1.5 text-[12px] font-medium transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[#f9fafb]"
-        style={{ backgroundColor: "#ffffff", color: "#444444", border: "1px solid #d1d5db" }}
+        className="rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[var(--color-surface-muted)]"
+        style={{ backgroundColor: "var(--color-surface)", color: "var(--color-body)", border: "1px solid var(--color-subtle)" }}
       >
         {isChangingStage ? "Moving…" : "Change Stage"}
       </PopoverTrigger>
@@ -228,7 +228,7 @@ function ChangeStageButton({
             key={stage}
             type="button"
             onClick={() => onChangeStage(stage)}
-            className="block w-full rounded-lg px-2.5 py-1.5 text-left text-[13px] font-medium text-body transition-colors hover:bg-surface-hover"
+            className="block w-full rounded-lg px-2.5 py-1.5 text-left text-sm font-medium text-body transition-colors hover:bg-surface-hover"
           >
             {stage}
           </button>
@@ -253,24 +253,24 @@ function BulkBtn({
     <button
       onClick={onClick}
       disabled={disabled}
-      className="rounded-lg px-3 py-1.5 text-[12px] font-medium transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
+      className="rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
       style={
         danger
           ? {
-              backgroundColor: "#ffffff",
-              color: "#dc2626",
-              border: "1px solid #dc2626",
+              backgroundColor: "var(--color-surface)",
+              color: "var(--color-destructive)",
+              border: "1px solid var(--color-destructive)",
             }
           : {
-              backgroundColor: "#ffffff",
-              color: "#444444",
-              border: "1px solid #d1d5db",
+              backgroundColor: "var(--color-surface)",
+              color: "var(--color-body)",
+              border: "1px solid var(--color-subtle)",
             }
       }
       onMouseEnter={(e) =>
-        (e.currentTarget.style.backgroundColor = danger ? "#fef2f2" : "#f9fafb")
+        (e.currentTarget.style.backgroundColor = danger ? "var(--color-destructive-muted)" : "var(--color-surface-muted)")
       }
-      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#ffffff")}
+      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--color-surface)")}
     >
       {children}
     </button>

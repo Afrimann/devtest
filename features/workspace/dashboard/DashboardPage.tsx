@@ -18,14 +18,14 @@ export default function DashboardPage() {
   return (
     <div
       className="p-4 sm:p-6 flex flex-col gap-5 flex-1 overflow-y-auto"
-      style={{ backgroundColor: "#F7F9F7" }}
+      style={{ backgroundColor: "var(--color-surface-muted)" }}
     >
       {/* Welcome header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1
-            className="font-bold text-2xl sm:text-[26px]"
-            style={{ color: "#111827" }}
+            className="font-bold text-2xl sm:text-2xl"
+            style={{ color: "var(--color-heading)" }}
           >
             Welcome back, {user?.username || user?.email || "User"}!
           </h1>

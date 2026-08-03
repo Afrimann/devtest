@@ -15,13 +15,13 @@ const CONTACT_METHODS: { id: ContactMethod; label: string }[] = [
 
 function SuccessScreen() {
   return (
-    <div className="min-h-svh flex items-center justify-center bg-[#f7fdf9] px-4">
+    <div className="min-h-svh flex items-center justify-center bg-surface-muted px-4">
       <div className="text-center space-y-4 max-w-sm">
-        <div className="w-16 h-16 rounded-full bg-[#2E9E52]/10 flex items-center justify-center mx-auto">
-          <Check className="w-8 h-8 text-[#2E9E52]" strokeWidth={2.5} />
+        <div className="w-16 h-16 rounded-full bg-primary-bright/10 flex items-center justify-center mx-auto">
+          <Check className="w-8 h-8 text-primary-bright" strokeWidth={2.5} />
         </div>
-        <h2 className="text-2xl font-bold text-gray-900">You&apos;re connected!</h2>
-        <p className="text-gray-500 text-sm leading-relaxed">
+        <h2 className="text-2xl font-bold text-heading">You&apos;re connected!</h2>
+        <p className="text-muted-foreground text-sm leading-relaxed">
           Your evangelist will be in touch soon. God bless you.
         </p>
       </div>
@@ -60,11 +60,11 @@ export default function ContactCaptureForm() {
           backgroundPosition: "center",
         }}
       >
-        <div className="absolute inset-0 bg-linear-to-br from-black/65 via-black/40 to-[#2E9E52]/25 pointer-events-none" />
+        <div className="absolute inset-0 bg-linear-to-br from-black/65 via-black/40 to-primary-bright/25 pointer-events-none" />
         <div className="relative z-10 space-y-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#2E9E52]/20 backdrop-blur-md rounded-full border border-[#2E9E52]/40">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#4ADE80] animate-pulse" aria-hidden="true" />
-            <span className="text-xs font-semibold text-[#4ADE80] tracking-wide">HarvestTrack</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary-bright/20 backdrop-blur-md rounded-full border border-primary-bright/40">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary-glow animate-pulse" aria-hidden="true" />
+            <span className="text-sm font-semibold text-primary-glow tracking-wide">HarvestTrack</span>
           </div>
           <h1 className="text-4xl font-bold text-white leading-tight">
             Connect with<br />your evangelist
@@ -95,8 +95,8 @@ export default function ContactCaptureForm() {
           <div className="w-full max-w-md space-y-7">
             {/* Heading */}
             <div className="space-y-1.5">
-              <h2 className="text-2xl font-bold text-gray-900">Let&apos;s Connect</h2>
-              <p className="text-sm text-gray-500">
+              <h2 className="text-2xl font-bold text-heading">Let&apos;s Connect</h2>
+              <p className="text-sm text-muted-foreground">
                 Fill in a few details — takes less than 5 minutes.
               </p>
             </div>
@@ -104,7 +104,7 @@ export default function ContactCaptureForm() {
             <form onSubmit={handleSubmit} noValidate className="space-y-5">
               {/* Name */}
               <div className="space-y-1.5">
-                <label htmlFor="name" className="block text-sm font-semibold text-[#2E9E52]">
+                <label htmlFor="name" className="block text-sm font-semibold text-primary-bright">
                   Name
                 </label>
                 <Input
@@ -116,12 +116,12 @@ export default function ContactCaptureForm() {
                   placeholder="Enter name"
                   className="py-3 bg-white"
                 />
-                <p className="text-xs text-gray-400">Please enter your full name</p>
+                <p className="text-sm text-subtle">Please enter your full name</p>
               </div>
 
               {/* Phone */}
               <div className="space-y-1.5">
-                <label htmlFor="phone" className="block text-sm font-semibold text-[#2E9E52]">
+                <label htmlFor="phone" className="block text-sm font-semibold text-primary-bright">
                   Contact detail
                 </label>
                 <Input
@@ -133,12 +133,12 @@ export default function ContactCaptureForm() {
                   placeholder="Enter phone number"
                   className="py-3 bg-white"
                 />
-                <p className="text-xs text-gray-400">+234 90 XXX XXXX</p>
+                <p className="text-sm text-subtle">+234 90 XXX XXXX</p>
               </div>
 
               {/* Contact method */}
               <div className="space-y-2">
-                <p className="text-sm font-semibold text-[#2E9E52]">Preferred contact method</p>
+                <p className="text-sm font-semibold text-primary-bright">Preferred contact method</p>
                 <div className="grid grid-cols-3 gap-2" role="group" aria-label="Preferred contact method">
                   {CONTACT_METHODS.map(({ id, label }) => (
                     <button
@@ -148,8 +148,8 @@ export default function ContactCaptureForm() {
                       onClick={() => setContactMethod(id)}
                       className={`py-2.5 rounded-xl text-sm font-semibold transition-all duration-150
                         ${contactMethod === id
-                          ? "bg-[#1A7A3C] text-white shadow-sm"
-                          : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                          ? "bg-primary text-white shadow-sm"
+                          : "bg-surface-hover text-muted-foreground hover:bg-border"
                         }`}
                     >
                       {label}
@@ -160,7 +160,7 @@ export default function ContactCaptureForm() {
 
               {/* Prayer request */}
               <div className="space-y-1.5">
-                <label htmlFor="prayer" className="block text-sm font-semibold text-[#2E9E52]">
+                <label htmlFor="prayer" className="block text-sm font-semibold text-primary-bright">
                   Prayer request
                 </label>
                 <Textarea
@@ -177,9 +177,9 @@ export default function ContactCaptureForm() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-3.5 rounded-xl bg-[#1A7A3C] text-white font-semibold text-sm
-                           hover:bg-[#155c2d] hover:shadow-lg hover:shadow-green-500/25
-                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E9E52] focus-visible:ring-offset-2
+                className="w-full py-3.5 rounded-xl bg-primary text-white font-semibold text-sm
+                           hover:bg-primary-dark hover:shadow-lg hover:shadow-green-500/25
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright focus-visible:ring-offset-2
                            transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed
                            flex items-center justify-center gap-2"
               >
@@ -187,7 +187,7 @@ export default function ContactCaptureForm() {
                 {submitting ? "Submitting…" : "Continue"}
               </button>
 
-              <p className="text-xs text-center text-gray-400 leading-relaxed">
+              <p className="text-sm text-center text-subtle leading-relaxed">
                 By submitting you agree that your evangelist may contact you for follow-up.
               </p>
             </form>

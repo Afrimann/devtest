@@ -24,11 +24,11 @@ function VerifyMagicLinkInner() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
     >
-      <div className="w-14 h-14 rounded-full border-4 border-[#e8f5ee] border-t-[#2E9E52] animate-spin mx-auto mb-5" />
-      <h2 className="text-xl font-semibold text-gray-900 mb-2">
+      <div className="w-14 h-14 rounded-full border-4 border-success-muted border-t-primary-bright animate-spin mx-auto mb-5" />
+      <h2 className="text-xl font-semibold text-heading mb-2">
         Signing you in…
       </h2>
-      <p className="text-sm text-gray-400">
+      <p className="text-sm text-subtle">
         {!token ? "No token found in this link." : "This will only take a moment."}
       </p>
     </motion.div>
@@ -37,9 +37,9 @@ function VerifyMagicLinkInner() {
 
 const fallback = (
   <div className="bg-white rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.1)] px-8 py-12 w-full max-w-sm text-center">
-    <div className="w-14 h-14 rounded-full border-4 border-[#e8f5ee] border-t-[#2E9E52] animate-spin mx-auto mb-5" />
-    <h2 className="text-xl font-semibold text-gray-900 mb-2">Signing you in…</h2>
-    <p className="text-sm text-gray-400">This will only take a moment.</p>
+    <div className="w-14 h-14 rounded-full border-4 border-success-muted border-t-primary-bright animate-spin mx-auto mb-5" />
+    <h2 className="text-xl font-semibold text-heading mb-2">Signing you in…</h2>
+    <p className="text-sm text-subtle">This will only take a moment.</p>
   </div>
 );
 

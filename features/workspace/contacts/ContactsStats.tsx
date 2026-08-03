@@ -38,8 +38,8 @@ export default function ContactsStats({ stats, isLoading }: ContactsStatsProps) 
       {stats.map((s) => (
         <div key={s.label} className="flex flex-col">
           <span
-            className="font-bold leading-none"
-            style={{ fontSize: 22, color: STAT_COLORS[s.label] ?? 'var(--color-heading)' }}
+            className="font-bold leading-none text-2xl"
+            style={{ color: STAT_COLORS[s.label] ?? 'var(--color-heading)' }}
           >
             {s.value}
           </span>

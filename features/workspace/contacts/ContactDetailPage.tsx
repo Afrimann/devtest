@@ -32,19 +32,19 @@ const STAGES = FILTER_STAGES.filter((s): s is ContactStage => s !== 'All')
 function ContactSkeleton() {
   return (
     <div className="animate-pulse flex flex-col gap-5">
-      <div className="h-8 w-32 rounded-lg bg-gray-100" />
-      <div className="rounded-2xl bg-white p-6 sm:p-8" style={{ border: '1px solid #f0f0f0' }}>
+      <div className="h-8 w-32 rounded-lg bg-surface-hover" />
+      <div className="rounded-2xl bg-white p-6 sm:p-8" style={{ border: '1px solid var(--color-border-card)' }}>
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gray-100 shrink-0" />
+          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-surface-hover shrink-0" />
           <div className="flex flex-col gap-2 flex-1">
-            <div className="h-6 sm:h-7 w-40 sm:w-48 rounded-lg bg-gray-100" />
-            <div className="h-4 w-28 sm:w-32 rounded-lg bg-gray-100" />
+            <div className="h-6 sm:h-7 w-40 sm:w-48 rounded-lg bg-surface-hover" />
+            <div className="h-4 w-28 sm:w-32 rounded-lg bg-surface-hover" />
           </div>
         </div>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <div className="rounded-2xl bg-white p-6 h-40" style={{ border: '1px solid #f0f0f0' }} />
-        <div className="rounded-2xl bg-white p-6 h-40" style={{ border: '1px solid #f0f0f0' }} />
+        <div className="rounded-2xl bg-white p-6 h-40" style={{ border: '1px solid var(--color-border-card)' }} />
+        <div className="rounded-2xl bg-white p-6 h-40" style={{ border: '1px solid var(--color-border-card)' }} />
       </div>
     </div>
   )
@@ -63,17 +63,17 @@ function InfoRow({
     <div className="flex items-start gap-3">
       <div
         className="flex items-center justify-center rounded-lg shrink-0 mt-0.5"
-        style={{ width: 32, height: 32, backgroundColor: '#f3f4f6' }}
+        style={{ width: 32, height: 32, backgroundColor: 'var(--color-surface-hover)' }}
       >
-        <span style={{ color: '#6b7280' }}>{icon}</span>
+        <span style={{ color: 'var(--color-muted)' }}>{icon}</span>
       </div>
       <div className="min-w-0">
-        <p className="text-xs font-medium uppercase tracking-wide mb-0.5" style={{ color: '#9ca3af' }}>
+        <p className="text-sm font-medium uppercase tracking-wide mb-0.5" style={{ color: 'var(--color-subtle)' }}>
           {label}
         </p>
         <p
           className="text-sm font-medium truncate"
-          style={{ color: value ? '#111827' : '#d1d5db' }}
+          style={{ color: value ? 'var(--color-heading)' : 'var(--color-subtle)' }}
         >
           {value || '—'}
         </p>
@@ -132,15 +132,15 @@ export default function ContactDetailPage() {
   )
 
   return (
-    <div className="flex-1 overflow-y-auto" style={{ backgroundColor: '#f9fafb' }}>
+    <div className="flex-1 overflow-y-auto" style={{ backgroundColor: 'var(--color-surface-muted)' }}>
     <div className="p-4 sm:p-6 max-w-4xl mx-auto flex flex-col gap-5">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <button
           onClick={() => router.back()}
           className="flex items-center gap-2 text-sm font-medium transition-colors duration-150"
-          style={{ color: '#6b7280' }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = '#111827')}
-          onMouseLeave={(e) => (e.currentTarget.style.color = '#6b7280')}
+          style={{ color: 'var(--color-muted)' }}
+          onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--color-heading)')}
+          onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--color-muted)')}
         >
           <ArrowLeft size={16} />
           Back to contacts
@@ -159,9 +159,9 @@ export default function ContactDetailPage() {
               <button
                 onClick={() => openEditContact(contact)}
                 className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold border transition-colors duration-150"
-                style={{ color: '#374151', borderColor: '#e5e7eb', backgroundColor: '#ffffff' }}
-                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f9fafb')}
-                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#ffffff')}
+                style={{ color: 'var(--color-body)', borderColor: 'var(--color-border)', backgroundColor: 'var(--color-surface)' }}
+                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-surface-muted)')}
+                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-surface)')}
               >
                 <Pencil size={14} />
                 Edit
@@ -172,9 +172,9 @@ export default function ContactDetailPage() {
                 onClick={handleDelete}
                 disabled={deleteContact.isPending}
                 className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition-colors duration-150 disabled:opacity-50"
-                style={{ color: '#ef4444', backgroundColor: '#fef2f2', border: '1px solid #fecaca' }}
-                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#fee2e2')}
-                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#fef2f2')}
+                style={{ color: 'var(--color-destructive)', backgroundColor: 'var(--color-destructive-muted)', border: '1px solid var(--color-destructive-ring)' }}
+                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-destructive-ring)')}
+                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-destructive-muted)')}
               >
                 <Trash2 size={14} />
                 {deleteContact.isPending ? 'Deleting…' : 'Delete'}
@@ -189,15 +189,15 @@ export default function ContactDetailPage() {
       {isError && (
         <div
           className="bg-white rounded-2xl p-12 text-center"
-          style={{ border: '1px solid #f0f0f0' }}
+          style={{ border: '1px solid var(--color-border-card)' }}
         >
-          <p className="text-sm font-medium mb-1" style={{ color: '#ef4444' }}>
+          <p className="text-sm font-medium mb-1" style={{ color: 'var(--color-destructive)' }}>
             Could not load contact.
           </p>
           <button
             onClick={() => router.back()}
             className="text-sm underline"
-            style={{ color: '#9ca3af' }}
+            style={{ color: 'var(--color-subtle)' }}
           >
             Go back
           </button>
@@ -213,24 +213,23 @@ export default function ContactDetailPage() {
         >
           <div
             className="bg-white rounded-2xl overflow-hidden"
-            style={{ border: '1px solid #f0f0f0' }}
+            style={{ border: '1px solid var(--color-border-card)' }}
           >
             <div
               className="h-20 w-full"
               style={{
-                background: 'linear-gradient(135deg, #162a1e 0%, #1e3d29 40%, #2E9E52 100%)',
+                background: 'linear-gradient(135deg, #162a1e 0%, #1e3d29 40%, var(--color-primary-bright) 100%)',
               }}
             />
             <div className="px-4 sm:px-8 pb-6 sm:pb-7">
               <div className="flex items-end justify-between" style={{ marginTop: -32 }}>
                 <div
-                  className="flex items-center justify-center rounded-2xl font-bold text-white shrink-0"
+                  className="flex items-center justify-center rounded-2xl font-bold text-white shrink-0 text-2xl"
                   style={{
                     width: 72,
                     height: 72,
-                    backgroundColor: '#2E9E52',
-                    fontSize: 26,
-                    border: '4px solid #ffffff',
+                    backgroundColor: 'var(--color-primary-bright)',
+                    border: '4px solid var(--color-surface)',
                     boxShadow: '0 4px 12px rgba(46,158,82,0.25)',
                   }}
                 >
@@ -239,7 +238,7 @@ export default function ContactDetailPage() {
                 <div className="flex items-center gap-2 mb-1">
                   {canChangeStatus ? (
                     <Select value={contact.stage ?? 'New Contact'} onValueChange={handleStageChange}>
-                      <SelectTrigger className="h-8 w-auto bg-white text-xs font-semibold">
+                      <SelectTrigger className="h-8 w-auto bg-white text-sm font-semibold">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -257,11 +256,11 @@ export default function ContactDetailPage() {
               </div>
 
               <div className="mt-3">
-                <h1 className="font-bold text-gray-900 text-xl sm:text-2xl">
+                <h1 className="font-bold text-heading text-xl sm:text-2xl">
                   {displayName}
                 </h1>
                 {contact.email && (
-                  <p className="text-sm mt-0.5" style={{ color: '#6b7280' }}>
+                  <p className="text-sm mt-0.5" style={{ color: 'var(--color-muted)' }}>
                     {contact.email}
                   </p>
                 )}
@@ -272,9 +271,9 @@ export default function ContactDetailPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div
               className="bg-white rounded-2xl p-6 flex flex-col gap-5"
-              style={{ border: '1px solid #f0f0f0' }}
+              style={{ border: '1px solid var(--color-border-card)' }}
             >
-              <p className="text-xs font-bold uppercase tracking-widest" style={{ color: '#9ca3af' }}>
+              <p className="text-sm font-bold uppercase tracking-widest" style={{ color: 'var(--color-subtle)' }}>
                 Contact info
               </p>
               <InfoRow icon={<Mail size={15} />} label="Email" value={contact.email} />
@@ -284,18 +283,18 @@ export default function ContactDetailPage() {
                 <Link href={`/${workspaceId}/events/${contact.event.id}`} className="flex items-start gap-3 group">
                   <div
                     className="flex items-center justify-center rounded-lg shrink-0 mt-0.5"
-                    style={{ width: 32, height: 32, backgroundColor: '#f3f4f6' }}
+                    style={{ width: 32, height: 32, backgroundColor: 'var(--color-surface-hover)' }}
                   >
-                    <Calendar size={15} style={{ color: '#6b7280' }} />
+                    <Calendar size={15} style={{ color: 'var(--color-muted)' }} />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-medium uppercase tracking-wide mb-0.5" style={{ color: '#9ca3af' }}>
+                    <p className="text-sm font-medium uppercase tracking-wide mb-0.5" style={{ color: 'var(--color-subtle)' }}>
                       Event
                     </p>
-                    <p className="text-sm font-medium truncate group-hover:underline" style={{ color: '#111827' }}>
+                    <p className="text-sm font-medium truncate group-hover:underline" style={{ color: 'var(--color-heading)' }}>
                       {contact.event.name}
                     </p>
-                    <p className="text-xs" style={{ color: '#9ca3af' }}>
+                    <p className="text-sm" style={{ color: 'var(--color-subtle)' }}>
                       {new Date(contact.event.date).toLocaleDateString('en-GB', {
                         day: 'numeric', month: 'short', year: 'numeric',
                       })} · {contact.event.time}
@@ -309,9 +308,9 @@ export default function ContactDetailPage() {
 
             <div
               className="bg-white rounded-2xl p-6 flex flex-col gap-5"
-              style={{ border: '1px solid #f0f0f0' }}
+              style={{ border: '1px solid var(--color-border-card)' }}
             >
-              <p className="text-xs font-bold uppercase tracking-widest" style={{ color: '#9ca3af' }}>
+              <p className="text-sm font-bold uppercase tracking-widest" style={{ color: 'var(--color-subtle)' }}>
                 Address
               </p>
               {hasAddress ? (
@@ -326,8 +325,8 @@ export default function ContactDetailPage() {
                 </>
               ) : (
                 <div className="flex flex-col items-center justify-center flex-1 py-6">
-                  <MapPin size={28} color="#e5e7eb" />
-                  <p className="text-xs mt-2" style={{ color: '#d1d5db' }}>
+                  <MapPin size={28} className="text-border" />
+                  <p className="text-sm mt-2" style={{ color: 'var(--color-subtle)' }}>
                     No address on file
                   </p>
                 </div>
@@ -337,50 +336,50 @@ export default function ContactDetailPage() {
 
           <div
             className="bg-white rounded-2xl px-5 py-5 sm:px-6"
-            style={{ border: '1px solid #f0f0f0' }}
+            style={{ border: '1px solid var(--color-border-card)' }}
           >
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8">
               <div className="flex items-center gap-2.5">
                 <div
                   className="flex items-center justify-center rounded-lg shrink-0"
-                  style={{ width: 32, height: 32, backgroundColor: '#f3f4f6' }}
+                  style={{ width: 32, height: 32, backgroundColor: 'var(--color-surface-hover)' }}
                 >
-                  <Calendar size={14} color="#6b7280" />
+                  <Calendar size={14} className="text-muted-foreground" />
                 </div>
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>
+                  <p className="text-sm font-medium uppercase tracking-wide" style={{ color: 'var(--color-subtle)' }}>
                     Added
                   </p>
-                  <p className="text-sm font-semibold text-gray-700">
+                  <p className="text-sm font-semibold text-body">
                     {new Date(contact.createdAt).toLocaleDateString('en-GB', {
                       day: 'numeric', month: 'short', year: 'numeric',
                     })}
-                    <span className="font-normal ml-1.5" style={{ color: '#9ca3af' }}>
+                    <span className="font-normal ml-1.5" style={{ color: 'var(--color-subtle)' }}>
                       ({timeAgo(contact.createdAt)})
                     </span>
                   </p>
                 </div>
               </div>
 
-              <div className="hidden sm:block h-8 w-px" style={{ backgroundColor: '#f0f0f0' }} />
-              <div className="block sm:hidden h-px w-full" style={{ backgroundColor: '#f3f4f6' }} />
+              <div className="hidden sm:block h-8 w-px" style={{ backgroundColor: 'var(--color-border-card)' }} />
+              <div className="block sm:hidden h-px w-full" style={{ backgroundColor: 'var(--color-surface-hover)' }} />
 
               <div className="flex items-center gap-2.5">
                 <div
                   className="flex items-center justify-center rounded-lg shrink-0"
-                  style={{ width: 32, height: 32, backgroundColor: '#f3f4f6' }}
+                  style={{ width: 32, height: 32, backgroundColor: 'var(--color-surface-hover)' }}
                 >
-                  <Calendar size={14} color="#6b7280" />
+                  <Calendar size={14} className="text-muted-foreground" />
                 </div>
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wide" style={{ color: '#9ca3af' }}>
+                  <p className="text-sm font-medium uppercase tracking-wide" style={{ color: 'var(--color-subtle)' }}>
                     Last updated
                   </p>
-                  <p className="text-sm font-semibold text-gray-700">
+                  <p className="text-sm font-semibold text-body">
                     {new Date(contact.updatedAt).toLocaleDateString('en-GB', {
                       day: 'numeric', month: 'short', year: 'numeric',
                     })}
-                    <span className="font-normal ml-1.5" style={{ color: '#9ca3af' }}>
+                    <span className="font-normal ml-1.5" style={{ color: 'var(--color-subtle)' }}>
                       ({timeAgo(contact.updatedAt)})
                     </span>
                   </p>
@@ -388,7 +387,7 @@ export default function ContactDetailPage() {
               </div>
 
               <div className="sm:ml-auto">
-                <p className="text-xs" style={{ color: '#d1d5db' }}>
+                <p className="text-sm" style={{ color: 'var(--color-subtle)' }}>
                   ID: {contact.id.slice(0, 8)}…
                 </p>
               </div>

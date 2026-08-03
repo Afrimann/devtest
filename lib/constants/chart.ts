@@ -10,6 +10,8 @@ export const CHART_COLORS = {
   primaryStroke: '#1a6b3c',
   /** Secondary series (e.g. the via-QR slice of a total). */
   accent: '#14b8a6',
+  /** Warm secondary series (e.g. per-member bars in the event report). */
+  warm: '#d97706',
   /** var(--color-border-subtle) — gridlines. */
   grid: '#f3f4f6',
   /** var(--color-subtle) — axis ticks. */

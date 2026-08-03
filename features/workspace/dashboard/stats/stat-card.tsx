@@ -15,17 +15,17 @@ export function StatCard({ stat }: StatCardProps) {
 
   return (
     <motion.div
-      whileHover={{ y: -2, borderColor: "#e2e2e2" }}
+      whileHover={{ y: -2, borderColor: "var(--color-border)" }}
       whileTap={{ scale: 0.98 }}
       transition={{ type: "spring", stiffness: 400, damping: 25 }}
       className="rounded-lg border bg-white p-4 sm:p-5"
-      style={{ borderColor: "#F0F0F0" }}
+      style={{ borderColor: "var(--color-border-card)" }}
       role="group"
       aria-label={`${stat.label}: ${stat.value}, ${stat.subtext}`}
     >
       <div className="flex items-start justify-between">
         <p
-          className="font-semibold uppercase leading-tight text-gray-500"
+          className="font-semibold uppercase leading-tight text-muted-foreground"
           style={{ fontSize: 8, letterSpacing: "0.06em" }}
         >
           {stat.label}
@@ -40,11 +40,11 @@ export function StatCard({ stat }: StatCardProps) {
         </div>
       </div>
 
-      <p className="mb-1 font-bold leading-none text-gray-900" style={{ fontSize: 28 }}>
+      <p className="mb-1 font-bold leading-none text-heading text-2xl">
         {stat.value}
       </p>
 
-      <p className="font-medium" style={{ fontSize: 13, color: palette.textColor }}>
+      <p className="font-medium" style={{ fontSize: 'var(--font-size-sm)', color: palette.textColor }}>
         {stat.subtext}
       </p>
     </motion.div>

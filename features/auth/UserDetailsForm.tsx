@@ -65,10 +65,10 @@ export default function UserDetailsForm({ setAuthStep }: UserDetailsFormProps) {
           initial="hidden"
           animate="visible"
         >
-          <h1 className="text-2xl font-semibold text-gray-900">
+          <h1 className="text-2xl font-semibold text-heading">
             Fill in your details
           </h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-muted-foreground">
             Just a few more things to set up your workspace.
           </p>
         </motion.div>
@@ -83,7 +83,7 @@ export default function UserDetailsForm({ setAuthStep }: UserDetailsFormProps) {
           {/* API error */}
           {userDetails.error && (
             <motion.p
-              className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
+              className="text-sm text-destructive bg-destructive-muted border border-destructive-ring rounded-lg px-3 py-2"
               variants={itemVariants}
             >
               {userDetails.error instanceof HttpError
@@ -142,8 +142,8 @@ export default function UserDetailsForm({ setAuthStep }: UserDetailsFormProps) {
                   onClick={() => setAccountType(type)}
                   className={`py-2.5 rounded-xl text-sm font-semibold transition-all duration-150
                     ${accountType === type
-                      ? "bg-[#1A7A3C] text-white shadow-sm"
-                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                      ? "bg-primary text-white shadow-sm"
+                      : "bg-surface-hover text-muted-foreground hover:bg-border"
                     }`}
                 >
                   {type}
@@ -168,7 +168,7 @@ export default function UserDetailsForm({ setAuthStep }: UserDetailsFormProps) {
 
         {/* Footer */}
         <motion.p
-          className="mt-6 text-center text-sm text-gray-500"
+          className="mt-6 text-center text-sm text-muted-foreground"
           variants={itemVariants}
           initial="hidden"
           animate="visible"
@@ -176,7 +176,7 @@ export default function UserDetailsForm({ setAuthStep }: UserDetailsFormProps) {
           Need to go back?{" "}
           <button
             onClick={() => setAuthStep("signup")}
-            className="text-[#2E9E52] font-semibold hover:underline focus-visible:outline-none"
+            className="text-primary-bright font-semibold hover:underline focus-visible:outline-none"
           >
             Return to sign up
           </button>

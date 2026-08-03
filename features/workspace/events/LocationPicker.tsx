@@ -194,7 +194,7 @@ export default function LocationPicker({ value, onChange }: LocationPickerProps)
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
         Location <span className="text-destructive">*</span>
       </label>
 
@@ -255,7 +255,7 @@ export default function LocationPicker({ value, onChange }: LocationPickerProps)
         </button>
       </div>
 
-      {searchError && <p className="text-xs text-destructive">{searchError}</p>}
+      {searchError && <p className="text-sm text-destructive">{searchError}</p>}
 
       <div className="rounded-xl overflow-hidden border border-border" style={{ height: 220 }}>
         <MapContainer center={center} zoom={zoom} style={{ height: '100%', width: '100%' }} scrollWheelZoom>
@@ -279,7 +279,7 @@ export default function LocationPicker({ value, onChange }: LocationPickerProps)
           )}
         </MapContainer>
       </div>
-      <p className="text-xs text-subtle">
+      <p className="text-sm text-subtle">
         Search, use your location, or click the map to drop a pin. Drag the pin to fine-tune.
       </p>
     </div>

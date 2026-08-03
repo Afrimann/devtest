@@ -72,9 +72,9 @@ export default function NotificationsTab() {
     <div className="flex flex-col gap-5">
       <div className="rounded-2xl border border-border-card overflow-hidden">
         <div className="grid grid-cols-[1fr_repeat(3,72px)] items-center gap-2 px-4 py-3 bg-surface-muted">
-          <span className="text-xs font-bold uppercase tracking-widest text-subtle">Notify me about</span>
+          <span className="text-sm font-bold uppercase tracking-widest text-subtle">Notify me about</span>
           {CHANNELS.map((c) => (
-            <span key={c.key} className="text-xs font-semibold text-muted-foreground text-center">{c.label}</span>
+            <span key={c.key} className="text-sm font-semibold text-muted-foreground text-center">{c.label}</span>
           ))}
         </div>
         {ROWS.map((row, i) => (

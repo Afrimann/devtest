@@ -47,11 +47,11 @@ export default function FaqList({ isAdmin }: { isAdmin: boolean }) {
           <button
             key={c}
             onClick={() => setCategory(c)}
-            className="rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap border transition-colors duration-150"
+            className="rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap border transition-colors duration-150"
             style={
               c === category
-                ? { backgroundColor: 'var(--color-primary)', color: '#ffffff', borderColor: 'var(--color-primary)' }
-                : { backgroundColor: '#ffffff', color: 'var(--color-body)', borderColor: 'var(--color-border)' }
+                ? { backgroundColor: 'var(--color-primary)', color: 'var(--color-surface)', borderColor: 'var(--color-primary)' }
+                : { backgroundColor: 'var(--color-surface)', color: 'var(--color-body)', borderColor: 'var(--color-border)' }
             }
           >
             {c}

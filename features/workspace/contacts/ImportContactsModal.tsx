@@ -118,11 +118,11 @@ export default function ImportContactsModal({ open, onOpenChange }: ImportContac
 
           <div className="rounded-xl border border-border bg-surface-muted px-3 py-2.5 flex flex-col gap-2">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Required columns</p>
+              <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Required columns</p>
               <p className="text-sm text-body mt-0.5">{REQUIRED_HEADERS_LABEL}</p>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Optional columns</p>
+              <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Optional columns</p>
               <p className="text-sm text-body mt-0.5">{OPTIONAL_HEADERS_LABEL}</p>
             </div>
           </div>
@@ -130,8 +130,8 @@ export default function ImportContactsModal({ open, onOpenChange }: ImportContac
           <label
             className="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed cursor-pointer transition-colors duration-150 px-4 py-8 text-center"
             style={{
-              borderColor: headerError ? '#fca5a5' : '#e5e7eb',
-              backgroundColor: headerError ? '#fef2f2' : '#fafafa',
+              borderColor: headerError ? 'var(--color-destructive-ring)' : 'var(--color-border)',
+              backgroundColor: headerError ? 'var(--color-destructive-muted)' : 'var(--color-surface-muted)',
             }}
           >
             <input
@@ -150,23 +150,23 @@ export default function ImportContactsModal({ open, onOpenChange }: ImportContac
               {file ? file.name : 'Click to choose a CSV file'}
             </p>
             {!file && (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 Must include {REQUIRED_HEADERS_LABEL} columns
               </p>
             )}
           </label>
 
-          {reading && <p className="text-xs text-muted-foreground">Checking file…</p>}
+          {reading && <p className="text-sm text-muted-foreground">Checking file…</p>}
 
           {headerError && (
-            <div className="flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm" style={{ backgroundColor: '#fef2f2', color: '#b91c1c' }}>
+            <div className="flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm" style={{ backgroundColor: 'var(--color-destructive-muted)', color: 'var(--color-destructive)' }}>
               <AlertCircle size={16} className="shrink-0 mt-0.5" />
               <span>{headerError}</span>
             </div>
           )}
 
           {!headerError && !reading && file && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {contacts.length} contact{contacts.length !== 1 ? 's' : ''} detected. Rows missing optional fields will still be imported.
             </p>
           )}

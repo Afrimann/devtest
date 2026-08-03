@@ -209,13 +209,13 @@ export default function ContactsPage() {
     <div className="p-4 md:p-6 flex flex-col gap-5">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="font-bold" style={{ fontSize: 22, color: '#111827' }}>
+          <h1 className="font-bold text-2xl text-heading">
             Contacts
           </h1>
           {statsLoading ? (
             <Skeleton className="mt-1 h-3.5 w-56" />
           ) : (
-            <p style={{ fontSize: 13, color: '#6b7280', marginTop: 2 }}>
+            <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-muted)', marginTop: 2 }}>
               {`${allContacts.length} contact${allContacts.length !== 1 ? 's' : ''} in ${workspaceName} workspace`}
             </p>
           )}
@@ -224,8 +224,8 @@ export default function ContactsPage() {
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={handleExportAll}
-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-[12px] font-semibold border transition-colors duration-150 hover:bg-gray-50"
-            style={{ color: '#444444', borderColor: '#e5e7eb', backgroundColor: '#ffffff' }}
+            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold border transition-colors duration-150 hover:bg-muted"
+            style={{ color: 'var(--color-body)', borderColor: 'var(--color-border)', backgroundColor: 'var(--color-surface)' }}
           >
             <Download size={13} />
             <span className="hidden sm:inline">Export</span>
@@ -233,8 +233,8 @@ export default function ContactsPage() {
           {canCreate && (
             <button
               onClick={() => setShowImportModal(true)}
-              className="flex items-center gap-2 rounded-lg px-3 py-2 text-[12px] font-semibold border transition-colors duration-150 hover:bg-gray-50"
-              style={{ color: '#444444', borderColor: '#e5e7eb', backgroundColor: '#ffffff' }}
+              className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold border transition-colors duration-150 hover:bg-muted"
+              style={{ color: 'var(--color-body)', borderColor: 'var(--color-border)', backgroundColor: 'var(--color-surface)' }}
             >
               <Upload size={13} />
               <span className="hidden sm:inline">Import</span>
@@ -246,9 +246,9 @@ export default function ContactsPage() {
                 <button
                   data-testid="create-contact-btn"
                   className="flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold text-white transition-all duration-150"
-                  style={{ backgroundColor: '#1A7A3C' }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#155c2d')}
-                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#1A7A3C')}
+                  style={{ backgroundColor: 'var(--color-primary)' }}
+                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-primary-dark)')}
+                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-primary)')}
                 >
                   <Plus size={15} strokeWidth={2.5} />
                   <span>New Contact</span>

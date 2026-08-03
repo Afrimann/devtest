@@ -22,32 +22,32 @@ function EventSkeleton() {
   return (
     <div className="animate-pulse flex flex-col gap-5">
       {/* Hero card skeleton */}
-      <div className="rounded-2xl bg-white overflow-hidden" style={{ border: '1px solid #f0f0f0' }}>
-        <div className="h-48 bg-gray-100" />
+      <div className="rounded-2xl bg-white overflow-hidden" style={{ border: '1px solid var(--color-border-card)' }}>
+        <div className="h-48 bg-surface-hover" />
         <div className="p-6 sm:p-8 flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <div className="h-7 w-56 rounded-lg bg-gray-100" />
-            <div className="h-4 w-80 rounded-lg bg-gray-100" />
+            <div className="h-7 w-56 rounded-lg bg-surface-hover" />
+            <div className="h-4 w-80 rounded-lg bg-surface-hover" />
           </div>
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-6">
-            <div className="h-4 w-32 rounded bg-gray-100" />
-            <div className="h-4 w-24 rounded bg-gray-100" />
-            <div className="h-4 w-44 rounded bg-gray-100" />
+            <div className="h-4 w-32 rounded bg-surface-hover" />
+            <div className="h-4 w-24 rounded bg-surface-hover" />
+            <div className="h-4 w-44 rounded bg-surface-hover" />
           </div>
         </div>
       </div>
 
       {/* Report skeleton */}
-      <div className="rounded-2xl bg-white p-5 sm:p-6 flex flex-col gap-5" style={{ border: '1px solid #f0f0f0' }}>
-        <div className="h-3 w-16 rounded bg-gray-100" />
+      <div className="rounded-2xl bg-white p-5 sm:p-6 flex flex-col gap-5" style={{ border: '1px solid var(--color-border-card)' }}>
+        <div className="h-3 w-16 rounded bg-surface-hover" />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="rounded-xl bg-gray-50 p-4 h-16" />
+            <div key={i} className="rounded-xl bg-muted p-4 h-16" />
           ))}
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <div className="rounded bg-gray-50 h-[180px]" />
-          <div className="rounded bg-gray-50 h-[180px]" />
+          <div className="rounded bg-muted h-[180px]" />
+          <div className="rounded bg-muted h-[180px]" />
         </div>
       </div>
     </div>
@@ -144,7 +144,7 @@ export default function EventDetailPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
           >
-            <div className="rounded-2xl bg-white overflow-hidden" style={{ border: '1px solid #f0f0f0' }}>
+            <div className="rounded-2xl bg-white overflow-hidden" style={{ border: '1px solid var(--color-border-card)' }}>
               {event.imageUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={event.imageUrl} alt={`${event.name} flyer`} className="w-full h-48 object-cover" />
@@ -161,8 +161,8 @@ export default function EventDetailPage() {
                     <span className="font-medium text-heading">{formatEventDate(event.date)}</span>
                     {getEventStatus(event) === 'today' && (
                       <span
-                        className="rounded-full px-2 py-0.5 text-xs font-semibold"
-                        style={{ backgroundColor: '#fef3c7', color: '#92400e' }}
+                        className="rounded-full px-2 py-0.5 text-sm font-semibold"
+                        style={{ backgroundColor: 'var(--color-warning-muted)', color: 'var(--color-warning-text)' }}
                       >
                         Today
                       </span>

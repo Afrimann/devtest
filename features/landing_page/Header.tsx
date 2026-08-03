@@ -28,8 +28,8 @@ export default function Header() {
     <header
       className={`sticky top-0 z-50 transition-all duration-300 ${
         scrolled
-          ? "bg-white/95 backdrop-blur-md border-b border-gray-200/60 shadow-sm"
-          : "bg-white border-b border-gray-100"
+          ? "bg-white/95 backdrop-blur-md border-b border-border/60 shadow-sm"
+          : "bg-white border-b border-border-subtle"
       }`}
     >
       <nav
@@ -43,11 +43,11 @@ export default function Header() {
             className="flex items-center gap-2 group"
             aria-label="HarvestTrack home"
           >
-            <div className="w-7 h-7 rounded-lg bg-[#1A7A3C] flex items-center justify-center shrink-0 group-hover:bg-[#155c2d] transition-colors duration-200">
+            <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center shrink-0 group-hover:bg-primary-dark transition-colors duration-200">
               <Leaf className="w-3.5 h-3.5 text-white" strokeWidth={2.5} />
             </div>
-            <span className="text-[15px] font-extrabold tracking-tight text-gray-900">
-              Harvest<span className="text-[#2E9E52]">Track</span>
+            <span className="text-base font-extrabold tracking-tight text-heading">
+              Harvest<span className="text-primary-bright">Track</span>
             </span>
           </Link>
 
@@ -57,12 +57,12 @@ export default function Header() {
               <Link
                 key={link.name}
                 href={link.href}
-                className="relative px-3.5 py-2 text-sm text-gray-600 font-medium hover:text-gray-900 transition-colors duration-200 group"
+                className="relative px-3.5 py-2 text-sm text-muted-foreground font-medium hover:text-heading transition-colors duration-200 group"
               >
                 {link.name}
                 {/* Underline slide-in on hover */}
                 <span
-                  className="absolute bottom-1.5 left-3.5 right-3.5 h-px bg-[#1A7A3C] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-200"
+                  className="absolute bottom-1.5 left-3.5 right-3.5 h-px bg-primary origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-200"
                   aria-hidden="true"
                 />
               </Link>
@@ -73,17 +73,17 @@ export default function Header() {
           <div className="hidden md:flex items-center gap-2">
             <Link
               href="/auth"
-              className="px-3.5 py-2 text-sm text-gray-600 font-medium rounded-lg hover:text-gray-900 hover:bg-gray-50 transition-all duration-200
-                         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E9E52] focus-visible:ring-offset-2"
+              className="px-3.5 py-2 text-sm text-muted-foreground font-medium rounded-lg hover:text-heading hover:bg-muted transition-all duration-200
+                         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright focus-visible:ring-offset-2"
             >
               Sign in
             </Link>
             {isAuthenticated && (
               <Link
                 href="/auth/select-workspace"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-[#1A7A3C] text-white text-sm font-semibold rounded-lg
-                           hover:bg-[#155c2d] hover:shadow-md hover:shadow-green-500/20
-                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E9E52] focus-visible:ring-offset-2
+                className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg
+                           hover:bg-primary-dark hover:shadow-md hover:shadow-green-500/20
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright focus-visible:ring-offset-2
                            transition-all duration-200"
               >
                 Open dashboard
@@ -98,8 +98,8 @@ export default function Header() {
             aria-expanded={isOpen}
             aria-controls="mobile-menu"
             aria-label={isOpen ? "Close menu" : "Open menu"}
-            className="md:hidden p-2 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors duration-200
-                       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E9E52]"
+            className="md:hidden p-2 rounded-lg text-muted-foreground hover:text-heading hover:bg-surface-hover transition-colors duration-200
+                       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright"
           >
             {isOpen ? (
               <X className="w-5 h-5" aria-hidden="true" />
@@ -120,7 +120,7 @@ export default function Header() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.22, ease: "easeInOut" }}
-            className="md:hidden overflow-hidden border-t border-gray-100"
+            className="md:hidden overflow-hidden border-t border-border-subtle"
           >
             <div className="px-4 py-3 space-y-0.5">
               {NAV_LINKS.map((link) => (
@@ -128,17 +128,17 @@ export default function Header() {
                   key={link.name}
                   href={link.href}
                   onClick={() => setIsOpen(false)}
-                  className="flex items-center px-3 py-2.5 text-sm text-gray-700 font-medium rounded-lg hover:text-gray-900 hover:bg-gray-50 transition-colors duration-200"
+                  className="flex items-center px-3 py-2.5 text-sm text-body font-medium rounded-lg hover:text-heading hover:bg-muted transition-colors duration-200"
                 >
                   {link.name}
                 </Link>
               ))}
 
-              <div className="pt-3 mt-2 border-t border-gray-100 space-y-1.5">
+              <div className="pt-3 mt-2 border-t border-border-subtle space-y-1.5">
                 <Link
                   href="/auth"
                   onClick={() => setIsOpen(false)}
-                  className="flex items-center px-3 py-2.5 text-sm text-gray-700 font-medium rounded-lg hover:text-gray-900 hover:bg-gray-50 transition-colors duration-200"
+                  className="flex items-center px-3 py-2.5 text-sm text-body font-medium rounded-lg hover:text-heading hover:bg-muted transition-colors duration-200"
                 >
                   Sign in
                 </Link>
@@ -146,7 +146,7 @@ export default function Header() {
                   <Link
                     href="/auth/select-workspace"
                     onClick={() => setIsOpen(false)}
-                    className="flex items-center justify-center gap-2 px-3 py-2.5 bg-[#1A7A3C] text-white text-sm font-semibold rounded-lg hover:bg-[#155c2d] transition-colors duration-200"
+                    className="flex items-center justify-center gap-2 px-3 py-2.5 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-dark transition-colors duration-200"
                   >
                     Open dashboard
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

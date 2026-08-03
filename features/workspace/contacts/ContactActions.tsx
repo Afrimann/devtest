@@ -82,8 +82,8 @@ export function ContactActions({ contact, canUpdate = true, canDelete = true }: 
         left: pos.left,
         width: 176,
         zIndex: 9999,
-        backgroundColor: '#ffffff',
-        border: '1px solid #e5e7eb',
+        backgroundColor: 'var(--color-surface)',
+        border: '1px solid var(--color-border)',
         borderRadius: 12,
         boxShadow: '0 8px 24px rgba(0,0,0,0.10), 0 2px 6px rgba(0,0,0,0.06)',
         overflow: 'hidden',
@@ -91,26 +91,26 @@ export function ContactActions({ contact, canUpdate = true, canDelete = true }: 
     >
       {confirmDelete ? (
         <div className="p-3.5">
-          <p className="text-xs leading-relaxed mb-3" style={{ color: '#374151' }}>
+          <p className="text-sm leading-relaxed mb-3" style={{ color: 'var(--color-body)' }}>
             Delete <strong>{displayName}</strong>? This cannot be undone.
           </p>
           <div className="flex gap-2">
             <button
               onClick={() => setConfirmDelete(false)}
-              className="flex-1 rounded-lg py-1.5 text-xs font-semibold transition-colors duration-150"
-              style={{ backgroundColor: '#f3f4f6', color: '#374151' }}
-              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#e5e7eb')}
-              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#f3f4f6')}
+              className="flex-1 rounded-lg py-1.5 text-sm font-semibold transition-colors duration-150"
+              style={{ backgroundColor: 'var(--color-surface-hover)', color: 'var(--color-body)' }}
+              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-border)')}
+              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-surface-hover)')}
             >
               Cancel
             </button>
             <button
               onClick={handleDelete}
               disabled={deleteContact.isPending}
-              className="flex-1 rounded-lg py-1.5 text-xs font-semibold text-white transition-colors duration-150 disabled:opacity-60"
-              style={{ backgroundColor: '#ef4444' }}
-              onMouseEnter={(e) => { if (!deleteContact.isPending) e.currentTarget.style.backgroundColor = '#dc2626' }}
-              onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#ef4444' }}
+              className="flex-1 rounded-lg py-1.5 text-sm font-semibold text-white transition-colors duration-150 disabled:opacity-60"
+              style={{ backgroundColor: 'var(--color-destructive)' }}
+              onMouseEnter={(e) => { if (!deleteContact.isPending) e.currentTarget.style.backgroundColor = 'var(--color-destructive)' }}
+              onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'var(--color-destructive)' }}
             >
               {deleteContact.isPending ? '…' : 'Delete'}
             </button>
@@ -132,7 +132,7 @@ export function ContactActions({ contact, canUpdate = true, canDelete = true }: 
           )}
           {canDelete && (
             <>
-              <div style={{ height: 1, backgroundColor: '#f3f4f6', margin: '2px 8px' }} />
+              <div style={{ height: 1, backgroundColor: 'var(--color-surface-hover)', margin: '2px 8px' }} />
               <MenuItem
                 icon={<Trash2 size={14} />}
                 label="Delete contact"
@@ -152,8 +152,8 @@ export function ContactActions({ contact, canUpdate = true, canDelete = true }: 
         ref={btnRef}
         onClick={openMenu}
         className="flex items-center justify-center rounded-lg transition-colors duration-150"
-        style={{ width: 32, height: 32, color: '#9ca3af' }}
-        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f3f4f6')}
+        style={{ width: 32, height: 32, color: 'var(--color-subtle)' }}
+        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-surface-hover)')}
         onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
         aria-label="Contact actions"
       >
@@ -180,8 +180,8 @@ function MenuItem({
     <button
       onClick={onClick}
       className="w-full flex items-center gap-2.5 px-3 py-2 text-sm transition-colors duration-150"
-      style={{ color: danger ? '#ef4444' : '#374151' }}
-      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = danger ? '#fef2f2' : '#f9fafb')}
+      style={{ color: danger ? 'var(--color-destructive)' : 'var(--color-body)' }}
+      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = danger ? 'var(--color-destructive-muted)' : 'var(--color-surface-muted)')}
       onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
     >
       {icon}

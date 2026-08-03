@@ -97,7 +97,7 @@ export default function QrCodePage() {
       )}
 
       <div className="flex flex-col items-center gap-2 max-w-xs text-center">
-        <div className="flex items-center gap-2 text-heading font-bold" style={{ fontSize: 18 }}>
+        <div className="flex items-center gap-2 text-heading font-bold" style={{ fontSize: 'var(--font-size-lg)' }}>
           <ScanLine size={20} className="text-primary" />
           Scan to register
         </div>

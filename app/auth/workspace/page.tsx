@@ -54,26 +54,26 @@ export default function WorkspacePage() {
           {/* Step indicator */}
           <div className="flex items-center gap-2 mb-6">
             <span
-              className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white"
-              style={{ backgroundColor: "#1A7A3C" }}
+              className="w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold text-white"
+              style={{ backgroundColor: "var(--color-primary)" }}
             >
               ✓
             </span>
-            <div className="flex-1 h-1 rounded-full" style={{ backgroundColor: "#e8f5ee" }}>
-              <div className="h-full w-full rounded-full" style={{ backgroundColor: "#1A7A3C" }} />
+            <div className="flex-1 h-1 rounded-full" style={{ backgroundColor: "var(--color-success-muted)" }}>
+              <div className="h-full w-full rounded-full" style={{ backgroundColor: "var(--color-primary)" }} />
             </div>
             <span
-              className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white"
-              style={{ backgroundColor: "#1A7A3C" }}
+              className="w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold text-white"
+              style={{ backgroundColor: "var(--color-primary)" }}
             >
               ✓
             </span>
-            <div className="flex-1 h-1 rounded-full" style={{ backgroundColor: "#e8f5ee" }}>
-              <div className="h-full w-full rounded-full" style={{ backgroundColor: "#1A7A3C" }} />
+            <div className="flex-1 h-1 rounded-full" style={{ backgroundColor: "var(--color-success-muted)" }}>
+              <div className="h-full w-full rounded-full" style={{ backgroundColor: "var(--color-primary)" }} />
             </div>
             <span
-              className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white"
-              style={{ backgroundColor: "#1A7A3C" }}
+              className="w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold text-white"
+              style={{ backgroundColor: "var(--color-primary)" }}
             >
               3
             </span>
@@ -85,10 +85,10 @@ export default function WorkspacePage() {
             animate="visible"
             className="mb-6"
           >
-            <h1 className="text-2xl font-semibold text-gray-900">
+            <h1 className="text-2xl font-semibold text-heading">
               Name your workspace
             </h1>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-muted-foreground">
               This is how your workspace will appear to your team.
             </p>
           </motion.div>
@@ -127,11 +127,11 @@ export default function WorkspacePage() {
             </motion.button>
           </motion.form>
 
-          <p className="mt-5 text-center text-sm text-gray-400">
+          <p className="mt-5 text-center text-sm text-subtle">
             Need to go back?{" "}
             <button
               onClick={() => router.push("/auth/details")}
-              className="text-[#2E9E52] font-semibold hover:underline"
+              className="text-primary-bright font-semibold hover:underline"
             >
               Previous step
             </button>

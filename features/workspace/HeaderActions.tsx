@@ -30,7 +30,7 @@ export default function HeaderActions() {
       >
         <Avatar style={{ width: 30, height: 30 }}>
           <AvatarImage src={user?.image ?? undefined} alt={user?.username ?? "User"} />
-          <AvatarFallback className="text-primary bg-success-muted" style={{ fontSize: 11 }}>
+          <AvatarFallback className="text-primary bg-success-muted" style={{ fontSize: 'var(--font-size-sm)' }}>
             {initials}
           </AvatarFallback>
         </Avatar>

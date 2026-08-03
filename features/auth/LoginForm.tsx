@@ -77,10 +77,10 @@ function LoginFormInner() {
           initial="hidden"
           animate="visible"
         >
-          <h1 className="text-2xl font-semibold text-gray-900">
+          <h1 className="text-2xl font-semibold text-heading">
             Log in to your account
           </h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-muted-foreground">
             Welcome back — please enter your details.
           </p>
         </motion.div>
@@ -99,7 +99,7 @@ function LoginFormInner() {
           {(login.error || oauthError) && (
             <motion.p
               role="alert"
-              className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
+              className="text-sm text-destructive bg-destructive-muted border border-destructive-ring rounded-lg px-3 py-2"
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
             >
@@ -130,7 +130,7 @@ function LoginFormInner() {
               className="h-12"
             />
             {fieldErrors.email && (
-              <p id="login-email-error" role="alert" className="text-xs text-red-600">
+              <p id="login-email-error" role="alert" className="text-sm text-destructive">
                 {fieldErrors.email}
               </p>
             )}
@@ -145,7 +145,7 @@ function LoginFormInner() {
               <button
                 type="button"
                 onClick={() => router.push("/auth/forgot-password")}
-                className="text-xs text-[#2E9E52] font-medium hover:underline focus-visible:outline-none"
+                className="text-sm text-primary-bright font-medium hover:underline focus-visible:outline-none"
               >
                 Forgot password?
               </button>
@@ -168,14 +168,14 @@ function LoginFormInner() {
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#2E9E52] focus-visible:outline-none"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-subtle hover:text-primary-bright focus-visible:outline-none"
                 tabIndex={-1}
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
             {fieldErrors.password && (
-              <p id="login-password-error" role="alert" className="text-xs text-red-600">
+              <p id="login-password-error" role="alert" className="text-sm text-destructive">
                 {fieldErrors.password}
               </p>
             )}
@@ -200,7 +200,7 @@ function LoginFormInner() {
 
         {/* Footer */}
         <motion.p
-          className="mt-6 text-center text-sm text-gray-500"
+          className="mt-6 text-center text-sm text-muted-foreground"
           variants={itemVariants}
           initial="hidden"
           animate="visible"
@@ -208,7 +208,7 @@ function LoginFormInner() {
           Don&apos;t have an account?{" "}
           <Link
             href="/auth/signup"
-            className="text-[#2E9E52] font-semibold hover:underline focus-visible:outline-none"
+            className="text-primary-bright font-semibold hover:underline focus-visible:outline-none"
           >
             Sign up
           </Link>

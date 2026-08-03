@@ -54,7 +54,7 @@ export default function PreferencesTab() {
       <div className="rounded-2xl border border-border-card p-5 flex flex-col gap-4">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Language</label>
+            <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Language</label>
             <Select value={language} onValueChange={setLanguage}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -66,7 +66,7 @@ export default function PreferencesTab() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Timezone</label>
+            <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Timezone</label>
             <Select value={timezone} onValueChange={setTimezone}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -78,7 +78,7 @@ export default function PreferencesTab() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Theme</label>
+            <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Theme</label>
             <Select value={theme} onValueChange={(v) => setTheme(v as typeof theme)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -89,7 +89,7 @@ export default function PreferencesTab() {
             </Select>
           </div>
         </div>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Timezone determines when Day 3, Day 7, and Day 30 follow-up reminders fire.
         </p>
       </div>

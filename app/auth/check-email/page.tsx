@@ -40,14 +40,14 @@ function CheckEmailInner() {
       >
         <div
           className="w-20 h-20 rounded-2xl flex items-center justify-center"
-          style={{ backgroundColor: "#e8f5ee" }}
+          style={{ backgroundColor: "var(--color-success-muted)" }}
         >
           <svg
             width="44"
             height="44"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#2E9E52"
+            style={{ stroke: "var(--color-primary-bright)" }}
             strokeWidth="1.8"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -64,7 +64,7 @@ function CheckEmailInner() {
           <motion.span
             key={i}
             className="w-2 h-2 rounded-full"
-            style={{ backgroundColor: "#1A7A3C" }}
+            style={{ backgroundColor: "var(--color-primary)" }}
             animate={{ opacity: [0.3, 1, 0.3] }}
             transition={{ duration: 1.4, repeat: Infinity, delay }}
           />
@@ -72,7 +72,7 @@ function CheckEmailInner() {
       </div>
 
       <motion.h2
-        className="text-2xl font-bold text-gray-900 mb-2"
+        className="text-2xl font-bold text-heading mb-2"
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.15, duration: 0.4 }}
@@ -81,7 +81,7 @@ function CheckEmailInner() {
       </motion.h2>
 
       <motion.p
-        className="text-sm text-gray-500 mb-4"
+        className="text-sm text-muted-foreground mb-4"
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.25, duration: 0.4 }}
@@ -94,7 +94,7 @@ function CheckEmailInner() {
       {/* Email pill */}
       <motion.div
         className="inline-block px-4 py-2 rounded-xl text-sm font-semibold mb-5"
-        style={{ backgroundColor: "#e8f5ee", color: "#166534" }}
+        style={{ backgroundColor: "var(--color-success-muted)", color: "var(--color-success-text)" }}
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 0.35, duration: 0.35 }}
@@ -103,7 +103,7 @@ function CheckEmailInner() {
       </motion.div>
 
       <motion.p
-        className="text-sm text-gray-400 mb-7 leading-relaxed"
+        className="text-sm text-subtle mb-7 leading-relaxed"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.45, duration: 0.4 }}
@@ -123,14 +123,14 @@ function CheckEmailInner() {
         <button
           onClick={handleResend}
           disabled={resending || !pendingEmail}
-          className="w-full h-11 rounded-xl border border-[#2E9E52] text-[#2E9E52] text-sm font-semibold hover:bg-[#e8f5ee] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full h-11 rounded-xl border border-primary-bright text-primary-bright text-sm font-semibold hover:bg-success-muted transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {resending ? "Resending…" : isMagicLink ? "Resend magic link" : "Resend verification email"}
         </button>
 
         <button
           onClick={() => router.push(isMagicLink ? "/auth/login" : "/auth")}
-          className="text-sm text-gray-400 hover:text-gray-600 transition-colors"
+          className="text-sm text-subtle hover:text-muted-foreground transition-colors"
         >
           {isMagicLink ? "Wrong email? Go back to log in" : "Wrong email? Go back to sign up"}
         </button>
@@ -158,7 +158,7 @@ export default function CheckEmailPage() {
       <Suspense
         fallback={
           <div className="bg-white rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.1)] px-8 py-10 w-full max-w-md text-center">
-            <div className="w-14 h-14 rounded-full border-4 border-[#e8f5ee] border-t-[#2E9E52] animate-spin mx-auto mb-5" />
+            <div className="w-14 h-14 rounded-full border-4 border-success-muted border-t-primary-bright animate-spin mx-auto mb-5" />
           </div>
         }
       >

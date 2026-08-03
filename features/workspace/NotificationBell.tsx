@@ -116,7 +116,7 @@ export default function NotificationBell({
           <div>
             <p className="text-sm font-semibold text-heading">Notifications</p>
             {unreadCount > 0 && (
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-sm text-muted-foreground mt-0.5">
                 {unreadCount} unread
               </p>
             )}
@@ -126,7 +126,7 @@ export default function NotificationBell({
               type="button"
               onClick={() => markAllAsRead.mutate()}
               disabled={markAllAsRead.isPending}
-              className="text-xs font-semibold text-primary hover:text-primary-dark transition-colors disabled:opacity-50"
+              className="text-sm font-semibold text-primary hover:text-primary-dark transition-colors disabled:opacity-50"
             >
               Mark all read
             </button>
@@ -146,7 +146,7 @@ export default function NotificationBell({
             <div className="px-4 py-10 text-center">
               <Bell className="mx-auto mb-2 h-8 w-8 text-subtle" strokeWidth={1.5} />
               <p className="text-sm font-medium text-heading">No notifications yet</p>
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="text-sm text-muted-foreground mt-1">
                 You&apos;ll see updates here when something happens.
               </p>
             </div>
@@ -176,11 +176,11 @@ export default function NotificationBell({
                             {notification.title}
                           </p>
                           {notification.body && (
-                            <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
+                            <p className="text-sm text-muted-foreground mt-0.5 line-clamp-2">
                               {notification.body}
                             </p>
                           )}
-                          <p className="text-xs text-subtle mt-1">
+                          <p className="text-sm text-subtle mt-1">
                             {timeAgo(notification.createdAt)}
                           </p>
                         </div>
@@ -198,7 +198,7 @@ export default function NotificationBell({
                       <button
                         type="button"
                         onClick={() => fetchNextPage()}
-                        className="w-full py-1 text-xs font-semibold text-primary hover:text-primary-dark transition-colors"
+                        className="w-full py-1 text-sm font-semibold text-primary hover:text-primary-dark transition-colors"
                       >
                         Load more
                       </button>

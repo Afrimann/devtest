@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
  * is either a skeleton shaped like the content it replaces, or nothing —
  * never a spinner on its own and never literal "Loading…" text.
  *
- * `bg-surface-hover` (#f3f4f6) matches the gray the existing per-page
+ * `bg-surface-hover` (var(--color-surface-hover)) matches the gray the existing per-page
  * skeletons already use, so mixing this with older skeleton markup is
  * visually seamless.
  */

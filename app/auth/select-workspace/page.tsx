@@ -63,8 +63,8 @@ export default function SelectWorkspacePage() {
       >
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-semibold text-gray-900">Choose a workspace</h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <h1 className="text-2xl font-semibold text-heading">Choose a workspace</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
             Welcome back, {displayName}. Select a workspace to continue.
           </p>
         </div>
@@ -75,7 +75,7 @@ export default function SelectWorkspacePage() {
             {Array.from({ length: 2 }).map((_, i) => (
               <div
                 key={i}
-                className="w-full flex items-center gap-4 px-4 py-4 bg-white rounded-2xl border border-gray-100 shadow-sm"
+                className="w-full flex items-center gap-4 px-4 py-4 bg-white rounded-2xl border border-border-subtle shadow-sm"
               >
                 <Skeleton className="w-10 h-10 rounded-xl shrink-0" />
                 <div className="flex-1 min-w-0 flex flex-col gap-1.5">
@@ -90,10 +90,10 @@ export default function SelectWorkspacePage() {
         {/* Error */}
         {isError && (
           <div className="text-center py-8">
-            <p className="text-sm text-red-500 mb-2">Failed to load workspaces.</p>
+            <p className="text-sm text-destructive mb-2">Failed to load workspaces.</p>
             <button
               onClick={() => router.push("/auth/login")}
-              className="text-sm text-[#2E9E52] hover:underline"
+              className="text-sm text-primary-bright hover:underline"
             >
               Back to login
             </button>
@@ -107,8 +107,8 @@ export default function SelectWorkspacePage() {
               <motion.button
                 key={workspace.id}
                 onClick={() => activate(workspace)}
-                className="w-full flex items-center gap-4 px-4 py-4 bg-white rounded-2xl border border-gray-100 shadow-sm text-left
-                           hover:border-[#2E9E52]/40 hover:shadow-md transition-all duration-200"
+                className="w-full flex items-center gap-4 px-4 py-4 bg-white rounded-2xl border border-border-subtle shadow-sm text-left
+                           hover:border-primary-bright/40 hover:shadow-md transition-all duration-200"
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: i * 0.06 }}
@@ -117,17 +117,17 @@ export default function SelectWorkspacePage() {
               >
                 <div
                   className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                  style={{ backgroundColor: "#e8f5ee" }}
+                  style={{ backgroundColor: "var(--color-success-muted)" }}
                 >
-                  <Wheat size={18} color="#2E9E52" />
+                  <Wheat size={18} className="text-primary-bright" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-gray-900 text-sm truncate">{workspace.name}</p>
-                  <p className="text-xs text-gray-400 mt-0.5">
+                  <p className="font-semibold text-heading text-sm truncate">{workspace.name}</p>
+                  <p className="text-sm text-subtle mt-0.5">
                     {workspace.ownerId === user?.id ? "Owner" : "Member"}
                   </p>
                 </div>
-                <ChevronRight size={16} className="text-gray-300 shrink-0" />
+                <ChevronRight size={16} className="text-subtle shrink-0" />
               </motion.button>
             ))}
           </div>

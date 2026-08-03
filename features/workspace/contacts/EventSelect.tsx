@@ -17,7 +17,7 @@ export default function EventSelect({ value, onChange, label = 'Event' }: EventS
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
         {label} <span className="font-normal normal-case text-subtle">(optional)</span>
       </label>
       <Select value={value ?? NONE} onValueChange={(v) => onChange(v === NONE ? undefined : v)}>

@@ -18,21 +18,21 @@ export default function ComingSoon({ title, description, badge }: ComingSoonProp
           style={{
             width: 72,
             height: 72,
-            background: "linear-gradient(135deg, #e8f5ee 0%, #d1ead9 100%)",
+            background: "linear-gradient(135deg, var(--color-success-muted) 0%, var(--color-success-ring) 100%)",
           }}
         >
-          <Construction size={32} style={{ color: "#1A7A3C" }} strokeWidth={1.75} />
+          <Construction size={32} style={{ color: "var(--color-primary)" }} strokeWidth={1.75} />
         </div>
 
         {/* Badge */}
         {badge && (
           <span
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide"
-            style={{ backgroundColor: "#e8f5ee", color: "#1A7A3C" }}
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold uppercase tracking-wide"
+            style={{ backgroundColor: "var(--color-success-muted)", color: "var(--color-primary)" }}
           >
             <span
               className="inline-block rounded-full"
-              style={{ width: 6, height: 6, backgroundColor: "#1A7A3C" }}
+              style={{ width: 6, height: 6, backgroundColor: "var(--color-primary)" }}
             />
             {badge}
           </span>
@@ -40,15 +40,12 @@ export default function ComingSoon({ title, description, badge }: ComingSoonProp
 
         {/* Text */}
         <div className="flex flex-col gap-2">
-          <h1
-            className="font-bold leading-tight"
-            style={{ fontSize: 22, color: "#111827" }}
-          >
+          <h1 className="font-bold leading-tight text-2xl text-heading">
             {title}
           </h1>
           <p
             className="leading-relaxed"
-            style={{ fontSize: 14, color: "#6b7280" }}
+            style={{ fontSize: 'var(--font-size-md)', color: "var(--color-muted)" }}
           >
             {description}
           </p>
@@ -63,7 +60,7 @@ export default function ComingSoon({ title, description, badge }: ComingSoonProp
               style={{
                 width: i === 2 ? 10 : 6,
                 height: i === 2 ? 10 : 6,
-                backgroundColor: i === 2 ? "#1A7A3C" : "#d1fae5",
+                backgroundColor: i === 2 ? "var(--color-primary)" : "var(--color-success-ring)",
               }}
             />
           ))}

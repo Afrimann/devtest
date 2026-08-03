@@ -65,7 +65,7 @@ const GettingStartedTour = forwardRef<GettingStartedTourHandle>((_props, ref) =>
       continuous
       onEvent={handleEvent}
       options={{
-        primaryColor: '#1A7A3C',
+        primaryColor: 'var(--color-primary)',
         zIndex: 10000,
         showProgress: true,
         buttons: ['back', 'skip', 'primary'],

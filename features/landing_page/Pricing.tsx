@@ -45,11 +45,11 @@ function FeatureList({ items }: { items: readonly string[] }) {
       {items.map((item) => (
         <li key={item} className="flex items-center gap-3">
           <Check
-            className="w-4 h-4 text-[#2E9E52] shrink-0"
+            className="w-4 h-4 text-primary-bright shrink-0"
             strokeWidth={2.5}
             aria-hidden="true"
           />
-          <span className="text-sm text-gray-700">{item}</span>
+          <span className="text-sm text-body">{item}</span>
         </li>
       ))}
     </ul>
@@ -74,7 +74,7 @@ export default function Pricing() {
       >
         {/* Subtle background tint */}
         <div
-          className="absolute inset-0 bg-linear-to-b from-[#f7fdf9] via-white to-white pointer-events-none"
+          className="absolute inset-0 bg-linear-to-b from-surface-muted via-white to-white pointer-events-none"
           aria-hidden="true"
         />
 
@@ -87,13 +87,13 @@ export default function Pricing() {
             animate={isInView ? "visible" : "hidden"}
           >
             <motion.h2
-              className="text-3xl lg:text-[2.5rem] font-bold text-gray-900 leading-tight mb-3"
+              className="text-3xl lg:text-[2.5rem] font-bold text-heading leading-tight mb-3"
               variants={itemVariants}
             >
               Simple pricing for every ministry
             </motion.h2>
             <motion.p
-              className="text-base lg:text-[17px] text-gray-500"
+              className="text-base lg:text-lg text-muted-foreground"
               variants={itemVariants}
             >
               Start free. Upgrade when your harvest grows.
@@ -109,18 +109,18 @@ export default function Pricing() {
           >
             {/* ── Free plan ─────────────────────────────────────────────── */}
             <motion.div
-              className="relative bg-white rounded-2xl border border-gray-200 p-8 flex flex-col gap-8
+              className="relative bg-white rounded-2xl border border-border p-8 flex flex-col gap-8
                          transition-shadow duration-300 hover:shadow-lg hover:shadow-gray-200/60"
               variants={itemVariants}
             >
               <div className="space-y-3">
-                <p className="text-base font-bold text-gray-900">Free</p>
+                <p className="text-base font-bold text-heading">Free</p>
                 <div className="flex items-end gap-1.5">
-                  <span className="text-5xl font-black text-gray-900 leading-none">
+                  <span className="text-5xl font-black text-heading leading-none">
                     $0
                   </span>
                 </div>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-muted-foreground">
                   Perfect for solo evangelists &amp; small teams.
                 </p>
               </div>
@@ -129,9 +129,9 @@ export default function Pricing() {
 
               <Link
                 href="/auth"
-                className="block text-center px-6 py-3 rounded-xl border border-gray-300 text-sm font-semibold text-gray-900
-                           hover:bg-gray-50 hover:border-gray-400
-                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E9E52] focus-visible:ring-offset-2
+                className="block text-center px-6 py-3 rounded-xl border border-border text-sm font-semibold text-heading
+                           hover:bg-muted hover:border-subtle
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright focus-visible:ring-offset-2
                            transition-all duration-200"
               >
                 Start free
@@ -140,7 +140,7 @@ export default function Pricing() {
 
             {/* ── Basic plan ────────────────────────────────────────────── */}
             <motion.div
-              className="relative bg-white rounded-2xl border-2 border-[#2E9E52] p-8 flex flex-col gap-8
+              className="relative bg-white rounded-2xl border-2 border-primary-bright p-8 flex flex-col gap-8
                          transition-shadow duration-300 hover:shadow-xl hover:shadow-green-500/15"
               variants={itemVariants}
             >
@@ -149,20 +149,20 @@ export default function Pricing() {
                 className="absolute -top-3.5 left-1/2 -translate-x-1/2"
                 aria-label="Most popular plan"
               >
-                <span className="inline-flex items-center px-4 py-1.5 bg-[#1A7A3C] rounded-full text-xs font-bold text-white shadow-sm whitespace-nowrap">
+                <span className="inline-flex items-center px-4 py-1.5 bg-primary rounded-full text-sm font-bold text-white shadow-sm whitespace-nowrap">
                   Most popular
                 </span>
               </div>
 
               <div className="space-y-3">
-                <p className="text-base font-bold text-gray-900">Basic</p>
+                <p className="text-base font-bold text-heading">Basic</p>
                 <div className="flex items-end gap-1.5">
-                  <span className="text-5xl font-black text-gray-900 leading-none">
+                  <span className="text-5xl font-black text-heading leading-none">
                     $9
                   </span>
-                  <span className="text-base text-gray-400 mb-1">/mo</span>
+                  <span className="text-base text-subtle mb-1">/mo</span>
                 </div>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-muted-foreground">
                   For growing mission teams tracking real progress.
                 </p>
               </div>
@@ -171,9 +171,9 @@ export default function Pricing() {
 
               <Link
                 href="/dashboard"
-                className="block text-center px-6 py-3 rounded-xl bg-[#1A7A3C] text-white text-sm font-semibold
-                           hover:bg-[#155c2d] hover:shadow-lg hover:shadow-green-500/30
-                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E9E52] focus-visible:ring-offset-2
+                className="block text-center px-6 py-3 rounded-xl bg-primary text-white text-sm font-semibold
+                           hover:bg-primary-dark hover:shadow-lg hover:shadow-green-500/30
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright focus-visible:ring-offset-2
                            transition-all duration-200"
               >
                 Start 14-day trial
@@ -182,19 +182,19 @@ export default function Pricing() {
 
             {/* ── Pro plan ──────────────────────────────────────────────── */}
             <motion.div
-              className="relative bg-white rounded-2xl border border-gray-200 p-8 flex flex-col gap-8
+              className="relative bg-white rounded-2xl border border-border p-8 flex flex-col gap-8
                          transition-shadow duration-300 hover:shadow-lg hover:shadow-gray-200/60"
               variants={itemVariants}
             >
               <div className="space-y-3">
-                <p className="text-base font-bold text-gray-900">Pro</p>
+                <p className="text-base font-bold text-heading">Pro</p>
                 <div className="flex items-end gap-1.5">
-                  <span className="text-5xl font-black text-gray-900 leading-none">
+                  <span className="text-5xl font-black text-heading leading-none">
                     $19
                   </span>
-                  <span className="text-base text-gray-400 mb-1">/mo</span>
+                  <span className="text-base text-subtle mb-1">/mo</span>
                 </div>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-muted-foreground">
                   For active churches running outreach campaigns.
                 </p>
               </div>
@@ -203,9 +203,9 @@ export default function Pricing() {
 
               <Link
                 href="/dashboard"
-                className="block text-center px-6 py-3 rounded-xl border border-gray-300 text-sm font-semibold text-gray-900
-                           hover:bg-gray-50 hover:border-gray-400
-                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E9E52] focus-visible:ring-offset-2
+                className="block text-center px-6 py-3 rounded-xl border border-border text-sm font-semibold text-heading
+                           hover:bg-muted hover:border-subtle
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright focus-visible:ring-offset-2
                            transition-all duration-200"
               >
                 Get started

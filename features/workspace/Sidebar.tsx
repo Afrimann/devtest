@@ -133,9 +133,9 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
           >
             <div
               className="flex items-center justify-center rounded-lg shrink-0"
-              style={{ width: 32, height: 32, backgroundColor: '#1A7A3C' }}
+              style={{ width: 32, height: 32, backgroundColor: 'var(--color-primary)' }}
             >
-              <Wheat size={18} color="#ffffff" />
+              <Wheat size={18} className="text-white" />
             </div>
 
             <div
@@ -143,7 +143,7 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
               style={{ width: isOpen ? 'auto' : 0, opacity: isOpen ? 1 : 0, whiteSpace: 'nowrap' }}
             >
               <p className="text-white font-bold text-base leading-tight">HarvestTrack</p>
-              <p className="truncate" style={{ color: '#86a898', fontSize: 12 }}>
+              <p className="truncate" style={{ color: '#86a898', fontSize: 'var(--font-size-sm)' }}>
                 {workspace?.name ?? 'No workspace'}
               </p>
             </div>
@@ -151,8 +151,7 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
             {isOpen && (
               <ChevronsUpDown
                 size={14}
-                color="#86a898"
-                className="shrink-0"
+                className="shrink-0 text-subtle"
                 style={{ transform: dropdownOpen ? 'rotate(180deg)' : 'none', transition: 'transform 150ms' }}
               />
             )}
@@ -188,12 +187,12 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
                       key={ws.id}
                       onClick={() => { activate(ws); setDropdownOpen(false) }}
                       className="w-full flex items-center gap-2.5 px-3 py-2.5 transition-colors duration-150"
-                      style={{ color: isActive ? '#ffffff' : '#9fbfaf' }}
+                      style={{ color: isActive ? 'var(--color-surface)' : '#9fbfaf' }}
                       onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#253e2d')}
                       onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                     >
                       <span className="shrink-0" style={{ width: 13 }}>
-                        {isActive && <Check size={13} color="#2E9E52" />}
+                        {isActive && <Check size={13} className="text-primary-bright" />}
                       </span>
                       <span className="text-sm font-medium truncate flex-1 text-left">{ws.name}</span>
                     </button>
@@ -240,7 +239,7 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
             {isOpen && (
               <p
                 className="uppercase tracking-wider font-semibold px-3 mb-1"
-                style={{ color: '#5a7a67', fontSize: 11 }}
+                style={{ color: '#5a7a67', fontSize: 'var(--font-size-sm)' }}
               >
                 {section.title}
               </p>
@@ -257,12 +256,12 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
                   className="flex items-center gap-3 rounded-lg px-3 py-2 mb-0.5 transition-colors duration-150"
                   style={{
                     backgroundColor: isActive ? '#1e3d29' : 'transparent',
-                    color: isActive ? '#ffffff' : '#9fbfaf',
+                    color: isActive ? 'var(--color-surface)' : '#9fbfaf',
                   }}
                   onMouseEnter={(e) => {
                     if (!isActive) {
                       e.currentTarget.style.backgroundColor = '#1a3324'
-                      e.currentTarget.style.color = '#ffffff'
+                      e.currentTarget.style.color = 'var(--color-surface)'
                     }
                   }}
                   onMouseLeave={(e) => {
@@ -275,7 +274,7 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
                   <item.icon
                     size={18}
                     className="shrink-0"
-                    color={isActive ? '#2E9E52' : 'currentColor'}
+                    color={isActive ? 'var(--color-primary-bright)' : 'currentColor'}
                   />
                   <span
                     className="text-sm font-medium overflow-hidden transition-all duration-300 whitespace-nowrap"
@@ -298,7 +297,7 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
         <div className="flex items-center gap-2">
           <div
             className="flex items-center justify-center rounded-full shrink-0"
-            style={{ width: 28, height: 28, backgroundColor: '#1A7A3C' }}
+            style={{ width: 28, height: 28, backgroundColor: 'var(--color-primary)' }}
           >
             <span className="text-white font-bold" style={{ fontSize: 10 }}>F</span>
           </div>
@@ -306,8 +305,8 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
             className="overflow-hidden transition-all duration-300"
             style={{ width: isOpen ? 'auto' : 0, opacity: isOpen ? 1 : 0, whiteSpace: 'nowrap' }}
           >
-            <p className="text-white font-semibold" style={{ fontSize: 13 }}>Free plan</p>
-            <p style={{ color: '#86a898', fontSize: 11 }}>Up to 500 contacts • 30 used today</p>
+            <p className="text-white font-semibold" style={{ fontSize: 'var(--font-size-sm)' }}>Free plan</p>
+            <p style={{ color: '#86a898', fontSize: 'var(--font-size-sm)' }}>Up to 500 contacts • 30 used today</p>
           </div>
         </div>
       </div>
@@ -322,7 +321,7 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
       >
         <Avatar style={{ width: 28, height: 28 }} className="shrink-0">
           <AvatarImage src={user?.image ?? undefined} alt={user?.username ?? 'User'} />
-          <AvatarFallback className="text-white bg-[#1A7A3C]" style={{ fontSize: 10 }}>
+          <AvatarFallback className="text-white bg-primary" style={{ fontSize: 10 }}>
             {userInitials}
           </AvatarFallback>
         </Avatar>
@@ -330,7 +329,7 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
           className="overflow-hidden text-left transition-all duration-300"
           style={{ width: isOpen ? 'auto' : 0, opacity: isOpen ? 1 : 0, whiteSpace: 'nowrap' }}
         >
-          <p className="text-white font-semibold truncate" style={{ fontSize: 13, maxWidth: 160 }}>
+          <p className="text-white font-semibold truncate" style={{ fontSize: 'var(--font-size-sm)', maxWidth: 160 }}>
             {user?.username || user?.fullName || 'Your profile'}
           </p>
         </div>

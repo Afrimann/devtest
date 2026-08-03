@@ -98,7 +98,7 @@ export default function ResetPasswordStep({ setStep }: ResetPasswordStepProps) {
         {/* Error Message */}
         {displayError && (
           <motion.div
-            className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm"
+            className="p-3 bg-destructive-muted border border-destructive-ring rounded-lg text-destructive text-sm"
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
           >
@@ -110,7 +110,7 @@ export default function ResetPasswordStep({ setStep }: ResetPasswordStepProps) {
         <motion.div className="flex flex-col gap-2" variants={itemVariants}>
           <label
             htmlFor="password"
-            className="label text-sm font-medium text-[#1F2937]"
+            className="label text-sm font-medium text-heading"
           >
             New Password
           </label>
@@ -128,13 +128,13 @@ export default function ResetPasswordStep({ setStep }: ResetPasswordStepProps) {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#2E9E52] focus-visible:outline-none"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary-bright focus-visible:outline-none"
               tabIndex={-1}
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
-          <span className="text-xs text-[#6B7280]">
+          <span className="text-sm text-muted-foreground">
             Must be at least 8 characters
           </span>
         </motion.div>
@@ -143,7 +143,7 @@ export default function ResetPasswordStep({ setStep }: ResetPasswordStepProps) {
         <motion.div className="flex flex-col gap-2" variants={itemVariants}>
           <label
             htmlFor="confirmPassword"
-            className="label text-sm font-medium text-[#1F2937]"
+            className="label text-sm font-medium text-heading"
           >
             Confirm Password
           </label>
@@ -161,7 +161,7 @@ export default function ResetPasswordStep({ setStep }: ResetPasswordStepProps) {
             <button
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#2E9E52] focus-visible:outline-none"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary-bright focus-visible:outline-none"
               tabIndex={-1}
             >
               {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -169,7 +169,7 @@ export default function ResetPasswordStep({ setStep }: ResetPasswordStepProps) {
           </div>
           {passwordsMatch && (
             <motion.span
-              className="text-xs text-[#2E9E52]"
+              className="text-sm text-primary-bright"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
             >
@@ -182,7 +182,7 @@ export default function ResetPasswordStep({ setStep }: ResetPasswordStepProps) {
         <motion.button
           type="submit"
           disabled={!passwordsMatch || resetPassword.isPending}
-          className="mt-4 h-12 bg-[#1A7A3C] text-white rounded-lg font-semibold hover:bg-[#155c2d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="mt-4 h-12 bg-primary text-white rounded-lg font-semibold hover:bg-primary-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           variants={itemVariants}
         >
           {resetPassword.isPending && <Loader2 size={16} className="animate-spin" />}
@@ -194,7 +194,7 @@ export default function ResetPasswordStep({ setStep }: ResetPasswordStepProps) {
           <button
             type="button"
             onClick={() => setStep(2)}
-            className="text-[#2E9E52] font-semibold hover:underline"
+            className="text-primary-bright font-semibold hover:underline"
           >
             Back
           </button>

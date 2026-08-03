@@ -92,24 +92,24 @@ function NavGroup({ section, delay, router }: { section: NavSection; delay: numb
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay }}
     >
-      <p className="px-1 mb-1.5 text-xs font-semibold uppercase tracking-wider" style={{ color: '#9ca3af' }}>
+      <p className="px-1 mb-1.5 text-sm font-semibold uppercase tracking-wider" style={{ color: 'var(--color-subtle)' }}>
         {section.title}
       </p>
-      <div className="bg-white rounded-2xl overflow-hidden" style={{ border: '1px solid #f0f0f0' }}>
+      <div className="bg-white rounded-2xl overflow-hidden" style={{ border: '1px solid var(--color-border-card)' }}>
         {section.items.map((item, i) => (
           <button
             key={item.label}
             onClick={() => router.push(item.href)}
             className="w-full flex items-center gap-3 px-5 py-4 transition-colors duration-150"
-            style={{ borderBottom: i < section.items.length - 1 ? '1px solid #f9fafb' : 'none' }}
-            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f9fafb')}
+            style={{ borderBottom: i < section.items.length - 1 ? '1px solid var(--color-surface-muted)' : 'none' }}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-surface-muted)')}
             onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
           >
-            <item.icon size={20} style={{ color: '#2E9E52' }} />
-            <span className="flex-1 text-left font-medium" style={{ fontSize: 15, color: '#111827' }}>
+            <item.icon size={20} style={{ color: 'var(--color-primary-bright)' }} />
+            <span className="flex-1 text-left font-medium" style={{ fontSize: 'var(--font-size-md)', color: 'var(--color-heading)' }}>
               {item.label}
             </span>
-            <ChevronRight size={18} style={{ color: '#9ca3af' }} />
+            <ChevronRight size={18} style={{ color: 'var(--color-subtle)' }} />
           </button>
         ))}
       </div>
@@ -137,7 +137,7 @@ export default function MorePage() {
     : 'US'
 
   return (
-    <div className="flex flex-col min-h-0 flex-1 overflow-y-auto" style={{ backgroundColor: '#f9fafb' }}>
+    <div className="flex flex-col min-h-0 flex-1 overflow-y-auto" style={{ backgroundColor: 'var(--color-surface-muted)' }}>
       <div className="p-4 sm:p-6 flex flex-col gap-5">
         {/* Profile card */}
         <motion.div
@@ -145,20 +145,20 @@ export default function MorePage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
           className="bg-white rounded-2xl p-5 flex items-center gap-4 cursor-pointer"
-          style={{ border: '1px solid #f0f0f0' }}
+          style={{ border: '1px solid var(--color-border-card)' }}
           onClick={() => router.push(`/${params.workspaceId}/profile`)}
         >
           <Avatar style={{ width: 52, height: 52 }}>
             <AvatarImage src={user?.image ?? undefined} alt={user?.username ?? 'User'} />
-            <AvatarFallback className="text-white bg-[#1A7A3C]" style={{ fontSize: 18 }}>
+            <AvatarFallback className="text-white bg-primary" style={{ fontSize: 'var(--font-size-lg)' }}>
               {initials}
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0">
-            <p className="font-semibold truncate" style={{ fontSize: 16, color: '#111827' }}>
+            <p className="font-semibold truncate" style={{ fontSize: 'var(--font-size-lg)', color: 'var(--color-heading)' }}>
               {user?.username || user?.fullName || 'User'}
             </p>
-            <p className="truncate" style={{ fontSize: 14, color: '#6b7280' }}>
+            <p className="truncate" style={{ fontSize: 'var(--font-size-md)', color: 'var(--color-muted)' }}>
               {user?.email}
             </p>
           </div>
@@ -175,24 +175,24 @@ export default function MorePage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: 0.2 }}
         >
-          <p className="px-1 mb-1.5 text-xs font-semibold uppercase tracking-wider" style={{ color: '#9ca3af' }}>
+          <p className="px-1 mb-1.5 text-sm font-semibold uppercase tracking-wider" style={{ color: 'var(--color-subtle)' }}>
             Settings
           </p>
-          <div className="bg-white rounded-2xl overflow-hidden" style={{ border: '1px solid #f0f0f0' }}>
+          <div className="bg-white rounded-2xl overflow-hidden" style={{ border: '1px solid var(--color-border-card)' }}>
             {settings.map((item, i) => (
               <button
                 key={item.label}
                 onClick={() => router.push(item.href)}
                 className="w-full flex items-center gap-3 px-5 py-4 transition-colors duration-150"
-                style={{ borderBottom: i < settings.length - 1 ? '1px solid #f9fafb' : 'none' }}
-                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f9fafb')}
+                style={{ borderBottom: i < settings.length - 1 ? '1px solid var(--color-surface-muted)' : 'none' }}
+                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-surface-muted)')}
                 onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
               >
-                <item.icon size={20} style={{ color: '#6b7280' }} />
-                <span className="flex-1 text-left font-medium" style={{ fontSize: 15, color: '#111827' }}>
+                <item.icon size={20} style={{ color: 'var(--color-muted)' }} />
+                <span className="flex-1 text-left font-medium" style={{ fontSize: 'var(--font-size-md)', color: 'var(--color-heading)' }}>
                   {item.label}
                 </span>
-                <ChevronRight size={18} style={{ color: '#9ca3af' }} />
+                <ChevronRight size={18} style={{ color: 'var(--color-subtle)' }} />
               </button>
             ))}
           </div>
@@ -206,9 +206,9 @@ export default function MorePage() {
           onClick={() => logout()}
           disabled={isPending}
           className="w-full flex items-center justify-center gap-2 rounded-2xl py-4 font-semibold text-white transition-all duration-150"
-          style={{ backgroundColor: '#dc2626', opacity: isPending ? 0.8 : 1 }}
-          onMouseEnter={(e) => { if (!isPending) e.currentTarget.style.backgroundColor = '#b91c1c' }}
-          onMouseLeave={(e) => { if (!isPending) e.currentTarget.style.backgroundColor = '#dc2626' }}
+          style={{ backgroundColor: 'var(--color-destructive)', opacity: isPending ? 0.8 : 1 }}
+          onMouseEnter={(e) => { if (!isPending) e.currentTarget.style.backgroundColor = 'var(--color-destructive)' }}
+          onMouseLeave={(e) => { if (!isPending) e.currentTarget.style.backgroundColor = 'var(--color-destructive)' }}
         >
           {isPending ? <Loader2 size={18} className="animate-spin" /> : <LogOut size={18} />}
           <span>{isPending ? 'Signing out…' : 'Sign out'}</span>
@@ -221,26 +221,26 @@ export default function MorePage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, delay: 0.28 }}
             className="rounded-2xl overflow-hidden"
-            style={{ border: '1.5px solid #fecaca' }}
+            style={{ border: '1.5px solid var(--color-destructive-ring)' }}
           >
-            <div className="px-5 py-3" style={{ backgroundColor: '#fff5f5' }}>
-              <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: '#dc2626' }}>
+            <div className="px-5 py-3" style={{ backgroundColor: 'var(--color-destructive-muted)' }}>
+              <p className="text-sm font-semibold uppercase tracking-wider" style={{ color: 'var(--color-destructive)' }}>
                 Danger Zone
               </p>
             </div>
             <div className="bg-white px-5 py-4 flex items-center gap-3">
-              <Trash2 size={20} style={{ color: '#dc2626' }} className="shrink-0" />
+              <Trash2 size={20} style={{ color: 'var(--color-destructive)' }} className="shrink-0" />
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm" style={{ color: '#111827' }}>Delete workspace</p>
-                <p className="text-xs mt-0.5" style={{ color: '#6b7280' }}>
+                <p className="font-medium text-sm" style={{ color: 'var(--color-heading)' }}>Delete workspace</p>
+                <p className="text-sm mt-0.5" style={{ color: 'var(--color-muted)' }}>
                   Permanently removes this workspace and all its data.
                 </p>
               </div>
               <button
                 onClick={() => setShowDeleteDialog(true)}
-                className="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg border transition-colors duration-150"
-                style={{ color: '#dc2626', borderColor: '#fecaca', backgroundColor: 'transparent' }}
-                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#fff5f5')}
+                className="shrink-0 text-sm font-semibold px-3 py-1.5 rounded-lg border transition-colors duration-150"
+                style={{ color: 'var(--color-destructive)', borderColor: 'var(--color-destructive-ring)', backgroundColor: 'transparent' }}
+                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-destructive-muted)')}
                 onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
               >
                 Delete
@@ -257,14 +257,14 @@ export default function MorePage() {
             <DialogTitle>Delete workspace</DialogTitle>
             <DialogDescription>
               This will permanently delete{' '}
-              <span className="font-semibold text-gray-900">{workspace?.name ?? 'this workspace'}</span>,
+              <span className="font-semibold text-heading">{workspace?.name ?? 'this workspace'}</span>,
               including all contacts, members, and data. This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:gap-0">
             <button
               onClick={() => setShowDeleteDialog(false)}
-              className="px-4 py-2 text-sm font-medium rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors"
+              className="px-4 py-2 text-sm font-medium rounded-lg border border-border text-body hover:bg-muted transition-colors"
             >
               Cancel
             </button>
@@ -275,9 +275,9 @@ export default function MorePage() {
               }}
               disabled={deleteWorkspace.isPending}
               className="px-4 py-2 text-sm font-semibold rounded-lg text-white flex items-center gap-2 disabled:opacity-60 transition-colors"
-              style={{ backgroundColor: '#dc2626' }}
-              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#b91c1c')}
-              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#dc2626')}
+              style={{ backgroundColor: 'var(--color-destructive)' }}
+              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-destructive)')}
+              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-destructive)')}
             >
               {deleteWorkspace.isPending && <Loader2 size={14} className="animate-spin" />}
               Delete workspace

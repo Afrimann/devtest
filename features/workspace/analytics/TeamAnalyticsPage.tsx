@@ -88,7 +88,7 @@ export default function TeamAnalyticsPage() {
           <div className="bg-white rounded-2xl p-5 border border-border-card shrink-0">
             <div className="flex items-center gap-2 mb-3">
               <BarChart2 size={16} className="text-primary" />
-              <h3 className="font-bold text-heading" style={{ fontSize: 16 }}>
+              <h3 className="font-bold text-heading" style={{ fontSize: 'var(--font-size-lg)' }}>
                 Contacts created per member
               </h3>
             </div>
@@ -107,23 +107,23 @@ export default function TeamAnalyticsPage() {
 
           <div className="rounded-2xl border border-border-card bg-surface overflow-hidden shrink-0">
             <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-border-subtle">
-              <h3 className="font-bold text-heading" style={{ fontSize: 16 }}>
+              <h3 className="font-bold text-heading" style={{ fontSize: 'var(--font-size-lg)' }}>
                 Member breakdown
               </h3>
-              <span className="text-xs text-muted-foreground shrink-0">
+              <span className="text-sm text-muted-foreground shrink-0">
                 {members.length} member{members.length !== 1 ? 's' : ''}
               </span>
             </div>
             <Table>
               <TableHeader>
                 <TableRow className="border-border-subtle bg-surface-hover hover:bg-surface-hover">
-                  <TableHead className="h-11 min-w-[200px] text-left font-semibold text-xs tracking-wide text-subtle">
+                  <TableHead className="h-11 min-w-[200px] text-left font-semibold text-sm tracking-wide text-subtle">
                     MEMBER
                   </TableHead>
                   {METRIC_COLUMNS.map((col) => (
                     <TableHead
                       key={col.key}
-                      className="h-11 w-px px-4 text-right font-semibold text-xs tracking-wide text-subtle whitespace-nowrap"
+                      className="h-11 w-px px-4 text-right font-semibold text-sm tracking-wide text-subtle whitespace-nowrap"
                     >
                       {col.label.toUpperCase()}
                     </TableHead>
@@ -137,11 +137,11 @@ export default function TeamAnalyticsPage() {
                       <div className="flex items-center gap-2.5 min-w-0">
                         <Avatar className="h-8 w-8 shrink-0">
                           <AvatarImage src={m.image ?? undefined} alt={m.username || m.email} />
-                          <AvatarFallback className="text-xs">{initials(m.username || m.email)}</AvatarFallback>
+                          <AvatarFallback className="text-sm">{initials(m.username || m.email)}</AvatarFallback>
                         </Avatar>
                         <div className="min-w-0">
                           <p className="font-medium text-heading truncate">{memberDisplayName(m)}</p>
-                          {m.isOwner && <p className="text-xs text-subtle">Owner</p>}
+                          {m.isOwner && <p className="text-sm text-subtle">Owner</p>}
                         </div>
                       </div>
                     </TableCell>

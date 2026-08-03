@@ -57,7 +57,7 @@ export default function EnterEmailStep({ setStep }: EnterEmailStepProps) {
         {/* API error */}
         {forgotPassword.error && (
           <motion.p
-            className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
+            className="text-sm text-destructive bg-destructive-muted border border-destructive-ring rounded-lg px-3 py-2"
             variants={itemVariants}
           >
             {forgotPassword.error instanceof HttpError
@@ -70,7 +70,7 @@ export default function EnterEmailStep({ setStep }: EnterEmailStepProps) {
         <motion.div className="flex flex-col gap-2" variants={itemVariants}>
           <label
             htmlFor="email"
-            className="label text-sm font-medium text-[#1F2937]"
+            className="label text-sm font-medium text-heading"
           >
             Email Address
           </label>
@@ -83,7 +83,7 @@ export default function EnterEmailStep({ setStep }: EnterEmailStepProps) {
             required
             className="h-12"
           />
-          <span className="text-xs text-[#6B7280]">
+          <span className="text-sm text-muted-foreground">
             We&apos;ll send a verification code to this email
           </span>
         </motion.div>
@@ -92,7 +92,7 @@ export default function EnterEmailStep({ setStep }: EnterEmailStepProps) {
         <motion.button
           type="submit"
           disabled={forgotPassword.isPending}
-          className="mt-4 h-12 bg-[#1A7A3C] text-white rounded-lg font-semibold hover:bg-[#155c2d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="mt-4 h-12 bg-primary text-white rounded-lg font-semibold hover:bg-primary-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           variants={itemVariants}
         >
           {forgotPassword.isPending && <Loader2 size={16} className="animate-spin" />}
@@ -101,11 +101,11 @@ export default function EnterEmailStep({ setStep }: EnterEmailStepProps) {
 
         {/* Back to Login */}
         <motion.div className="text-center mt-4" variants={itemVariants}>
-          <p className="text-sm text-[#6B7280]">
+          <p className="text-sm text-muted-foreground">
             Remember your password?{" "}
             <Link
               href="/auth"
-              className="text-[#2E9E52] font-semibold hover:underline"
+              className="text-primary-bright font-semibold hover:underline"
             >
               Back to Login
             </Link>
