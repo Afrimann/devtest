@@ -7,6 +7,7 @@ import Link from "next/link";
 import { UserPlus, CheckCircle, Loader2, XCircle } from "lucide-react";
 import { useAcceptInvite } from "@/lib/hooks/useTeams";
 import { useSession } from "@/lib/hooks/useAuth";
+import { Skeleton } from "@/components/ui/skeleton";
 import { HttpError } from "@/lib/types/api.types";
 
 const PENDING_INVITE_KEY = "pending_invite_token";
@@ -147,10 +148,16 @@ function InviteInner() {
 }
 
 const fallback = (
-  <div className="bg-white rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.1)] px-8 py-10 w-full max-w-sm text-center">
-    <div className="w-14 h-14 rounded-full border-4 border-[#e8f5ee] border-t-[#2E9E52] animate-spin mx-auto mb-5" />
-    <h2 className="text-xl font-semibold text-gray-900 mb-2">Loading invitation…</h2>
-    <p className="text-sm text-gray-400">This will only take a moment.</p>
+  // Skeleton mirroring the invitation card: icon circle, heading, subline,
+  // two action buttons — no textual loading signal.
+  <div className="bg-white rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.1)] px-8 py-10 w-full max-w-sm">
+    <Skeleton className="w-14 h-14 rounded-full mx-auto mb-5" />
+    <Skeleton className="h-6 w-44 mx-auto mb-2" />
+    <Skeleton className="h-4 w-60 mx-auto mb-6" />
+    <div className="flex flex-col gap-3">
+      <Skeleton className="h-11 w-full rounded-xl" />
+      <Skeleton className="h-11 w-full rounded-xl" />
+    </div>
   </div>
 );
 

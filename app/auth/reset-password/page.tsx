@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useTokenResetPassword } from "@/lib/hooks/useAuth";
 import { HttpError } from "@/lib/types/api.types";
 
@@ -204,10 +205,22 @@ export default function ResetPasswordPage() {
       />
       <Suspense
         fallback={
-          <div className="bg-white rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.1)] px-8 py-12 w-full max-w-sm text-center">
-            <div className="w-14 h-14 rounded-full border-4 border-[#e8f5ee] border-t-[#2E9E52] animate-spin mx-auto mb-5" />
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">Loading…</h2>
-            <p className="text-sm text-gray-400">Just a moment.</p>
+          // Skeleton mirroring the reset form: heading, subline, two
+          // labelled inputs, submit button — no textual loading signal.
+          <div className="bg-white rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.1)] px-8 py-12 w-full max-w-sm">
+            <Skeleton className="h-6 w-40 mb-2" />
+            <Skeleton className="h-4 w-52 mb-6" />
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-2">
+                <Skeleton className="h-4 w-28" />
+                <Skeleton className="h-12 w-full rounded-lg" />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-12 w-full rounded-lg" />
+              </div>
+              <Skeleton className="mt-2 h-12 w-full rounded-lg" />
+            </div>
           </div>
         }
       >

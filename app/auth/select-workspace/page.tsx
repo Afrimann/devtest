@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Wheat, ChevronRight } from "lucide-react";
 import { useWorkspaces, useActivateWorkspace } from "@/lib/hooks/useWorkspace";
 import { useUserStore } from "@/lib/stores/user.store";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useSession } from "@/lib/hooks/useAuth";
 
 export default function SelectWorkspacePage() {
@@ -68,10 +69,21 @@ export default function SelectWorkspacePage() {
           </p>
         </div>
 
-        {/* Loading */}
+        {/* Loading — skeleton rows mirroring the workspace list below */}
         {isLoading && (
-          <div className="flex justify-center py-12">
-            <div className="w-8 h-8 rounded-full border-4 border-[#e8f5ee] border-t-[#2E9E52] animate-spin" />
+          <div className="flex flex-col gap-3">
+            {Array.from({ length: 2 }).map((_, i) => (
+              <div
+                key={i}
+                className="w-full flex items-center gap-4 px-4 py-4 bg-white rounded-2xl border border-gray-100 shadow-sm"
+              >
+                <Skeleton className="w-10 h-10 rounded-xl shrink-0" />
+                <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+                  <Skeleton className="h-3.5 w-36" />
+                  <Skeleton className="h-3 w-16" />
+                </div>
+              </div>
+            ))}
           </div>
         )}
 

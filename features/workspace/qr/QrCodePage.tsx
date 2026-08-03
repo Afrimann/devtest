@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { Share2, ScanLine, Loader2, RefreshCw } from 'lucide-react'
+import { Share2, ScanLine, RefreshCw } from 'lucide-react'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useCurrentMember } from '@/lib/hooks/useTeams'
 import { useUserStore } from '@/lib/stores/user.store'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
@@ -66,9 +67,10 @@ export default function QrCodePage() {
   return (
     <div className="flex flex-col flex-1 min-h-0 items-center justify-center gap-8 p-6 bg-white">
       {generating ? (
-        <div className="flex h-[260px] w-[260px] flex-col items-center justify-center gap-3 rounded-3xl bg-surface-muted">
-          <Loader2 size={32} className="animate-spin text-primary" />
-          <p className="text-sm font-medium text-muted-foreground">Generating your QR code…</p>
+        // Skeleton mirroring the framed QR code below — no textual loading
+        // signal, per the app's loading rule.
+        <div className="rounded-3xl border-4 border-border-subtle p-5 bg-surface">
+          <Skeleton className="h-[260px] w-[260px] rounded-xl" />
         </div>
       ) : failed ? (
         <div className="flex h-[260px] w-[260px] flex-col items-center justify-center gap-4 rounded-3xl bg-surface-muted p-6 text-center">

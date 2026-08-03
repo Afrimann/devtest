@@ -4,6 +4,7 @@ import { useRouter, useParams } from 'next/navigation'
 import { Calendar, Clock, MapPin, Send, ArrowRight } from 'lucide-react'
 import type { Event } from '@/lib/types/event.types'
 import { useReverseGeocode } from '@/lib/hooks/useGeocoding'
+import { Skeleton } from '@/components/ui/skeleton'
 import { formatEventDateShort, formatEventTime, getEventStatus, parseEventDate } from './event-format'
 
 interface EventCardProps {
@@ -96,7 +97,11 @@ export default function EventCard({ event, onInvite }: EventCardProps) {
           </div>
           <div className="flex items-center gap-2">
             <MapPin size={13} className="shrink-0 text-subtle" />
-            <span className="truncate">{locationLabel ?? 'Locating…'}</span>
+            {locationLabel ? (
+              <span className="truncate">{locationLabel}</span>
+            ) : (
+              <Skeleton className="h-3.5 w-32" />
+            )}
           </div>
         </div>
 

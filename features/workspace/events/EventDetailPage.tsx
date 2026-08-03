@@ -10,6 +10,7 @@ import { useReverseGeocode } from '@/lib/hooks/useGeocoding'
 import { useUserStore } from '@/lib/stores/user.store'
 import { canActOnEvent } from '@/lib/utils/event-permissions'
 import { ErrorState } from '@/components/ui/error-state'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useEntityPageTitle } from '@/features/workspace/PageHeaderContext'
 import { formatEventDate, formatEventTime, getEventStatus } from './event-format'
 import EventEditModal from './EventEditModal'
@@ -173,7 +174,7 @@ export default function EventDetailPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <MapPin size={15} className="text-subtle" />
-                    {locationLabel ?? 'Locating…'}
+                    {locationLabel ?? <Skeleton className="h-4 w-40" />}
                   </div>
                 </div>
               </div>

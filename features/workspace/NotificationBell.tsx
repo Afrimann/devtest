@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Bell, Loader2 } from 'lucide-react'
+import { Bell } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   useNotifications,
   useMarkNotificationRead,
@@ -17,15 +18,15 @@ interface NotificationBellProps {
   variant?: 'default' | 'mobile'
 }
 
-function NotificationSkeleton() {
+function NotificationSkeleton({ count = 3 }: { count?: number }) {
   return (
     <div className="flex flex-col gap-3 px-4 py-4">
-      {Array.from({ length: 3 }).map((_, i) => (
+      {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="flex items-start gap-2.5">
-          <div className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-gray-100 animate-pulse" />
+          <Skeleton className="mt-1.5 h-2 w-2 shrink-0 rounded-full" />
           <div className="min-w-0 flex-1 flex flex-col gap-1.5">
-            <div className="h-3 w-3/5 rounded animate-pulse bg-gray-100" />
-            <div className="h-2.5 w-4/5 rounded animate-pulse bg-gray-100" />
+            <Skeleton className="h-3 w-3/5 rounded" />
+            <Skeleton className="h-2.5 w-4/5 rounded" />
           </div>
         </div>
       ))}
@@ -190,12 +191,9 @@ export default function NotificationBell({
               })}
               {hasNextPage && (
                 <li>
-                  <div ref={setSentinel} className="flex items-center justify-center py-2">
+                  <div ref={setSentinel} className="flex flex-col justify-center py-1">
                     {isFetchingNextPage ? (
-                      <span className="flex items-center gap-2 py-1 text-xs text-muted-foreground">
-                        <Loader2 size={13} className="animate-spin" />
-                        Loading more…
-                      </span>
+                      <NotificationSkeleton count={2} />
                     ) : (
                       <button
                         type="button"

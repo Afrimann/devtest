@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, ChevronDown } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { ApiPermission } from "@/lib/types/team.types";
 import type { PermissionDef, PermissionGroup } from "./types";
 
@@ -150,7 +151,18 @@ export function PermissionPicker({
   onToggleAll: (ids: ApiPermission[], checked: boolean) => void;
 }) {
   if (groups.length === 0) {
-    return <p className="py-6 text-sm text-center text-muted-foreground">Loading permissions…</p>;
+    // Skeleton mirroring the group rows: icon square + label bar + toggle box.
+    return (
+      <div className="flex flex-col">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="flex items-center gap-2.5 py-3 border-b last:border-b-0 border-border-subtle">
+            <Skeleton className="h-7 w-7 rounded-lg shrink-0" />
+            <Skeleton className="h-3.5 w-32" />
+            <Skeleton className="ml-auto h-4 w-4 rounded shrink-0" />
+          </div>
+        ))}
+      </div>
+    );
   }
   return (
     <>

@@ -19,6 +19,7 @@ import {
   DialogCloseButton,
 } from '@/components/ui/dialog'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Skeleton } from '@/components/ui/skeleton'
 import { initials, timeAgo } from '@/lib/utils'
 import { contactsToCSV, downloadCSV } from '@/lib/utils/csv'
 import ContactsStats from './ContactsStats'
@@ -211,11 +212,13 @@ export default function ContactsPage() {
           <h1 className="font-bold" style={{ fontSize: 22, color: '#111827' }}>
             Contacts
           </h1>
-          <p style={{ fontSize: 13, color: '#6b7280', marginTop: 2 }}>
-            {statsLoading
-              ? 'Loading…'
-              : `${allContacts.length} contact${allContacts.length !== 1 ? 's' : ''} in ${workspaceName} workspace`}
-          </p>
+          {statsLoading ? (
+            <Skeleton className="mt-1 h-3.5 w-56" />
+          ) : (
+            <p style={{ fontSize: 13, color: '#6b7280', marginTop: 2 }}>
+              {`${allContacts.length} contact${allContacts.length !== 1 ? 's' : ''} in ${workspaceName} workspace`}
+            </p>
+          )}
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
