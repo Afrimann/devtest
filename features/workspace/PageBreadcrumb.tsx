@@ -2,33 +2,40 @@
 
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
-import { useWorkspaceStore } from '@/lib/stores/workspace.store'
+import { Skeleton } from '@/components/ui/skeleton'
 
-interface PageBreadcrumbProps {
-  page: string
+export interface BreadcrumbItem {
+  label: string
+  /** When present the crumb is a link; the leaf crumb omits it. */
+  href?: string
 }
 
-export default function PageBreadcrumb({ page }: PageBreadcrumbProps) {
-  const workspace = useWorkspaceStore((state) => state.workspace)
-  const base = workspace ? `/${workspace.id}` : ''
+interface PageBreadcrumbProps {
+  items: BreadcrumbItem[]
+  /** Render the leaf as a skeleton bar while an entity title is loading. */
+  leafLoading?: boolean
+}
 
+export default function PageBreadcrumb({ items, leafLoading = false }: PageBreadcrumbProps) {
   return (
     <div className="flex items-center gap-2 text-sm">
-      {page === 'Dashboard' ? (
-        <span className="font-semibold" style={{ color: '#111827' }}>
-          Dashboard
-        </span>
-      ) : (
-        <>
-          <Link href={`${base}/dashboard`} className="font-medium hover:underline" style={{ color: '#6b7280' }}>
-            Dashboard
-          </Link>
-          <ChevronRight size={14} style={{ color: '#9ca3af' }} />
-          <span className="font-semibold" style={{ color: '#111827' }}>
-            {page}
+      {items.map((item, i) => {
+        const isLeaf = i === items.length - 1
+        return (
+          <span key={`${item.label}-${i}`} className="flex items-center gap-2">
+            {i > 0 && <ChevronRight size={14} className="text-subtle" />}
+            {isLeaf && leafLoading ? (
+              <Skeleton className="h-3.5 w-28" />
+            ) : item.href ? (
+              <Link href={item.href} className="font-medium text-muted-foreground hover:underline">
+                {item.label}
+              </Link>
+            ) : (
+              <span className="font-semibold text-heading">{item.label}</span>
+            )}
           </span>
-        </>
-      )}
+        )
+      })}
     </div>
   )
 }

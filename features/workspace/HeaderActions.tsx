@@ -30,25 +30,15 @@ export default function HeaderActions() {
       >
         <Avatar style={{ width: 30, height: 30 }}>
           <AvatarImage src={user?.image ?? undefined} alt={user?.username ?? "User"} />
-          <AvatarFallback className="text-[#1A7A3C] bg-[#D6EDDE]" style={{ fontSize: 11 }}>
+          <AvatarFallback className="text-primary bg-success-muted" style={{ fontSize: 11 }}>
             {initials}
           </AvatarFallback>
         </Avatar>
       </button>
       <button
         onClick={openContactModal}
-        className="flex items-center gap-1.5 rounded-[8px] font-semibold text-white transition-all duration-150"
-        style={{
-          backgroundColor: "#1A7A3C",
-          fontSize: 14,
-          padding: isMobile ? "8px" : "6px 12px",
-        }}
-        onMouseEnter={(e) =>
-          (e.currentTarget.style.backgroundColor = "#155c2d")
-        }
-        onMouseLeave={(e) =>
-          (e.currentTarget.style.backgroundColor = "#1A7A3C")
-        }
+        className="flex items-center gap-1.5 rounded-lg font-semibold text-base text-white bg-primary hover:bg-primary-dark transition-all duration-150"
+        style={{ padding: isMobile ? "8px" : "6px 12px" }}
         aria-label="New contact"
       >
         <Plus size={16} strokeWidth={2.5} />

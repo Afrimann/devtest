@@ -10,6 +10,7 @@ import { useReverseGeocode } from '@/lib/hooks/useGeocoding'
 import { useUserStore } from '@/lib/stores/user.store'
 import { canActOnEvent } from '@/lib/utils/event-permissions'
 import { ErrorState } from '@/components/ui/error-state'
+import { useEntityPageTitle } from '@/features/workspace/PageHeaderContext'
 import { formatEventDate, formatEventTime, getEventStatus } from './event-format'
 import EventEditModal from './EventEditModal'
 import EventReport from './EventReport'
@@ -62,6 +63,9 @@ export default function EventDetailPage() {
   const isOwner = !memberLoading && (!currentMember || currentMember.isOwner)
   const permissions = currentMember?.permissions ?? []
   const event = data?.data
+  // Surface the event's name as the page title (shell headers + browser
+  // tab); the desktop breadcrumb shows a skeleton leaf while it loads.
+  useEntityPageTitle(event?.name, isLoading)
   const { data: locationLabel } = useReverseGeocode(event?.latitude, event?.longitude)
   const canUpdate = canActOnEvent(event, { isOwner, currentUserId, permissions }, 'update')
   const canDelete = canActOnEvent(event, { isOwner, currentUserId, permissions }, 'delete')

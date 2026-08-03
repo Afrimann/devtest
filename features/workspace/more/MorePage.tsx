@@ -1,0 +1,290 @@
+'use client'
+
+import { useState } from 'react'
+import { useRouter, useParams } from 'next/navigation'
+import { motion } from 'framer-motion'
+import {
+  User,
+  Bell,
+  Shield,
+  HelpCircle,
+  ChevronRight,
+  LogOut,
+  Loader2,
+  GitBranch,
+  Calendar,
+  Heart,
+  QrCode,
+  TrendingUp,
+  BarChart2,
+  CreditCard,
+  Trash2,
+  type LucideIcon,
+} from 'lucide-react'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import { useUserStore } from '@/lib/stores/user.store'
+import { useWorkspaceStore } from '@/lib/stores/workspace.store'
+import { useLogout } from '@/lib/hooks/useAuth'
+import { useDeleteWorkspace } from '@/lib/hooks/useWorkspace'
+import { useCurrentMember } from '@/lib/hooks/useTeams'
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
+
+interface NavItem {
+  icon: LucideIcon
+  label: string
+  href: string
+}
+
+interface NavSection {
+  title: string
+  items: NavItem[]
+}
+
+function buildSections(workspaceId: string): NavSection[] {
+  const base = `/${workspaceId}`
+  return [
+    {
+      title: 'Workspace',
+      items: [
+        { icon: GitBranch, label: 'Pipeline', href: `${base}/pipeline` },
+        { icon: Calendar, label: 'Events', href: `${base}/events` },
+        { icon: Heart, label: 'Prayer Board', href: `${base}/prayer-board` },
+      ],
+    },
+    {
+      title: 'Analytics',
+      items: [
+        { icon: QrCode, label: 'QR Analytics', href: `${base}/qr-analytics` },
+        { icon: TrendingUp, label: 'Pipeline Analytics', href: `${base}/pipeline-analytics` },
+        { icon: BarChart2, label: 'Team Analytics', href: `${base}/team-analytics` },
+      ],
+    },
+    {
+      title: 'Admin',
+      items: [
+        { icon: CreditCard, label: 'Billing', href: `${base}/billing` },
+      ],
+    },
+  ]
+}
+
+function buildSettings(workspaceId: string): NavItem[] {
+  const base = `/${workspaceId}`
+  return [
+    { icon: User, label: 'Profile', href: `${base}/profile` },
+    { icon: Bell, label: 'Notifications', href: `${base}/profile?tab=notifications` },
+    { icon: Shield, label: 'Privacy & Security', href: `${base}/profile?tab=security` },
+    { icon: HelpCircle, label: 'Help & Support', href: `${base}/help` },
+  ]
+}
+
+function NavGroup({ section, delay, router }: { section: NavSection; delay: number; router: ReturnType<typeof useRouter> }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, delay }}
+    >
+      <p className="px-1 mb-1.5 text-xs font-semibold uppercase tracking-wider" style={{ color: '#9ca3af' }}>
+        {section.title}
+      </p>
+      <div className="bg-white rounded-2xl overflow-hidden" style={{ border: '1px solid #f0f0f0' }}>
+        {section.items.map((item, i) => (
+          <button
+            key={item.label}
+            onClick={() => router.push(item.href)}
+            className="w-full flex items-center gap-3 px-5 py-4 transition-colors duration-150"
+            style={{ borderBottom: i < section.items.length - 1 ? '1px solid #f9fafb' : 'none' }}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f9fafb')}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+          >
+            <item.icon size={20} style={{ color: '#2E9E52' }} />
+            <span className="flex-1 text-left font-medium" style={{ fontSize: 15, color: '#111827' }}>
+              {item.label}
+            </span>
+            <ChevronRight size={18} style={{ color: '#9ca3af' }} />
+          </button>
+        ))}
+      </div>
+    </motion.div>
+  )
+}
+
+export default function MorePage() {
+  const user = useUserStore((state) => state.user)
+  const workspace = useWorkspaceStore((state) => state.workspace)
+  const { mutate: logout, isPending } = useLogout()
+  const deleteWorkspace = useDeleteWorkspace()
+  const router = useRouter()
+  const params = useParams<{ workspaceId: string }>()
+  const sections = buildSections(params.workspaceId)
+  const settings = buildSettings(params.workspaceId)
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false)
+  const { member: currentMember, isLoading: memberLoading } = useCurrentMember()
+  const canDeleteWorkspace =
+    !memberLoading &&
+    (!currentMember || currentMember.isOwner || currentMember.permissions.includes('WORKSPACE_DELETE'))
+
+  const initials = user?.email
+    ? user.email.split('@')[0].split('.').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2)
+    : 'US'
+
+  return (
+    <div className="flex flex-col min-h-0 flex-1 overflow-y-auto" style={{ backgroundColor: '#f9fafb' }}>
+      <div className="p-4 sm:p-6 flex flex-col gap-5">
+        {/* Profile card */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+          className="bg-white rounded-2xl p-5 flex items-center gap-4 cursor-pointer"
+          style={{ border: '1px solid #f0f0f0' }}
+          onClick={() => router.push(`/${params.workspaceId}/profile`)}
+        >
+          <Avatar style={{ width: 52, height: 52 }}>
+            <AvatarImage src={user?.image ?? undefined} alt={user?.username ?? 'User'} />
+            <AvatarFallback className="text-white bg-[#1A7A3C]" style={{ fontSize: 18 }}>
+              {initials}
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0">
+            <p className="font-semibold truncate" style={{ fontSize: 16, color: '#111827' }}>
+              {user?.username || user?.fullName || 'User'}
+            </p>
+            <p className="truncate" style={{ fontSize: 14, color: '#6b7280' }}>
+              {user?.email}
+            </p>
+          </div>
+        </motion.div>
+
+        {/* Overflow nav sections */}
+        {sections.map((section, i) => (
+          <NavGroup key={section.title} section={section} delay={0.04 * (i + 1)} router={router} />
+        ))}
+
+        {/* Settings */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.2 }}
+        >
+          <p className="px-1 mb-1.5 text-xs font-semibold uppercase tracking-wider" style={{ color: '#9ca3af' }}>
+            Settings
+          </p>
+          <div className="bg-white rounded-2xl overflow-hidden" style={{ border: '1px solid #f0f0f0' }}>
+            {settings.map((item, i) => (
+              <button
+                key={item.label}
+                onClick={() => router.push(item.href)}
+                className="w-full flex items-center gap-3 px-5 py-4 transition-colors duration-150"
+                style={{ borderBottom: i < settings.length - 1 ? '1px solid #f9fafb' : 'none' }}
+                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f9fafb')}
+                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+              >
+                <item.icon size={20} style={{ color: '#6b7280' }} />
+                <span className="flex-1 text-left font-medium" style={{ fontSize: 15, color: '#111827' }}>
+                  {item.label}
+                </span>
+                <ChevronRight size={18} style={{ color: '#9ca3af' }} />
+              </button>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Sign out */}
+        <motion.button
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.24 }}
+          onClick={() => logout()}
+          disabled={isPending}
+          className="w-full flex items-center justify-center gap-2 rounded-2xl py-4 font-semibold text-white transition-all duration-150"
+          style={{ backgroundColor: '#dc2626', opacity: isPending ? 0.8 : 1 }}
+          onMouseEnter={(e) => { if (!isPending) e.currentTarget.style.backgroundColor = '#b91c1c' }}
+          onMouseLeave={(e) => { if (!isPending) e.currentTarget.style.backgroundColor = '#dc2626' }}
+        >
+          {isPending ? <Loader2 size={18} className="animate-spin" /> : <LogOut size={18} />}
+          <span>{isPending ? 'Signing out…' : 'Sign out'}</span>
+        </motion.button>
+
+        {/* Danger Zone */}
+        {canDeleteWorkspace && (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: 0.28 }}
+            className="rounded-2xl overflow-hidden"
+            style={{ border: '1.5px solid #fecaca' }}
+          >
+            <div className="px-5 py-3" style={{ backgroundColor: '#fff5f5' }}>
+              <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: '#dc2626' }}>
+                Danger Zone
+              </p>
+            </div>
+            <div className="bg-white px-5 py-4 flex items-center gap-3">
+              <Trash2 size={20} style={{ color: '#dc2626' }} className="shrink-0" />
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-sm" style={{ color: '#111827' }}>Delete workspace</p>
+                <p className="text-xs mt-0.5" style={{ color: '#6b7280' }}>
+                  Permanently removes this workspace and all its data.
+                </p>
+              </div>
+              <button
+                onClick={() => setShowDeleteDialog(true)}
+                className="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg border transition-colors duration-150"
+                style={{ color: '#dc2626', borderColor: '#fecaca', backgroundColor: 'transparent' }}
+                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#fff5f5')}
+                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+              >
+                Delete
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </div>
+
+      {/* Delete confirmation dialog */}
+      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete workspace</DialogTitle>
+            <DialogDescription>
+              This will permanently delete{' '}
+              <span className="font-semibold text-gray-900">{workspace?.name ?? 'this workspace'}</span>,
+              including all contacts, members, and data. This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <button
+              onClick={() => setShowDeleteDialog(false)}
+              className="px-4 py-2 text-sm font-medium rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={() => {
+                setShowDeleteDialog(false)
+                deleteWorkspace.mutate(params.workspaceId)
+              }}
+              disabled={deleteWorkspace.isPending}
+              className="px-4 py-2 text-sm font-semibold rounded-lg text-white flex items-center gap-2 disabled:opacity-60 transition-colors"
+              style={{ backgroundColor: '#dc2626' }}
+              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#b91c1c')}
+              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#dc2626')}
+            >
+              {deleteWorkspace.isPending && <Loader2 size={14} className="animate-spin" />}
+              Delete workspace
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}
