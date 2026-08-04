@@ -3,7 +3,12 @@
 import { useState, useMemo } from 'react'
 import { toast } from 'sonner'
 import { Download, Upload, Plus, UserPen, QrCode } from 'lucide-react'
-import { useContacts, useBulkDeleteContacts, useBatchUpdateContactStatus } from '@/lib/hooks/useContacts'
+import {
+  useContacts,
+  useFetchAllContacts,
+  useBulkDeleteContacts,
+  useBatchUpdateContactStatus,
+} from '@/lib/hooks/useContacts'
 import { useDebouncedValue } from '@/lib/hooks/useDebouncedValue'
 import { useUIStore } from '@/lib/stores/ui.store'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
@@ -54,12 +59,14 @@ function toTableContact(
   }
 }
 
+/** Matches the API's own default page size. */
+const PAGE_SIZE = 20
+
 export default function ContactsPage() {
   const [search, setSearch] = useState('')
   const [activeFilter, setActiveFilter] = useState<StageFilter>('All')
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [currentPage, setCurrentPage] = useState(1)
-  const [rowsPerPage, setRowsPerPage] = useState(25)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [addContactOpen, setAddContactOpen] = useState(false)
   const [showQrModal, setShowQrModal] = useState(false)
@@ -79,11 +86,14 @@ export default function ContactsPage() {
   const { data: allData, isLoading: statsLoading } = useContacts()
   const allContacts = useMemo(() => allData?.data ?? [], [allData])
 
-  // Search and stage filter are applied server-side (via q/status) rather
-  // than filtering the fetched list client-side.
+  // Search, stage filter, and pagination are all applied server-side — this
+  // query returns exactly the rows for the current page, and `totalRecords`
+  // is the grand total for those filters.
   const { data, isLoading, isFetching, isError, error } = useContacts({
     q: debouncedSearch.trim() || undefined,
     status: statusFilter,
+    limit: PAGE_SIZE,
+    offset: (currentPage - 1) * PAGE_SIZE,
   })
   // True only for a background refetch (new search/filter while previous
   // rows are still showing) — distinct from isLoading, which is just the
@@ -97,6 +107,7 @@ export default function ContactsPage() {
   const canEditContacts = canUpdate || canDelete
   const bulkDelete = useBulkDeleteContacts()
   const batchUpdateStatus = useBatchUpdateContactStatus()
+  const fetchAllContacts = useFetchAllContacts()
   const contacts = data?.data ?? []
 
   const stageCounts = useMemo(() => {
@@ -120,14 +131,21 @@ export default function ContactsPage() {
     [allContacts.length, stageCounts],
   )
 
-  const totalPages = Math.max(1, Math.ceil(contacts.length / rowsPerPage))
-  const safeCurrentPage = Math.min(currentPage, totalPages)
-  const startIndex = (safeCurrentPage - 1) * rowsPerPage
-  const endIndex = startIndex + rowsPerPage
-  const paginated = contacts.slice(startIndex, endIndex)
-  const tableContacts: TableContact[] = paginated.map((c) =>
+  // Page geometry comes from the server's total, not the rows in hand — the
+  // query only ever holds one page's worth.
+  const totalItems = data?.totalRecords ?? 0
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE))
+  const startIndex = (currentPage - 1) * PAGE_SIZE
+  const endIndex = startIndex + contacts.length
+  const tableContacts: TableContact[] = contacts.map((c) =>
     toTableContact(c, { isOwner, currentMemberId: currentMember?.id, canUpdate, canDelete }),
   )
+
+  // If the filtered set shrinks under us (bulk delete on the last page), step
+  // back rather than leaving the user on an out-of-range, empty page.
+  if (currentPage > totalPages) {
+    setCurrentPage(totalPages)
+  }
 
   function handleToggleSelect(id: string) {
     setSelectedIds((prev) => {
@@ -147,12 +165,6 @@ export default function ContactsPage() {
 
   function handlePageChange(page: number) {
     setCurrentPage(page)
-    setSelectedIds(new Set())
-  }
-
-  function handleRowsPerPageChange(rows: number) {
-    setRowsPerPage(rows)
-    setCurrentPage(1)
     setSelectedIds(new Set())
   }
 
@@ -178,8 +190,14 @@ export default function ContactsPage() {
     downloadCSV(`${slug || 'contacts'}-${suffix}-${date}.csv`, contactsToCSV(list))
   }
 
-  function handleExportAll() {
-    exportContacts(contacts, 'contacts')
+  // Export covers every contact matching the active filters, not just the
+  // page on screen, so it needs its own unpaginated fetch.
+  async function handleExportAll() {
+    const all = await fetchAllContacts({
+      q: debouncedSearch.trim() || undefined,
+      status: statusFilter,
+    })
+    exportContacts(all, 'contacts')
   }
 
   function handleExportSelected() {
@@ -358,14 +376,12 @@ export default function ContactsPage() {
 
       {!isLoading && !isError && contacts.length > 0 && (
         <Pagination
-          currentPage={safeCurrentPage}
+          currentPage={currentPage}
           totalPages={totalPages}
-          totalItems={contacts.length}
-          rowsPerPage={rowsPerPage}
+          totalItems={totalItems}
           startIndex={startIndex}
           endIndex={endIndex}
           onPageChange={handlePageChange}
-          onRowsPerPageChange={handleRowsPerPageChange}
         />
       )}
     </div>

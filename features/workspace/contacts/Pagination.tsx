@@ -1,49 +1,16 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 interface PaginationProps {
   currentPage: number;
   totalPages: number;
   totalItems: number;
-  rowsPerPage: number;
+  /** 0-based index of the first row on this page, within the filtered set. */
   startIndex: number;
+  /** 0-based index just past the last row on this page. */
   endIndex: number;
   onPageChange: (page: number) => void;
-  onRowsPerPageChange: (rows: number) => void;
-}
-
-function RowsSelect({
-  rowsPerPage,
-  onRowsPerPageChange,
-}: {
-  rowsPerPage: number;
-  onRowsPerPageChange: (rows: number) => void;
-}) {
-  return (
-    <Select
-      value={String(rowsPerPage)}
-      onValueChange={(v) => onRowsPerPageChange(Number(v))}
-    >
-      <SelectTrigger className="h-8 w-36 text-sm">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {[10, 25, 50, 100].map((n) => (
-          <SelectItem key={n} value={String(n)} className="text-sm">
-            Show {n} rows
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
 }
 
 function PageButtons({
@@ -109,11 +76,9 @@ export default function Pagination({
   currentPage,
   totalPages,
   totalItems,
-  rowsPerPage,
   startIndex,
   endIndex,
   onPageChange,
-  onRowsPerPageChange,
 }: PaginationProps) {
   const pages: (number | "...")[] = [];
   if (totalPages <= 7) {
@@ -134,14 +99,11 @@ export default function Pagination({
 
   return (
     <>
-      {/* Mobile: info + rows select on one line, page nav centred below */}
+      {/* Mobile: info line, page nav centred below */}
       <div className="flex flex-col gap-3 sm:hidden">
-        <div className="flex items-center justify-between">
-          <span style={{ fontSize: 'var(--font-size-sm)', color: "var(--color-muted)" }}>
-            Showing {startIndex + 1}–{Math.min(endIndex, totalItems)} of {totalItems}
-          </span>
-          <RowsSelect rowsPerPage={rowsPerPage} onRowsPerPageChange={onRowsPerPageChange} />
-        </div>
+        <span className="text-center" style={{ fontSize: 'var(--font-size-sm)', color: "var(--color-muted)" }}>
+          Showing {startIndex + 1}–{Math.min(endIndex, totalItems)} of {totalItems}
+        </span>
         <div className="flex items-center justify-center gap-1">
           <PageButtons currentPage={currentPage} totalPages={totalPages} pages={pages} onPageChange={onPageChange} />
         </div>
@@ -153,7 +115,6 @@ export default function Pagination({
           Showing {startIndex + 1}–{Math.min(endIndex, totalItems)} of {totalItems} contacts
         </span>
         <div className="flex items-center gap-1">
-          <RowsSelect rowsPerPage={rowsPerPage} onRowsPerPageChange={onRowsPerPageChange} />
           <PageButtons currentPage={currentPage} totalPages={totalPages} pages={pages} onPageChange={onPageChange} />
         </div>
       </div>

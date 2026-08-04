@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import ContactsPage from '@/features/workspace/contacts/ContactsPage'
 import { useCurrentMember } from '@/lib/hooks/useTeams'
 import { useContacts, useBulkDeleteContacts } from '@/lib/hooks/useContacts'
@@ -21,6 +22,7 @@ vi.mock('@/lib/hooks/useTeams', () => ({
 // inside ContactActions from firing outside act().
 vi.mock('@/lib/hooks/useContacts', () => ({
   useContacts: vi.fn(),
+  useFetchAllContacts: vi.fn(() => vi.fn(async () => [])),
   useBulkDeleteContacts: vi.fn(),
   useBatchUpdateContactStatus: vi.fn(() => ({ mutate: vi.fn(), isPending: false })),
   useContact: vi.fn(),
@@ -36,7 +38,7 @@ const mockUseBulkDeleteContacts = vi.mocked(useBulkDeleteContacts)
 
 function setContactDefaults() {
   mockUseContacts.mockReturnValue({
-    data: { data: CONTACTS },
+    data: { data: CONTACTS, totalRecords: CONTACTS.length },
     isLoading: false,
     isError: false,
   } as unknown as ReturnType<typeof useContacts>)
@@ -144,5 +146,92 @@ describe('ContactsPage — contacts table', () => {
     renderPage()
 
     expect(screen.getByText(/failed to load contacts/i)).toBeInTheDocument()
+  })
+})
+
+describe('ContactsPage — server-side pagination', () => {
+  /** The paged call is the one carrying limit/offset (the other is stats). */
+  function pagedCalls() {
+    return mockUseContacts.mock.calls
+      .map(([args]) => args)
+      .filter((args): args is NonNullable<typeof args> => !!args && 'limit' in args)
+  }
+
+  beforeEach(() => {
+    seedOwnerSession()
+    mockUseCurrentMember.mockReturnValue({ member: OWNER_MEMBER, isLoading: false })
+    setContactDefaults()
+  })
+  afterEach(() => {
+    resetStores()
+    vi.clearAllMocks()
+  })
+
+  it('requests the first 20 rows with no offset on initial render', () => {
+    renderPage()
+
+    expect(pagedCalls()[0]).toMatchObject({ limit: 20, offset: 0 })
+  })
+
+  it('derives the page count from totalRecords, not the rows in hand', () => {
+    // One page of rows, but 45 matching contacts server-side → 3 pages.
+    mockUseContacts.mockReturnValue({
+      data: { data: CONTACTS, totalRecords: 45 },
+      isLoading: false,
+      isError: false,
+    } as unknown as ReturnType<typeof useContacts>)
+
+    renderPage()
+
+    // Pagination renders twice — the mobile and desktop variants are both in
+    // the DOM, one CSS-hidden — so match on "at least one".
+    expect(screen.getAllByRole('button', { name: '3' }).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('button', { name: '4' })).not.toBeInTheDocument()
+  })
+
+  it('advances the offset by one page when Next is clicked', async () => {
+    mockUseContacts.mockReturnValue({
+      data: { data: CONTACTS, totalRecords: 45 },
+      isLoading: false,
+      isError: false,
+    } as unknown as ReturnType<typeof useContacts>)
+
+    renderPage()
+    await userEvent.click(screen.getAllByRole('button', { name: '2' })[0])
+
+    expect(pagedCalls().at(-1)).toMatchObject({ limit: 20, offset: 20 })
+  })
+
+  it('walks back to the previous offset', async () => {
+    mockUseContacts.mockReturnValue({
+      data: { data: CONTACTS, totalRecords: 45 },
+      isLoading: false,
+      isError: false,
+    } as unknown as ReturnType<typeof useContacts>)
+
+    renderPage()
+    await userEvent.click(screen.getAllByRole('button', { name: '3' })[0])
+    expect(pagedCalls().at(-1)).toMatchObject({ offset: 40 })
+
+    await userEvent.click(screen.getAllByRole('button', { name: '2' })[0])
+    expect(pagedCalls().at(-1)).toMatchObject({ offset: 20 })
+  })
+
+  it('reports the server total in the range summary, not the page length', () => {
+    mockUseContacts.mockReturnValue({
+      data: { data: CONTACTS, totalRecords: 45 },
+      isLoading: false,
+      isError: false,
+    } as unknown as ReturnType<typeof useContacts>)
+
+    renderPage()
+
+    expect(screen.getByText(/of 45 contacts/)).toBeInTheDocument()
+  })
+
+  it('no longer offers a rows-per-page selector', () => {
+    renderPage()
+
+    expect(screen.queryByText(/Show \d+ rows/)).not.toBeInTheDocument()
   })
 })
