@@ -54,7 +54,7 @@ export default function WorkspaceHeader() {
             <Input
               type="search"
               placeholder="Search contacts, tasks, events..."
-              className="w-[400px] pl-8 pr-9"
+              className="w-100 pl-8 pr-9"
             />
           </div>
         </div>

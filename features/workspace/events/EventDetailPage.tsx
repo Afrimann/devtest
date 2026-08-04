@@ -11,6 +11,15 @@ import { useUserStore } from '@/lib/stores/user.store'
 import { canActOnEvent } from '@/lib/utils/event-permissions'
 import { ErrorState } from '@/components/ui/error-state'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog'
 import { useEntityPageTitle } from '@/features/workspace/PageHeaderContext'
 import { formatEventDate, formatEventTime, getEventStatus } from './event-format'
 import EventEditModal from './EventEditModal'
@@ -46,8 +55,8 @@ function EventSkeleton() {
           ))}
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <div className="rounded bg-muted h-[180px]" />
-          <div className="rounded bg-muted h-[180px]" />
+          <div className="rounded bg-muted h-45" />
+          <div className="rounded bg-muted h-45" />
         </div>
       </div>
     </div>
@@ -73,10 +82,10 @@ export default function EventDetailPage() {
 
   const [editingEvent, setEditingEvent] = useState<Event | null>(null)
   const [invitingEvent, setInvitingEvent] = useState<Event | null>(null)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
 
   function handleDelete() {
     if (!event) return
-    if (!confirm(`Delete ${event.name}? This cannot be undone.`)) return
     deleteEvent.mutate(event.id, {
       onSuccess: () => router.replace(`/${workspaceId}/events`),
     })
@@ -114,7 +123,7 @@ export default function EventDetailPage() {
               )}
               {canDelete && (
                 <button
-                  onClick={handleDelete}
+                  onClick={() => setShowDeleteConfirm(true)}
                   disabled={deleteEvent.isPending}
                   className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-destructive bg-destructive/5 border border-destructive/20 hover:bg-destructive/10 transition-colors duration-150 disabled:opacity-50"
                 >
@@ -187,6 +196,35 @@ export default function EventDetailPage() {
 
       <EventEditModal event={editingEvent} onClose={() => setEditingEvent(null)} />
       <InviteContactsModal event={invitingEvent} onClose={() => setInvitingEvent(null)} />
+
+      {/* Delete confirmation — shadcn dialog, replacing the browser confirm() */}
+      <Dialog open={showDeleteConfirm} onOpenChange={(v) => !v && setShowDeleteConfirm(false)}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Delete event</DialogTitle>
+          </DialogHeader>
+          <div className="px-6 py-4">
+            <DialogDescription>
+              Delete <strong>{event?.name ?? 'this event'}</strong>? This cannot be undone.
+            </DialogDescription>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowDeleteConfirm(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={deleteEvent.isPending}
+              onClick={() => {
+                setShowDeleteConfirm(false)
+                handleDelete()
+              }}
+            >
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

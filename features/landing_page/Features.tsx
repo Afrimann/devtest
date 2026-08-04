@@ -120,7 +120,7 @@ export default function Features() {
           className="absolute inset-0 pointer-events-none overflow-hidden"
           aria-hidden="true"
         >
-          <div className="absolute -top-32 -right-32 w-[30rem] h-[30rem] bg-primary-bright/5 rounded-full blur-3xl" />
+          <div className="absolute -top-32 -right-32 w-120 h-120 bg-primary-bright/5 rounded-full blur-3xl" />
           <div className="absolute -bottom-32 -left-32 w-96 h-96 bg-primary-bright/5 rounded-full blur-3xl" />
         </div>
 

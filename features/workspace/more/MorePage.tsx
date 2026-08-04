@@ -35,6 +35,7 @@ import { useLogout } from '@/lib/hooks/useAuth'
 import { useDeleteWorkspace } from '@/lib/hooks/useWorkspace'
 import { useCurrentMember } from '@/lib/hooks/useTeams'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
 
 interface NavItem {
   icon: LucideIcon
@@ -262,26 +263,20 @@ export default function MorePage() {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:gap-0">
-            <button
-              onClick={() => setShowDeleteDialog(false)}
-              className="px-4 py-2 text-sm font-medium rounded-lg border border-border text-body hover:bg-muted transition-colors"
-            >
+            <Button variant="outline" onClick={() => setShowDeleteDialog(false)}>
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={deleteWorkspace.isPending}
               onClick={() => {
                 setShowDeleteDialog(false)
                 deleteWorkspace.mutate(params.workspaceId)
               }}
-              disabled={deleteWorkspace.isPending}
-              className="px-4 py-2 text-sm font-semibold rounded-lg text-white flex items-center gap-2 disabled:opacity-60 transition-colors"
-              style={{ backgroundColor: 'var(--color-destructive)' }}
-              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-destructive)')}
-              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-destructive)')}
             >
               {deleteWorkspace.isPending && <Loader2 size={14} className="animate-spin" />}
               Delete workspace
-            </button>
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

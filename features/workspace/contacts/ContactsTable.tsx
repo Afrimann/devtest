@@ -10,6 +10,7 @@ import { ContactActions } from './ContactActions'
 import type { Contact } from '@/lib/types/contact.types'
 import { WhatsAppButton } from '@/components/ui/whatsapp-button'
 import { ErrorState } from '@/components/ui/error-state'
+import { Checkbox } from '@/components/ui/checkbox'
 
 export interface TableContact {
   id: string
@@ -112,12 +113,7 @@ export default function ContactsTable({
               <tr style={{ borderBottom: '1px solid var(--color-surface-hover)' }}>
                 {canEdit && (
                   <th className="px-4 py-3.5 w-10">
-                    <input
-                      type="checkbox"
-                      checked={allSelected}
-                      onChange={onToggleSelectAll}
-                      className="rounded border-border cursor-pointer accent-primary-bright"
-                    />
+                    <Checkbox checked={allSelected} onCheckedChange={onToggleSelectAll} aria-label="Select all contacts" />
                   </th>
                 )}
                 <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: 'var(--color-subtle)' }}>
@@ -162,12 +158,7 @@ export default function ContactsTable({
                   >
                     {canEdit && (
                       <td className="px-4 py-3.5 w-10" onClick={(e) => e.stopPropagation()}>
-                        <input
-                          type="checkbox"
-                          checked={isSelected}
-                          onChange={() => onToggleSelect(contact.id)}
-                          className="rounded border-border cursor-pointer accent-primary-bright"
-                        />
+                        <Checkbox checked={isSelected} onCheckedChange={() => onToggleSelect(contact.id)} aria-label="Select contact" />
                       </td>
                     )}
                     <td className="px-4 py-3.5">
@@ -267,12 +258,7 @@ function MobileContactCard({
       <div className="flex items-center gap-3 px-4 pt-3.5 pb-3">
         {canEdit && (
           <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
-            <input
-              type="checkbox"
-              checked={isSelected}
-              onChange={onToggleSelect}
-              className="rounded border-border cursor-pointer accent-primary-bright"
-            />
+            <Checkbox checked={isSelected} onCheckedChange={onToggleSelect} aria-label="Select contact" />
           </div>
         )}
 

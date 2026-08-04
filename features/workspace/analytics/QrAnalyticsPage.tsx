@@ -166,7 +166,7 @@ export default function QrAnalyticsPage() {
               <h3 className="font-bold text-heading text-lg">QR submissions over time</h3>
             </div>
             {submissions.isLoading ? (
-              <div className="h-[220px] rounded-2xl bg-surface-hover animate-pulse" />
+              <div className="h-55 rounded-2xl bg-surface-hover animate-pulse" />
             ) : submissions.isError ? (
               <ErrorState
                 error={submissions.error}
@@ -174,7 +174,7 @@ export default function QrAnalyticsPage() {
                 className="border-none py-10"
               />
             ) : !hasSubmissionActivity ? (
-              <div className="flex h-[220px] flex-col items-center justify-center gap-2 text-center">
+              <div className="flex h-55 flex-col items-center justify-center gap-2 text-center">
                 <QrCode size={22} className="text-subtle" />
                 <p className="text-sm text-muted-foreground">No QR submissions in this period.</p>
               </div>

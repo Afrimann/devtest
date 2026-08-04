@@ -156,7 +156,7 @@ function TwoFactorCard() {
       {setupData && (
         <form onSubmit={handleVerify} className="flex flex-col sm:flex-row items-start gap-5 border-t border-border-subtle pt-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={setupData.qrCodeUrl} alt="2FA setup QR code" width={140} height={140} className="h-[140px] w-[140px] rounded-xl border border-border shrink-0" />
+          <img src={setupData.qrCodeUrl} alt="2FA setup QR code" width={140} height={140} className="h-35 w-35 rounded-xl border border-border shrink-0" />
           <div className="flex flex-col gap-3 flex-1 min-w-0">
             <p className="text-sm text-body">Scan this QR code with your authenticator app, then enter the 6-digit code it generates.</p>
             <p className="text-sm text-subtle break-all">Secret: {setupData.secret}</p>
@@ -166,7 +166,7 @@ function TwoFactorCard() {
                 onChange={(e) => setCode(e.target.value)}
                 placeholder="123456"
                 maxLength={6}
-                className="max-w-[140px]"
+                className="max-w-35"
                 required
               />
               <button

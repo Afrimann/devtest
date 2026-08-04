@@ -124,9 +124,9 @@ export default function ProfileTab() {
         </p>
         {user?.qrCodeUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={user.qrCodeUrl} alt="Personal QR code" width={180} height={180} className="h-[180px] w-[180px] rounded-xl border border-border" />
+          <img src={user.qrCodeUrl} alt="Personal QR code" width={180} height={180} className="h-45 w-45 rounded-xl border border-border" />
         ) : (
-          <div className="h-[180px] w-[180px] rounded-xl border border-dashed border-border flex items-center justify-center text-sm text-subtle text-center px-4">
+          <div className="h-45 w-45 rounded-xl border border-dashed border-border flex items-center justify-center text-sm text-subtle text-center px-4">
             No QR code yet. Generate one below.
           </div>
         )}

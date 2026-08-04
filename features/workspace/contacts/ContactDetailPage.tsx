@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
@@ -20,6 +21,15 @@ import { useUIStore } from '@/lib/stores/ui.store'
 import { useCurrentMember } from '@/lib/hooks/useTeams'
 import { timeAgo, initials } from '@/lib/utils'
 import { WhatsAppButton } from '@/components/ui/whatsapp-button'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import StatusBadge from '@/features/workspace/contacts/StatusBadge'
 import { useEntityPageTitle } from '@/features/workspace/PageHeaderContext'
@@ -108,9 +118,10 @@ export default function ContactDetailPage() {
   // holder may change lifecycle status — a narrower rule than canUpdate.
   const canChangeStatus = actionable || (!memberLoading && !!currentMember?.permissions.includes('CONTACT_STATUS_OVERRIDE'))
 
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+
   function handleDelete() {
     if (!contact) return
-    if (!confirm(`Delete ${contact.firstName}? This cannot be undone.`)) return
     deleteContact.mutate(contact.id, {
       onSuccess: () => router.replace(`/${workspaceId}/contacts`),
     })
@@ -169,12 +180,9 @@ export default function ContactDetailPage() {
             )}
             {canDelete && (
               <button
-                onClick={handleDelete}
+                onClick={() => setShowDeleteConfirm(true)}
                 disabled={deleteContact.isPending}
-                className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition-colors duration-150 disabled:opacity-50"
-                style={{ color: 'var(--color-destructive)', backgroundColor: 'var(--color-destructive-muted)', border: '1px solid var(--color-destructive-ring)' }}
-                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-destructive-ring)')}
-                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-destructive-muted)')}
+                className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition-colors duration-150 disabled:opacity-50 text-destructive bg-destructive-muted border border-destructive-ring hover:bg-destructive-ring"
               >
                 <Trash2 size={14} />
                 {deleteContact.isPending ? 'Deleting…' : 'Delete'}
@@ -395,6 +403,35 @@ export default function ContactDetailPage() {
           </div>
         </motion.div>
       )}
+
+      {/* Delete confirmation — shadcn dialog, replacing the browser confirm() */}
+      <Dialog open={showDeleteConfirm} onOpenChange={(v) => !v && setShowDeleteConfirm(false)}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Delete contact</DialogTitle>
+          </DialogHeader>
+          <div className="px-6 py-4">
+            <DialogDescription>
+              Delete <strong>{displayName || 'this contact'}</strong>? This cannot be undone.
+            </DialogDescription>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowDeleteConfirm(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={deleteContact.isPending}
+              onClick={() => {
+                setShowDeleteConfirm(false)
+                handleDelete()
+              }}
+            >
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
     </div>
   )

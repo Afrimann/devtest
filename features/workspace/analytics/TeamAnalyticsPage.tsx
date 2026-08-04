@@ -117,7 +117,7 @@ export default function TeamAnalyticsPage() {
             <Table>
               <TableHeader>
                 <TableRow className="border-border-subtle bg-surface-hover hover:bg-surface-hover">
-                  <TableHead className="h-11 min-w-[200px] text-left font-semibold text-sm tracking-wide text-subtle">
+                  <TableHead className="h-11 min-w-50 text-left font-semibold text-sm tracking-wide text-subtle">
                     MEMBER
                   </TableHead>
                   {METRIC_COLUMNS.map((col) => (
@@ -133,7 +133,7 @@ export default function TeamAnalyticsPage() {
               <TableBody>
                 {members.map((m) => (
                   <TableRow key={m.userId} className="border-border-subtle">
-                    <TableCell className="py-3 min-w-[200px]">
+                    <TableCell className="py-3 min-w-50">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <Avatar className="h-8 w-8 shrink-0">
                           <AvatarImage src={m.image ?? undefined} alt={m.username || m.email} />

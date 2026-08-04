@@ -40,9 +40,9 @@ function ContactQrModalSkeleton() {
       data-testid="contact-qr-modal-skeleton"
     >
       <div className="rounded-2xl border border-border bg-white p-4">
-        <div className="h-[220px] w-[220px] animate-pulse rounded-lg bg-surface-hover" />
+        <div className="h-55 w-55 animate-pulse rounded-lg bg-surface-hover" />
       </div>
-      <div className="h-4 w-full max-w-[280px] animate-pulse rounded bg-surface-hover" />
+      <div className="h-4 w-full max-w-70 animate-pulse rounded bg-surface-hover" />
     </div>
   );
 }
@@ -132,7 +132,7 @@ export default function ContactQrModal({
                 alt="Contact invite QR code"
                 width={220}
                 height={220}
-                className="h-[220px] w-[220px]"
+                className="h-55 w-55"
               />
             </div>
             {/* <p className="w-full text-center text-sm text-muted-foreground break-all">

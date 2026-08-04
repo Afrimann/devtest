@@ -94,8 +94,8 @@ export default function NotificationBell({
               className={cn(
                 'absolute rounded-full bg-destructive text-white font-semibold flex items-center justify-center',
                 variant === 'mobile'
-                  ? 'top-0.5 right-0.5 min-w-[10px] h-2.5 border-2 border-white'
-                  : 'top-0.5 right-0.5 min-w-[16px] h-4 px-1 text-[10px] leading-none',
+                  ? 'top-0.5 right-0.5 min-w-2.5 h-2.5 border-2 border-white'
+                  : 'top-0.5 right-0.5 min-w-4 h-4 px-1 text-[10px] leading-none',
               )}
             >
               {variant === 'mobile'
