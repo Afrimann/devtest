@@ -31,16 +31,16 @@ export default function LogoutPage() {
         style={{ backgroundColor: '#162a1e', border: '1px solid #1e3d29' }}
       >
         {/* Top accent bar */}
-        <div className="h-1 w-full" style={{ backgroundColor: '#1A7A3C' }} />
+        <div className="h-1 w-full" style={{ backgroundColor: 'var(--color-primary)' }} />
 
         <div className="flex flex-col items-center px-8 pt-8 pb-9 gap-6">
           {/* Logo */}
           <div className="flex items-center gap-2 self-start">
             <div
               className="flex items-center justify-center rounded-lg"
-              style={{ width: 28, height: 28, backgroundColor: '#1A7A3C' }}
+              style={{ width: 28, height: 28, backgroundColor: 'var(--color-primary)' }}
             >
-              <Wheat size={15} color="#fff" />
+              <Wheat size={15} className="text-white" />
             </div>
             <span className="text-white font-bold text-sm">HarvestTrack</span>
           </div>
@@ -53,7 +53,7 @@ export default function LogoutPage() {
             className="flex items-center justify-center rounded-full"
             style={{ width: 64, height: 64, backgroundColor: '#1e3d29' }}
           >
-            <LogOut size={28} color="#2E9E52" />
+            <LogOut size={28} className="text-primary-bright" />
           </motion.div>
 
           {/* Text */}
@@ -64,7 +64,7 @@ export default function LogoutPage() {
             className="text-center"
           >
             <h2 className="text-white font-semibold text-xl mb-2">Sign out?</h2>
-            <p style={{ color: '#86a898', fontSize: 14, lineHeight: '1.5' }}>
+            <p style={{ color: '#86a898', fontSize: 'var(--font-size-md)', lineHeight: '1.5' }}>
               You&apos;ll need to sign back in to access your workspace and data.
             </p>
           </motion.div>
@@ -83,8 +83,8 @@ export default function LogoutPage() {
               disabled={isPending}
               className="flex items-center justify-center gap-2 w-full rounded-xl py-3 font-semibold text-sm transition-opacity"
               style={{
-                backgroundColor: '#1A7A3C',
-                color: '#ffffff',
+                backgroundColor: 'var(--color-primary)',
+                color: 'var(--color-surface)',
                 opacity: isPending ? 0.8 : 1,
               }}
             >

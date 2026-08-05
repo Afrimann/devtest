@@ -84,7 +84,7 @@ export function EditPermissionsModal({
 
         {/* Footer */}
         <DialogFooter>
-          <p className="flex-1 text-xs text-subtle">
+          <p className="flex-1 text-sm text-subtle">
             <span className="font-semibold text-body">{count}</span>{" "}
             permission{count !== 1 ? "s" : ""} selected
           </p>
@@ -104,7 +104,7 @@ export function EditPermissionsModal({
             disabled={isPending}
             className={`rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 ${
               isPending
-                ? "bg-gray-400 cursor-not-allowed"
+                ? "bg-subtle cursor-not-allowed"
                 : "bg-primary hover:bg-primary-dark cursor-pointer"
             }`}
           >

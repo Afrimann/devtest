@@ -21,26 +21,35 @@ npm run typecheck    # tsc --noEmit (no test runner configured)
 ```
 UI (features/)  →  hooks (lib/hooks/)  →  repositories (lib/repositories/)  →  apiRequest() (lib/api/api-client.ts)
                      React Query cache        domain API functions              fetch wrapper + HttpError
+                                                                                        ↓
+                                                                          same-origin /api/* → rewrite (next.config.ts) → backend
 ```
 
-- **`lib/api/api-client.ts`** — single `apiRequest()` function handles all HTTP calls, attaches Bearer token, throws `HttpError` on failure, reads base URL from `NEXT_PUBLIC_API_URL`.
-- **`lib/repositories/`** — one file per domain (`auth`, `contact`, `workspace`, `team`). Each exports plain async functions that call `apiRequest()`.
+- **`lib/api/api-client.ts`** — single `apiRequest()` function handles all HTTP calls. It sets **no `Authorization` header** — there is no Bearer token anywhere in the frontend. Auth rides on the backend's **httpOnly session cookie**, sent via `credentials: "include"`. It fetches the **relative** path it is given (`fetch(endpoint, …)`) so the request stays same-origin and is proxied by the rewrite in `next.config.ts`; it does not read `NEXT_PUBLIC_API_URL` itself. Throws `HttpError` on failure.
+- **Session expiry** — pass `authenticated: true` for calls that require a session. A 401 on one of those calls triggers `handleExpiredSession()`, which clears the auth/user/workspace Zustand stores, toasts, and hard-redirects to `/auth/login`. A 401 without the flag is left alone (on `/api/auth/login` it just means bad credentials). Set the flag on any new authenticated endpoint or expiry will silently do nothing.
+- **`lib/repositories/`** — one file per domain (`auth`, `contact`, `workspace`, `team`). Each exports plain async functions that call `apiRequest()`. The session itself is read via `GET /api/auth/session` (`auth.repository.ts`).
 - **`lib/hooks/`** — React Query hooks that wrap repository functions; these are what components import.
-- **`lib/stores/`** — Zustand stores with `persist` middleware (localStorage keys: `harvesttrack-auth`, `harvesttrack-user`, `harvesttrack-workspace`).
+- **`lib/stores/`** — Zustand. `useUserStore` and `useWorkspaceStore` use `persist` (localStorage keys `harvesttrack-user`, `harvesttrack-workspace`); `useAuthStore` is **not** persisted and holds no token — only `pendingEmail`/`pendingOtp`, plus a `clearAuth()` that drops the `onboarding_done` / `workspace_id` routing cookies.
 
 ### State Split
 
 | Concern | Tool |
 |---|---|
-| Auth token, user profile, active workspace | Zustand (`useAuthStore`, `useUserStore`, `useWorkspaceStore`) |
+| **The session itself** | httpOnly cookie set by the backend — not readable from JS, never in a store |
+| User profile, active workspace | Zustand (`useUserStore`, `useWorkspaceStore`, both persisted) |
+| Pending signup email / OTP | `useAuthStore` (Zustand, not persisted — holds no token) |
 | Server data (contacts, members, etc.) | React Query (1 retry, 60 s staleTime, no refetch on focus) |
 | UI ephemera (modals, selected contact) | `useUIStore` (Zustand) |
-| Route-level auth | Cookies (`auth_token`, `workspace_id`, `onboarding_done`) |
+| Route-level auth | Live `GET /api/auth/session` check in `middleware.ts` (see below) |
+| Route-level *hints* | Cookies `workspace_id` (dashboard redirect target) and `onboarding_done` (locks the onboarding flow) |
+
+There is no `auth_token` cookie. The name survives only in stale e2e fixtures (`tests/e2e/helpers.ts`, `tests/e2e/auth.spec.ts`); nothing in `app/`, `lib/`, or `middleware.ts` reads it.
 
 ### Routing & Middleware
 
 - App Router with two route groups: `app/(workspace)/[workspaceId]/` for the main app, `app/auth/` for the auth flow.
-- `middleware.ts` enforces auth and onboarding state via cookies — consult it before touching auth-related redirects.
+- `middleware.ts` gates routing — consult it before touching auth-related redirects. It does **not** trust a local cookie flag for auth: every gated navigation forwards the inbound `cookie` header to `GET /api/auth/session` and treats a non-OK response as unauthenticated. Cookies are only read for the *destination* (`workspace_id`, `onboarding_done`). Note this puts a backend round-trip on gated navigations.
+- The matcher deliberately **excludes `/api`** — those paths are proxied straight to the backend, and gating them here would redirect the login request before it ever arrived.
 - Onboarding sequence: signup → verify-email → `/auth/details` → `/auth/workspace` → `/auth/setting-up` → workspace dashboard.
 
 ### Feature Modules (`features/`)
@@ -52,6 +61,19 @@ Code is organized by domain under `features/` (e.g., `features/workspace/contact
 ```
 NEXT_PUBLIC_API_URL=https://harvest-track-backend.onrender.com
 ```
+
+Still required, but **no longer read by `apiRequest()`** — client API calls go to relative `/api/*` paths. It is consumed in four places:
+
+| Consumer | Use |
+|---|---|
+| `next.config.ts` | the `/api/:path*` → backend rewrite. Rewrites are **skipped entirely when unset**, so every API call 404s against Next itself |
+| `middleware.ts` | server-side `fetch(${API_URL}/api/auth/session)` — goes direct to the backend, not through the rewrite. When unset, `hasValidSession()` returns `false` and every gated route bounces to `/auth` |
+| `features/auth/OAuthButtons.tsx` | direct browser navigation to the backend OAuth entry point (falls back to `http://localhost:8000`) |
+| `lib/socket/socket.ts` | socket URL, behind `NEXT_PUBLIC_SOCKET_URL` |
+
+`vitest.config.ts` pins it for the unit suite.
+
+The rewrite exists so the backend's session cookie is set on **this** origin rather than the backend's — that is what makes `credentials: "include"` work without third-party-cookie problems. Don't "simplify" a client call to an absolute `NEXT_PUBLIC_API_URL` URL; it will send the request cross-origin and drop the session.
 
 ### Path Aliases
 

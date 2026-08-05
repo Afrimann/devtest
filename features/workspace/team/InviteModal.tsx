@@ -102,8 +102,8 @@ export function InviteModal({
           {/* Email */}
           <div className="px-6 pb-4">
             <label
-              className="block text-xs font-semibold mb-1.5 uppercase tracking-wide"
-              style={{ color: "#6b7280" }}
+              className="block text-sm font-semibold mb-1.5 uppercase tracking-wide"
+              style={{ color: "var(--color-muted)" }}
             >
               Email address
             </label>
@@ -120,8 +120,8 @@ export function InviteModal({
           {/* Quick presets */}
           <div className="px-6 pb-3">
             <p
-              className="text-xs font-semibold uppercase tracking-wide mb-2"
-              style={{ color: "#6b7280" }}
+              className="text-sm font-semibold uppercase tracking-wide mb-2"
+              style={{ color: "var(--color-muted)" }}
             >
               Quick presets
             </p>
@@ -133,18 +133,18 @@ export function InviteModal({
                     key={p.label}
                     whileTap={{ scale: 0.96 }}
                     onClick={() => applyPreset(p)}
-                    className="rounded-full px-3.5 py-1.5 text-xs font-semibold border transition-all duration-150"
+                    className="rounded-full px-3.5 py-1.5 text-sm font-semibold border transition-all duration-150"
                     style={
                       active
                         ? {
-                            backgroundColor: "#1A7A3C",
-                            color: "#ffffff",
-                            borderColor: "#2E9E52",
+                            backgroundColor: "var(--color-primary)",
+                            color: "var(--color-surface)",
+                            borderColor: "var(--color-primary-bright)",
                           }
                         : {
-                            backgroundColor: "#ffffff",
-                            color: "#374151",
-                            borderColor: "#e5e7eb",
+                            backgroundColor: "var(--color-surface)",
+                            color: "var(--color-body)",
+                            borderColor: "var(--color-border)",
                           }
                     }
                   >
@@ -154,11 +154,11 @@ export function InviteModal({
               })}
               {activePreset === "Custom" && (
                 <span
-                  className="rounded-full px-3.5 py-1.5 text-xs font-semibold border"
+                  className="rounded-full px-3.5 py-1.5 text-sm font-semibold border"
                   style={{
-                    backgroundColor: "#f3f4f6",
-                    color: "#6b7280",
-                    borderColor: "#e5e7eb",
+                    backgroundColor: "var(--color-surface-hover)",
+                    color: "var(--color-muted)",
+                    borderColor: "var(--color-border)",
                   }}
                 >
                   Custom
@@ -168,7 +168,7 @@ export function InviteModal({
           </div>
 
           {/* Divider */}
-          <div className="mx-6 mb-1" style={{ height: 1, backgroundColor: "#f3f4f6" }} />
+          <div className="mx-6 mb-1" style={{ height: 1, backgroundColor: "var(--color-surface-hover)" }} />
 
           {/* Permissions */}
           <div className="px-6 py-2 pb-4">
@@ -183,15 +183,15 @@ export function InviteModal({
 
         {/* Footer */}
         <DialogFooter>
-          <p className="flex-1 text-xs" style={{ color: "#9ca3af" }}>
-            <span className="font-semibold" style={{ color: "#374151" }}>
+          <p className="flex-1 text-sm" style={{ color: "var(--color-subtle)" }}>
+            <span className="font-semibold" style={{ color: "var(--color-body)" }}>
               {count}
             </span>{" "}
             permission{count !== 1 ? "s" : ""} selected
           </p>
           <button
             onClick={onClose}
-            className="rounded-xl px-4 py-2.5 text-sm font-semibold border transition-colors duration-150 text-[#374151] border-[#e5e7eb] bg-white hover:bg-gray-50"
+            className="rounded-xl px-4 py-2.5 text-sm font-semibold border transition-colors duration-150 text-body border-border bg-white hover:bg-muted"
           >
             Cancel
           </button>
@@ -200,8 +200,8 @@ export function InviteModal({
             disabled={!canSend}
             className={`rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 flex items-center gap-2 ${
               canSend
-                ? "bg-[#1A7A3C] hover:bg-[#155c2d] cursor-pointer"
-                : "bg-gray-400 cursor-not-allowed"
+                ? "bg-primary hover:bg-primary-dark cursor-pointer"
+                : "bg-subtle cursor-not-allowed"
             }`}
           >
             {isPending && <Loader2 size={14} className="animate-spin" />}

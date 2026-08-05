@@ -20,16 +20,16 @@ export default function UpcomingFollowUps() {
   return (
     <div
       className="bg-white rounded-2xl p-5 flex flex-col"
-      style={{ border: "1px solid #f0f0f0" }}
+      style={{ border: "1px solid var(--color-border-card)" }}
     >
       <div className="flex justify-between items-center mb-4">
         <h3
           className="font-bold"
-          style={{ fontSize: 16, color: "#111827" }}
+          style={{ fontSize: 'var(--font-size-lg)', color: "var(--color-heading)" }}
         >
           Upcoming follow-ups
         </h3>
-        <button className="flex items-center gap-1 font-semibold text-[13px] text-[#1A7A3C] hover:text-[#2E9E52] transition-colors duration-150">
+        <button className="flex items-center gap-1 font-semibold text-sm text-primary hover:text-primary-bright transition-colors duration-150">
           View all <ArrowUpRight size={14} />
         </button>
       </div>
@@ -38,18 +38,18 @@ export default function UpcomingFollowUps() {
           <div
             key={i}
             className="flex items-center justify-between rounded-xl px-4 py-3"
-            style={{ border: "1px solid #f3f4f6" }}
+            style={{ border: "1px solid var(--color-surface-hover)" }}
           >
             <div className="min-w-0 flex-1">
               <p
                 className="font-semibold truncate"
-                style={{ fontSize: 14, color: "#111827" }}
+                style={{ fontSize: 'var(--font-size-md)', color: "var(--color-heading)" }}
               >
                 {item.task}
               </p>
               <p
                 className="truncate"
-                style={{ fontSize: 13, color: "#2E9E52" }}
+                style={{ fontSize: 'var(--font-size-sm)', color: "var(--color-primary-bright)" }}
               >
                 {item.person}
               </p>
@@ -60,7 +60,7 @@ export default function UpcomingFollowUps() {
               )}
               <p
                 className="font-medium"
-                style={{ fontSize: 13, color: "#9ca3af" }}
+                style={{ fontSize: 'var(--font-size-sm)', color: "var(--color-subtle)" }}
               >
                 {item.date}
               </p>

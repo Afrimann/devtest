@@ -11,8 +11,10 @@
 
   /* ── Color tokens ───────────────────────────────────────────────────── */
   /* Brand */
-  --color-primary:       #1A7A3C;
-  --color-primary-dark:  #155c2d;
+  --color-primary:        #1A7A3C;
+  --color-primary-dark:   #155c2d;
+  --color-primary-bright: #2E9E52;  /* lighter brand green — auth links, chart fills, landing accents */
+  --color-primary-glow:   #4ADE80;  /* brand accent on dark surfaces — hero badges, wordmarks */
 
   /* Text */
   --color-heading:  #111827;   /* page/card titles */
@@ -36,8 +38,14 @@
   --color-success-text:  #166534;  /* text on success-muted */
   --color-success-ring:  #bbf7d0;  /* bulk-action bar border */
 
-  /* Destructive */
-  --color-destructive: #ef4444;
+  /* Destructive — mirrors the success family (muted bg / ring border) */
+  --color-destructive:       #ef4444;
+  --color-destructive-muted: #fef2f2;  /* danger-zone / delete-button bg */
+  --color-destructive-ring:  #fecaca;  /* danger-zone / delete-button border */
+
+  /* Warning — "Today" event badge and similar time-sensitive accents */
+  --color-warning-muted: #fef3c7;
+  --color-warning-text:  #92400e;
 
   /* Legacy aliases kept for compatibility */
   --primary-color: var(--color-primary-dark);
@@ -58,6 +66,8 @@
   --color-primary:             var(--color-primary);
   --color-primary-foreground:  #ffffff;
   --color-primary-dark:        var(--color-primary-dark);
+  --color-primary-bright:      var(--color-primary-bright);
+  --color-primary-glow:        var(--color-primary-glow);
 
   /* Text */
   --color-heading:  var(--color-heading);
@@ -84,6 +94,12 @@
   /* Destructive */
   --color-destructive:            var(--color-destructive);
   --color-destructive-foreground: #ffffff;
+  --color-destructive-muted:      var(--color-destructive-muted);
+  --color-destructive-ring:       var(--color-destructive-ring);
+
+  /* Warning */
+  --color-warning-muted: var(--color-warning-muted);
+  --color-warning-text:  var(--color-warning-text);
 
   /* Ring / focus */
   --color-ring: var(--color-primary);

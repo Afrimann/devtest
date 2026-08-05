@@ -19,16 +19,16 @@ function toQueryString(params: object): string {
   return query ? `?${query}` : ''
 }
 
-// The endpoint paginates (default limit 20) — most of the app still expects
-// the full contact list for client-side search/filtering, stage-grouped
-// boards, and aggregate counts, so default to a page large enough to cover
-// realistic workspace sizes until those call sites move to real pagination.
-const DEFAULT_LIST_LIMIT = 1000
+// The endpoint paginates (default limit 20). The contacts table now passes an
+// explicit limit/offset, but callers that need workspace-wide aggregates
+// (stage counts, CSV export) still ask for the whole list, so an unspecified
+// limit falls back to a page large enough for realistic workspace sizes.
+export const FULL_LIST_LIMIT = 1000
 
 export const contactRepository = {
   getContacts: (workspaceId: string, params: ContactsQueryParams = {}) =>
     apiRequest<ContactDtoListResponse>(
-      `/api/workspaces/${workspaceId}/contacts${toQueryString({ limit: DEFAULT_LIST_LIMIT, offset: 0, ...params })}`,
+      `/api/workspaces/${workspaceId}/contacts${toQueryString({ limit: FULL_LIST_LIMIT, offset: 0, ...params })}`,
       { authenticated: true },
     ),
 

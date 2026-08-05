@@ -8,6 +8,7 @@ import { useRecentContactsAnalytics, useTeamAnalytics } from '@/lib/hooks/useAna
 import { RECENT_CONTACTS_MAX_LIMIT } from '@/lib/repositories/analytics.repository'
 import { rangeFromPreset, type RangePreset } from '@/lib/utils/analytics-range'
 import { STATUS_TO_STAGE, type ContactStage, type ContactStatus } from '@/lib/types/contact.types'
+import { AXIS_TICK, CHART_COLORS } from '@/lib/constants/chart'
 import RangeSelect from './RangeSelect'
 
 const STAGE_ORDER: ContactStage[] = ['New Contact', 'Contacted', 'Interested', 'Discipleship', 'Joined Church']
@@ -73,18 +74,18 @@ export default function PipelineAnalyticsPage() {
           <div className="bg-white rounded-2xl p-5 border border-border-card shrink-0">
             <div className="flex items-center gap-2 mb-3">
               <GitBranch size={16} className="text-primary" />
-              <h3 className="font-bold text-heading" style={{ fontSize: 16 }}>
+              <h3 className="font-bold text-heading" style={{ fontSize: 'var(--font-size-lg)' }}>
                 Contacts by stage
               </h3>
             </div>
             <div style={{ height: 240 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={stageCounts} margin={{ top: 8, right: 4, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="4 4" stroke="#f3f4f6" vertical={false} />
-                  <XAxis dataKey="stage" tick={{ fontSize: 11, fill: '#9ca3af' }} tickLine={false} axisLine={false} />
-                  <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} tickLine={false} axisLine={false} allowDecimals={false} />
+                  <CartesianGrid strokeDasharray="4 4" stroke={CHART_COLORS.grid} vertical={false} />
+                  <XAxis dataKey="stage" tick={AXIS_TICK} tickLine={false} axisLine={false} />
+                  <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} allowDecimals={false} />
                   <Tooltip cursor={{ fill: 'rgba(0,0,0,0.03)' }} />
-                  <Bar dataKey="count" fill="#2E9E52" radius={[4, 4, 0, 0]} maxBarSize={48} />
+                  <Bar dataKey="count" fill={CHART_COLORS.primary} radius={[4, 4, 0, 0]} maxBarSize={48} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

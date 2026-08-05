@@ -80,7 +80,7 @@ export default function NewContactModal() {
             {/* Name */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                   First name <span className="text-destructive">*</span>
                 </label>
                 <Input
@@ -93,7 +93,7 @@ export default function NewContactModal() {
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                   Last name
                 </label>
                 <Input
@@ -108,11 +108,11 @@ export default function NewContactModal() {
             {/* Phone + Email */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Phone</label>
+                <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Phone</label>
                 <Input type="tel" placeholder="+254 700 000 000" value={form.phone} onChange={(e) => patch('phone', e.target.value)} />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Email</label>
+                <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Email</label>
                 <Input type="email" placeholder="name@example.com" value={form.email} onChange={(e) => patch('email', e.target.value)} />
               </div>
             </div>
@@ -121,7 +121,7 @@ export default function NewContactModal() {
 
             {/* Address */}
             <div className="flex flex-col gap-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                 Address <span className="font-normal normal-case text-subtle">(optional)</span>
               </p>
               <Input type="text" placeholder="Street address" value={form.address} onChange={(e) => patch('address', e.target.value)} />

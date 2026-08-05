@@ -81,10 +81,10 @@ export default function RegistrationForm({ invitationToken }: Props) {
           initial="hidden"
           animate="visible"
         >
-          <h1 className="text-2xl font-semibold text-gray-900">
+          <h1 className="text-2xl font-semibold text-heading">
             Create your account
           </h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-muted-foreground">
             {invitationToken
               ? "Complete your account to accept the workspace invitation."
               : "We’re delighted to have you on board."}
@@ -102,11 +102,11 @@ export default function RegistrationForm({ invitationToken }: Props) {
           {/* Invitation banner */}
           {invitationToken && (
             <motion.div
-              className="flex items-start gap-3 bg-green-50 border border-green-200 rounded-lg px-3 py-2.5"
+              className="flex items-start gap-3 bg-surface-active border border-success-ring rounded-lg px-3 py-2.5"
               variants={itemVariants}
             >
-              <UserPlus size={16} className="text-[#2E9E52] mt-0.5 shrink-0" />
-              <p className="text-sm text-green-800">
+              <UserPlus size={16} className="text-primary-bright mt-0.5 shrink-0" />
+              <p className="text-sm text-success-text">
                 You&apos;ve been invited to join a workspace — create your account to accept.
               </p>
             </motion.div>
@@ -118,7 +118,7 @@ export default function RegistrationForm({ invitationToken }: Props) {
           {signup.error && (
             <motion.p
               role="alert"
-              className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
+              className="text-sm text-destructive bg-destructive-muted border border-destructive-ring rounded-lg px-3 py-2"
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
             >
@@ -148,7 +148,7 @@ export default function RegistrationForm({ invitationToken }: Props) {
               className="h-12"
             />
             {fieldErrors.email && (
-              <p id="signup-email-error" role="alert" className="text-xs text-red-600">
+              <p id="signup-email-error" role="alert" className="text-sm text-destructive">
                 {fieldErrors.email}
               </p>
             )}
@@ -177,14 +177,14 @@ export default function RegistrationForm({ invitationToken }: Props) {
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#2E9E52] focus-visible:outline-none"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-subtle hover:text-primary-bright focus-visible:outline-none"
                 tabIndex={-1}
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
             {fieldErrors.password && (
-              <p id="signup-password-error" role="alert" className="text-xs text-red-600">
+              <p id="signup-password-error" role="alert" className="text-sm text-destructive">
                 {fieldErrors.password}
               </p>
             )}
@@ -212,7 +212,7 @@ export default function RegistrationForm({ invitationToken }: Props) {
 
         {/* Footer */}
         <motion.p
-          className="mt-6 text-center text-sm text-gray-500"
+          className="mt-6 text-center text-sm text-muted-foreground"
           variants={itemVariants}
           initial="hidden"
           animate="visible"
@@ -220,7 +220,7 @@ export default function RegistrationForm({ invitationToken }: Props) {
           Already have an account?{" "}
           <Link
             href="/auth/login"
-            className="text-[#2E9E52] font-semibold hover:underline focus-visible:outline-none"
+            className="text-primary-bright font-semibold hover:underline focus-visible:outline-none"
           >
             Log in
           </Link>

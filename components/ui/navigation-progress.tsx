@@ -76,7 +76,7 @@ export function NavigationProgress() {
 
   return (
     <div
-      className="fixed top-0 left-0 z-[9999] h-[3px] bg-primary shadow-[0_0_8px_var(--color-primary)]"
+      className="fixed top-0 left-0 z-[9999] h-0.75 bg-primary shadow-[0_0_8px_var(--color-primary)]"
       style={{
         width: `${width}%`,
         transition:

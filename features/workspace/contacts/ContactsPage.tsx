@@ -3,7 +3,12 @@
 import { useState, useMemo } from 'react'
 import { toast } from 'sonner'
 import { Download, Upload, Plus, UserPen, QrCode } from 'lucide-react'
-import { useContacts, useBulkDeleteContacts, useBatchUpdateContactStatus } from '@/lib/hooks/useContacts'
+import {
+  useContacts,
+  useFetchAllContacts,
+  useBulkDeleteContacts,
+  useBatchUpdateContactStatus,
+} from '@/lib/hooks/useContacts'
 import { useDebouncedValue } from '@/lib/hooks/useDebouncedValue'
 import { useUIStore } from '@/lib/stores/ui.store'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
@@ -19,6 +24,7 @@ import {
   DialogCloseButton,
 } from '@/components/ui/dialog'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Skeleton } from '@/components/ui/skeleton'
 import { initials, timeAgo } from '@/lib/utils'
 import { contactsToCSV, downloadCSV } from '@/lib/utils/csv'
 import ContactsStats from './ContactsStats'
@@ -53,12 +59,14 @@ function toTableContact(
   }
 }
 
+/** Matches the API's own default page size. */
+const PAGE_SIZE = 20
+
 export default function ContactsPage() {
   const [search, setSearch] = useState('')
   const [activeFilter, setActiveFilter] = useState<StageFilter>('All')
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [currentPage, setCurrentPage] = useState(1)
-  const [rowsPerPage, setRowsPerPage] = useState(25)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [addContactOpen, setAddContactOpen] = useState(false)
   const [showQrModal, setShowQrModal] = useState(false)
@@ -78,11 +86,14 @@ export default function ContactsPage() {
   const { data: allData, isLoading: statsLoading } = useContacts()
   const allContacts = useMemo(() => allData?.data ?? [], [allData])
 
-  // Search and stage filter are applied server-side (via q/status) rather
-  // than filtering the fetched list client-side.
+  // Search, stage filter, and pagination are all applied server-side — this
+  // query returns exactly the rows for the current page, and `totalRecords`
+  // is the grand total for those filters.
   const { data, isLoading, isFetching, isError, error } = useContacts({
     q: debouncedSearch.trim() || undefined,
     status: statusFilter,
+    limit: PAGE_SIZE,
+    offset: (currentPage - 1) * PAGE_SIZE,
   })
   // True only for a background refetch (new search/filter while previous
   // rows are still showing) — distinct from isLoading, which is just the
@@ -96,6 +107,7 @@ export default function ContactsPage() {
   const canEditContacts = canUpdate || canDelete
   const bulkDelete = useBulkDeleteContacts()
   const batchUpdateStatus = useBatchUpdateContactStatus()
+  const fetchAllContacts = useFetchAllContacts()
   const contacts = data?.data ?? []
 
   const stageCounts = useMemo(() => {
@@ -119,14 +131,21 @@ export default function ContactsPage() {
     [allContacts.length, stageCounts],
   )
 
-  const totalPages = Math.max(1, Math.ceil(contacts.length / rowsPerPage))
-  const safeCurrentPage = Math.min(currentPage, totalPages)
-  const startIndex = (safeCurrentPage - 1) * rowsPerPage
-  const endIndex = startIndex + rowsPerPage
-  const paginated = contacts.slice(startIndex, endIndex)
-  const tableContacts: TableContact[] = paginated.map((c) =>
+  // Page geometry comes from the server's total, not the rows in hand — the
+  // query only ever holds one page's worth.
+  const totalItems = data?.totalRecords ?? 0
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE))
+  const startIndex = (currentPage - 1) * PAGE_SIZE
+  const endIndex = startIndex + contacts.length
+  const tableContacts: TableContact[] = contacts.map((c) =>
     toTableContact(c, { isOwner, currentMemberId: currentMember?.id, canUpdate, canDelete }),
   )
+
+  // If the filtered set shrinks under us (bulk delete on the last page), step
+  // back rather than leaving the user on an out-of-range, empty page.
+  if (currentPage > totalPages) {
+    setCurrentPage(totalPages)
+  }
 
   function handleToggleSelect(id: string) {
     setSelectedIds((prev) => {
@@ -146,12 +165,6 @@ export default function ContactsPage() {
 
   function handlePageChange(page: number) {
     setCurrentPage(page)
-    setSelectedIds(new Set())
-  }
-
-  function handleRowsPerPageChange(rows: number) {
-    setRowsPerPage(rows)
-    setCurrentPage(1)
     setSelectedIds(new Set())
   }
 
@@ -177,8 +190,14 @@ export default function ContactsPage() {
     downloadCSV(`${slug || 'contacts'}-${suffix}-${date}.csv`, contactsToCSV(list))
   }
 
-  function handleExportAll() {
-    exportContacts(contacts, 'contacts')
+  // Export covers every contact matching the active filters, not just the
+  // page on screen, so it needs its own unpaginated fetch.
+  async function handleExportAll() {
+    const all = await fetchAllContacts({
+      q: debouncedSearch.trim() || undefined,
+      status: statusFilter,
+    })
+    exportContacts(all, 'contacts')
   }
 
   function handleExportSelected() {
@@ -208,21 +227,23 @@ export default function ContactsPage() {
     <div className="p-4 md:p-6 flex flex-col gap-5">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="font-bold" style={{ fontSize: 22, color: '#111827' }}>
+          <h1 className="font-bold text-2xl text-heading">
             Contacts
           </h1>
-          <p style={{ fontSize: 13, color: '#6b7280', marginTop: 2 }}>
-            {statsLoading
-              ? 'Loading…'
-              : `${allContacts.length} contact${allContacts.length !== 1 ? 's' : ''} in ${workspaceName} workspace`}
-          </p>
+          {statsLoading ? (
+            <Skeleton className="mt-1 h-3.5 w-56" />
+          ) : (
+            <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-muted)', marginTop: 2 }}>
+              {`${allContacts.length} contact${allContacts.length !== 1 ? 's' : ''} in ${workspaceName} workspace`}
+            </p>
+          )}
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={handleExportAll}
-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-[12px] font-semibold border transition-colors duration-150 hover:bg-gray-50"
-            style={{ color: '#444444', borderColor: '#e5e7eb', backgroundColor: '#ffffff' }}
+            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold border transition-colors duration-150 hover:bg-muted"
+            style={{ color: 'var(--color-body)', borderColor: 'var(--color-border)', backgroundColor: 'var(--color-surface)' }}
           >
             <Download size={13} />
             <span className="hidden sm:inline">Export</span>
@@ -230,8 +251,8 @@ export default function ContactsPage() {
           {canCreate && (
             <button
               onClick={() => setShowImportModal(true)}
-              className="flex items-center gap-2 rounded-lg px-3 py-2 text-[12px] font-semibold border transition-colors duration-150 hover:bg-gray-50"
-              style={{ color: '#444444', borderColor: '#e5e7eb', backgroundColor: '#ffffff' }}
+              className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold border transition-colors duration-150 hover:bg-muted"
+              style={{ color: 'var(--color-body)', borderColor: 'var(--color-border)', backgroundColor: 'var(--color-surface)' }}
             >
               <Upload size={13} />
               <span className="hidden sm:inline">Import</span>
@@ -243,9 +264,9 @@ export default function ContactsPage() {
                 <button
                   data-testid="create-contact-btn"
                   className="flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold text-white transition-all duration-150"
-                  style={{ backgroundColor: '#1A7A3C' }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#155c2d')}
-                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#1A7A3C')}
+                  style={{ backgroundColor: 'var(--color-primary)' }}
+                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-primary-dark)')}
+                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-primary)')}
                 >
                   <Plus size={15} strokeWidth={2.5} />
                   <span>New Contact</span>
@@ -355,14 +376,12 @@ export default function ContactsPage() {
 
       {!isLoading && !isError && contacts.length > 0 && (
         <Pagination
-          currentPage={safeCurrentPage}
+          currentPage={currentPage}
           totalPages={totalPages}
-          totalItems={contacts.length}
-          rowsPerPage={rowsPerPage}
+          totalItems={totalItems}
           startIndex={startIndex}
           endIndex={endIndex}
           onPageChange={handlePageChange}
-          onRowsPerPageChange={handleRowsPerPageChange}
         />
       )}
     </div>

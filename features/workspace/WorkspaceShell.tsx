@@ -8,25 +8,12 @@ import { useIsMobile } from '@/lib/hooks/useIsMobile'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import Sidebar from './Sidebar'
 import MobileWorkspaceHeader from './MobileWorkspaceHeader'
+import WorkspaceHeader from './WorkspaceHeader'
+import { PageHeaderProvider } from './PageHeaderContext'
+import { workspacePageTitle } from './page-titles'
 import { BottomNav } from './footer-nav/bottom-nav'
 import NewContactModal from './contacts/NewContactModal'
 import EditContactModal from './contacts/EditContactModal'
-
-const pageTitleMap: Record<string, string> = {
-  dashboard: 'Home',
-  contacts: 'Contacts',
-  team: 'Team',
-  more: 'More',
-  qr: 'QR',
-  help: 'Help & Support',
-  events: 'Events',
-}
-
-function derivePageTitle(pathname: string): string {
-  const segments = pathname.split('/').filter(Boolean)
-  const page = segments[1] ?? 'dashboard'
-  return pageTitleMap[page] ?? 'Home'
-}
 
 export default function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const session = useSession()
@@ -35,7 +22,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
   const pathname = usePathname()
   const isMobile = useIsMobile()
 
-  const pageTitle = useMemo(() => derivePageTitle(pathname), [pathname])
+  const pageTitle = useMemo(() => workspacePageTitle(pathname), [pathname])
   const workspaceId = workspace?.id
 
   useWorkspaceSync()
@@ -65,6 +52,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
   if (session.isLoading || session.isError) return null
 
   return (
+    <PageHeaderProvider>
     <div className="flex h-dvh overflow-hidden">
       {/* ── Desktop sidebar (inline) ── */}
       {!isMobile && (
@@ -103,6 +91,9 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
         {/* Mobile header */}
         {isMobile && <MobileWorkspaceHeader title={pageTitle} />}
 
+        {/* Desktop header — one header for every workspace route */}
+        {!isMobile && <WorkspaceHeader />}
+
         {children}
 
         {/* Mobile bottom nav */}
@@ -112,5 +103,6 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
       <NewContactModal />
       <EditContactModal />
     </div>
+    </PageHeaderProvider>
   )
 }

@@ -99,6 +99,11 @@ export interface ContactDtoResponse {
 
 export interface ContactDtoListResponse {
   data: ContactDto[]
+  /**
+   * Total contacts matching the request filters across the whole workspace —
+   * not the length of `data`. This is what drives server-side pagination.
+   */
+  totalRecords: number
 }
 
 export interface ContactsQueryParams {

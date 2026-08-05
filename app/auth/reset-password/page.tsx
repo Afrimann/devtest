@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useTokenResetPassword } from "@/lib/hooks/useAuth";
 import { HttpError } from "@/lib/types/api.types";
 
@@ -72,10 +73,10 @@ function ResetPasswordInner() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
       >
-        <h2 className="text-xl font-semibold text-gray-900 mb-2">
+        <h2 className="text-xl font-semibold text-heading mb-2">
           Invalid Reset Link
         </h2>
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-subtle">
           This password reset link is invalid or has expired.
         </p>
       </motion.div>
@@ -90,13 +91,13 @@ function ResetPasswordInner() {
       animate="visible"
     >
       <motion.h2
-        className="text-xl font-semibold text-gray-900 mb-1"
+        className="text-xl font-semibold text-heading mb-1"
         variants={itemVariants}
       >
         Reset Password
       </motion.h2>
       <motion.p
-        className="text-sm text-gray-400 mb-6"
+        className="text-sm text-subtle mb-6"
         variants={itemVariants}
       >
         Enter your new password below.
@@ -105,7 +106,7 @@ function ResetPasswordInner() {
       <motion.form className="flex flex-col gap-4" variants={itemVariants} onSubmit={handleSubmit}>
         {displayError && (
           <motion.div
-            className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm"
+            className="p-3 bg-destructive-muted border border-destructive-ring rounded-lg text-destructive text-sm"
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
           >
@@ -114,7 +115,7 @@ function ResetPasswordInner() {
         )}
 
         <div className="flex flex-col gap-2">
-          <label htmlFor="password" className="text-sm font-medium text-[#1F2937]">
+          <label htmlFor="password" className="text-sm font-medium text-heading">
             New Password
           </label>
           <div className="relative">
@@ -130,17 +131,17 @@ function ResetPasswordInner() {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#2E9E52] focus-visible:outline-none"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary-bright focus-visible:outline-none"
               tabIndex={-1}
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
-          <span className="text-xs text-[#6B7280]">Must be at least 8 characters</span>
+          <span className="text-sm text-muted-foreground">Must be at least 8 characters</span>
         </div>
 
         <div className="flex flex-col gap-2">
-          <label htmlFor="confirmPassword" className="text-sm font-medium text-[#1F2937]">
+          <label htmlFor="confirmPassword" className="text-sm font-medium text-heading">
             Confirm Password
           </label>
           <div className="relative">
@@ -156,7 +157,7 @@ function ResetPasswordInner() {
             <button
               type="button"
               onClick={() => setShowConfirm(!showConfirm)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#2E9E52] focus-visible:outline-none"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary-bright focus-visible:outline-none"
               tabIndex={-1}
             >
               {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -164,7 +165,7 @@ function ResetPasswordInner() {
           </div>
           {passwordsMatch && (
             <motion.span
-              className="text-xs text-[#2E9E52]"
+              className="text-sm text-primary-bright"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
             >
@@ -176,7 +177,7 @@ function ResetPasswordInner() {
         <button
           type="submit"
           disabled={!passwordsMatch || resetPassword.isPending}
-          className="mt-2 h-12 bg-[#1A7A3C] text-white rounded-lg font-semibold hover:bg-[#155c2d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="mt-2 h-12 bg-primary text-white rounded-lg font-semibold hover:bg-primary-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           {resetPassword.isPending && <Loader2 size={16} className="animate-spin" />}
           {resetPassword.isPending ? "Resetting…" : "Reset Password"}
@@ -204,10 +205,22 @@ export default function ResetPasswordPage() {
       />
       <Suspense
         fallback={
-          <div className="bg-white rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.1)] px-8 py-12 w-full max-w-sm text-center">
-            <div className="w-14 h-14 rounded-full border-4 border-[#e8f5ee] border-t-[#2E9E52] animate-spin mx-auto mb-5" />
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">Loading…</h2>
-            <p className="text-sm text-gray-400">Just a moment.</p>
+          // Skeleton mirroring the reset form: heading, subline, two
+          // labelled inputs, submit button — no textual loading signal.
+          <div className="bg-white rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.1)] px-8 py-12 w-full max-w-sm">
+            <Skeleton className="h-6 w-40 mb-2" />
+            <Skeleton className="h-4 w-52 mb-6" />
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-2">
+                <Skeleton className="h-4 w-28" />
+                <Skeleton className="h-12 w-full rounded-lg" />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-12 w-full rounded-lg" />
+              </div>
+              <Skeleton className="mt-2 h-12 w-full rounded-lg" />
+            </div>
           </div>
         }
       >

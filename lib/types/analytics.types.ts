@@ -10,6 +10,21 @@ export interface AnalyticsSummaryResponse {
   data: AnalyticsSummaryEntry[]
 }
 
+export interface AnalyticsSummaryPeriod {
+  periodStart: string
+  periodEnd: string
+  summary: AnalyticsSummaryEntry[]
+}
+
+// The summary endpoint returns one of two shapes depending on `segment`:
+// flat rows without it, per-period buckets with it. Modelled as two types
+// (and two repository functions) so a caller can't accidentally read
+// `periodStart` off a flat response.
+export interface AnalyticsSegmentedSummaryResponse {
+  segment: AnalyticsSegment
+  data: AnalyticsSummaryPeriod[]
+}
+
 export interface TeamMemberMetrics {
   contactsCreated: number
   contactsViaQr: number

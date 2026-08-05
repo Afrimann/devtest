@@ -1,13 +1,12 @@
-import ContactsHeader from '@/features/workspace/ContactsHeader'
+import type { Metadata } from 'next'
 import ContactsPage from '@/features/workspace/contacts/ContactsPage'
+
+export const metadata: Metadata = { title: 'Contacts' }
 
 export default function Contacts() {
   return (
-    <>
-      <ContactsHeader />
-      <div className="flex-1 overflow-y-auto" style={{ backgroundColor: '#f9fafb' }}>
-        <ContactsPage />
-      </div>
-    </>
+    <div className="flex-1 overflow-y-auto" style={{ backgroundColor: 'var(--color-surface-muted)' }}>
+      <ContactsPage />
+    </div>
   )
 }

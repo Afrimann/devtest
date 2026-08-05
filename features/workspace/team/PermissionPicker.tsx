@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, ChevronDown } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { ApiPermission } from "@/lib/types/team.types";
 import type { PermissionDef, PermissionGroup } from "./types";
 
@@ -21,8 +22,8 @@ function PermissionRow({
         <motion.div
           animate={
             checked
-              ? { backgroundColor: "#1A7A3C", borderColor: "#1A7A3C" }
-              : { backgroundColor: "#ffffff", borderColor: "#d1d5db" }
+              ? { backgroundColor: "var(--color-primary)", borderColor: "var(--color-primary)" }
+              : { backgroundColor: "var(--color-surface)", borderColor: "var(--color-subtle)" }
           }
           transition={{ duration: 0.15 }}
           className="w-4 h-4 rounded flex items-center justify-center border"
@@ -37,17 +38,17 @@ function PermissionRow({
                 exit={{ scale: 0 }}
                 transition={{ duration: 0.1 }}
               >
-                <Check size={10} color="#ffffff" strokeWidth={3} />
+                <Check size={10} className="text-white" strokeWidth={3} />
               </motion.div>
             )}
           </AnimatePresence>
         </motion.div>
       </div>
       <div className="flex-1 min-w-0" onClick={onToggle}>
-        <p className="text-sm font-semibold leading-snug" style={{ color: "#111827" }}>
+        <p className="text-sm font-semibold leading-snug" style={{ color: "var(--color-heading)" }}>
           {perm.label}
         </p>
-        <p className="text-xs mt-0.5 leading-relaxed" style={{ color: "#9ca3af" }}>
+        <p className="text-sm mt-0.5 leading-relaxed" style={{ color: "var(--color-subtle)" }}>
           {perm.description}
         </p>
       </div>
@@ -73,7 +74,7 @@ function PermissionGroupSection({
   const [open, setOpen] = useState(true);
 
   return (
-    <div className="border-b last:border-b-0" style={{ borderColor: "#f3f4f6" }}>
+    <div className="border-b last:border-b-0" style={{ borderColor: "var(--color-surface-hover)" }}>
       <div
         className="flex items-center gap-2.5 py-3 cursor-pointer select-none"
         onClick={() => setOpen((v) => !v)}
@@ -84,17 +85,17 @@ function PermissionGroupSection({
         >
           <Icon size={14} color={group.color} />
         </div>
-        <span className="flex-1 text-sm font-bold" style={{ color: "#111827" }}>
+        <span className="flex-1 text-sm font-bold" style={{ color: "var(--color-heading)" }}>
           {group.label}
         </span>
 
         <motion.div
           animate={
             allChecked
-              ? { backgroundColor: "#1A7A3C", borderColor: "#1A7A3C" }
+              ? { backgroundColor: "var(--color-primary)", borderColor: "var(--color-primary)" }
               : someChecked
-                ? { backgroundColor: "#d1fae5", borderColor: "#1A7A3C" }
-                : { backgroundColor: "#ffffff", borderColor: "#d1d5db" }
+                ? { backgroundColor: "var(--color-success-ring)", borderColor: "var(--color-primary)" }
+                : { backgroundColor: "var(--color-surface)", borderColor: "var(--color-subtle)" }
           }
           transition={{ duration: 0.15 }}
           className="w-4 h-4 rounded border flex items-center justify-center shrink-0"
@@ -103,14 +104,14 @@ function PermissionGroupSection({
             onToggleAll(groupIds, !allChecked);
           }}
         >
-          {allChecked && <Check size={10} color="#ffffff" strokeWidth={3} />}
+          {allChecked && <Check size={10} className="text-white" strokeWidth={3} />}
           {someChecked && !allChecked && (
-            <div className="w-1.5 h-1.5 rounded-sm" style={{ backgroundColor: "#1A7A3C" }} />
+            <div className="w-1.5 h-1.5 rounded-sm" style={{ backgroundColor: "var(--color-primary)" }} />
           )}
         </motion.div>
 
         <motion.div animate={{ rotate: open ? 0 : -90 }} transition={{ duration: 0.2 }}>
-          <ChevronDown size={14} style={{ color: "#9ca3af" }} />
+          <ChevronDown size={14} style={{ color: "var(--color-subtle)" }} />
         </motion.div>
       </div>
 
@@ -150,7 +151,18 @@ export function PermissionPicker({
   onToggleAll: (ids: ApiPermission[], checked: boolean) => void;
 }) {
   if (groups.length === 0) {
-    return <p className="py-6 text-sm text-center text-muted-foreground">Loading permissions…</p>;
+    // Skeleton mirroring the group rows: icon square + label bar + toggle box.
+    return (
+      <div className="flex flex-col">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="flex items-center gap-2.5 py-3 border-b last:border-b-0 border-border-subtle">
+            <Skeleton className="h-7 w-7 rounded-lg shrink-0" />
+            <Skeleton className="h-3.5 w-32" />
+            <Skeleton className="ml-auto h-4 w-4 rounded shrink-0" />
+          </div>
+        ))}
+      </div>
+    );
   }
   return (
     <>

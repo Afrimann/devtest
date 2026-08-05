@@ -39,9 +39,9 @@ export default function OAuthButtons() {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-3">
-        <div className="h-px flex-1 bg-gray-200" />
-        <span className="text-xs text-gray-400">or</span>
-        <div className="h-px flex-1 bg-gray-200" />
+        <div className="h-px flex-1 bg-border" />
+        <span className="text-sm text-subtle">or</span>
+        <div className="h-px flex-1 bg-border" />
       </div>
 
       {providers.map(({ id, label, icon }) => (
@@ -49,7 +49,7 @@ export default function OAuthButtons() {
           key={id}
           type="button"
           onClick={() => startOAuth(id)}
-          className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-white border border-gray-200 text-gray-700 text-sm font-semibold rounded-xl hover:bg-gray-50 hover:border-gray-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-all duration-200 shadow-sm"
+          className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-white border border-border text-body text-sm font-semibold rounded-xl hover:bg-muted hover:border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-all duration-200 shadow-sm"
           whileHover={{ y: -1 }}
           whileTap={{ y: 0 }}
         >
@@ -60,7 +60,7 @@ export default function OAuthButtons() {
 
       <Link
         href="/auth/magic-link"
-        className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-white border border-gray-200 text-gray-700 text-sm font-semibold rounded-xl hover:bg-gray-50 hover:border-gray-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-all duration-200 shadow-sm"
+        className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-white border border-border text-body text-sm font-semibold rounded-xl hover:bg-muted hover:border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-all duration-200 shadow-sm"
       >
         <Mail size={18} />
         Continue with Magic Link

@@ -1,9 +1,9 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { contactRepository } from '@/lib/repositories/contact.repository'
+import { contactRepository, FULL_LIST_LIMIT } from '@/lib/repositories/contact.repository'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { useUIStore } from '@/lib/stores/ui.store'
 import { useMembers } from '@/lib/hooks/useTeams'
@@ -31,7 +31,15 @@ export function useContact(contactId: string, workspaceId: string) {
   return { ...query, data }
 }
 
-export function useContacts(filters: Pick<ContactsQueryParams, 'q' | 'status'> = {}) {
+/**
+ * Contacts list. Pass `limit`/`offset` for server-side pagination (the table
+ * does); omit them to get the workspace-wide list used for stage counts and
+ * CSV export.
+ *
+ * `keepPreviousData` means paging keeps the previous page's rows on screen
+ * while the next one loads, so the table doesn't collapse between pages.
+ */
+export function useContacts(filters: ContactsQueryParams = {}) {
   const workspace = useWorkspaceStore((state) => state.workspace)
   const { data: membersData } = useMembers(workspace?.id)
   const members = useMemo(() => membersData?.data ?? [], [membersData])
@@ -45,11 +53,44 @@ export function useContacts(filters: Pick<ContactsQueryParams, 'q' | 'status'> =
   })
 
   const data = useMemo(
-    () => (query.data ? { data: query.data.data.map((dto) => normalizeContact(dto, members)) } : undefined),
+    () =>
+      query.data
+        ? {
+            data: query.data.data.map((dto) => normalizeContact(dto, members)),
+            // Grand total for the active filters — drives the page count.
+            totalRecords: query.data.totalRecords,
+          }
+        : undefined,
     [query.data, members],
   )
 
   return { ...query, data }
+}
+
+/**
+ * Fetches every contact matching the given filters, ignoring the table's
+ * page window. Used by CSV export, which must cover the whole filtered set
+ * rather than whichever 20 rows happen to be on screen.
+ */
+export function useFetchAllContacts() {
+  const workspaceId = useWorkspaceStore((state) => state.workspace?.id)
+  const queryClient = useQueryClient()
+  const { data: membersData } = useMembers(workspaceId)
+  const members = useMemo(() => membersData?.data ?? [], [membersData])
+
+  return useCallback(
+    async (filters: Pick<ContactsQueryParams, 'q' | 'status'> = {}) => {
+      if (!workspaceId) return []
+      const params = { ...filters, limit: FULL_LIST_LIMIT, offset: 0 }
+      const response = await queryClient.fetchQuery({
+        queryKey: ['contacts', workspaceId, params],
+        queryFn: () => contactRepository.getContacts(workspaceId, params),
+        staleTime: 2 * 60 * 1000,
+      })
+      return response.data.map((dto) => normalizeContact(dto, members))
+    },
+    [workspaceId, queryClient, members],
+  )
 }
 
 export function useCreateContact() {

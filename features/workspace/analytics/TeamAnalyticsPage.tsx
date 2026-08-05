@@ -8,6 +8,8 @@ import { ErrorState } from '@/components/ui/error-state'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
 import { useTeamAnalytics } from '@/lib/hooks/useAnalytics'
 import { rangeFromPreset, type RangePreset } from '@/lib/utils/analytics-range'
+import { memberDisplayName, topMembersByContactsCreated } from '@/lib/utils/analytics-team'
+import { AXIS_TICK, AXIS_TICK_LABEL, CHART_COLORS } from '@/lib/constants/chart'
 import { initials } from '@/lib/utils'
 import RangeSelect from './RangeSelect'
 
@@ -58,14 +60,7 @@ export default function TeamAnalyticsPage() {
   const { data, isLoading, isError, error } = useTeamAnalytics(range)
   const members = useMemo(() => data?.data ?? [], [data])
 
-  const chartData = useMemo(
-    () =>
-      [...members]
-        .sort((a, b) => b.metrics.contactsCreated - a.metrics.contactsCreated)
-        .slice(0, 8)
-        .map((m) => ({ name: m.username || m.email.split('@')[0], contacts: m.metrics.contactsCreated })),
-    [members],
-  )
+  const chartData = useMemo(() => topMembersByContactsCreated(members, 8), [members])
 
   return (
     <div className="flex flex-col gap-5 p-4 sm:p-6 flex-1 overflow-y-auto">
@@ -93,18 +88,18 @@ export default function TeamAnalyticsPage() {
           <div className="bg-white rounded-2xl p-5 border border-border-card shrink-0">
             <div className="flex items-center gap-2 mb-3">
               <BarChart2 size={16} className="text-primary" />
-              <h3 className="font-bold text-heading" style={{ fontSize: 16 }}>
+              <h3 className="font-bold text-heading" style={{ fontSize: 'var(--font-size-lg)' }}>
                 Contacts created per member
               </h3>
             </div>
             <div style={{ height: 220 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} margin={{ top: 8, right: 4, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="4 4" stroke="#f3f4f6" vertical={false} />
-                  <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#9ca3af' }} tickLine={false} axisLine={false} />
-                  <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} tickLine={false} axisLine={false} allowDecimals={false} />
+                  <CartesianGrid strokeDasharray="4 4" stroke={CHART_COLORS.grid} vertical={false} />
+                  <XAxis dataKey="name" tick={AXIS_TICK_LABEL} tickLine={false} axisLine={false} />
+                  <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} allowDecimals={false} />
                   <Tooltip cursor={{ fill: 'rgba(0,0,0,0.03)' }} />
-                  <Bar dataKey="contacts" fill="#2E9E52" radius={[4, 4, 0, 0]} maxBarSize={36} />
+                  <Bar dataKey="contacts" fill={CHART_COLORS.primary} radius={[4, 4, 0, 0]} maxBarSize={36} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -112,23 +107,23 @@ export default function TeamAnalyticsPage() {
 
           <div className="rounded-2xl border border-border-card bg-surface overflow-hidden shrink-0">
             <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-border-subtle">
-              <h3 className="font-bold text-heading" style={{ fontSize: 16 }}>
+              <h3 className="font-bold text-heading" style={{ fontSize: 'var(--font-size-lg)' }}>
                 Member breakdown
               </h3>
-              <span className="text-xs text-muted-foreground shrink-0">
+              <span className="text-sm text-muted-foreground shrink-0">
                 {members.length} member{members.length !== 1 ? 's' : ''}
               </span>
             </div>
             <Table>
               <TableHeader>
                 <TableRow className="border-border-subtle bg-surface-hover hover:bg-surface-hover">
-                  <TableHead className="h-11 min-w-[200px] text-left font-semibold text-xs tracking-wide text-subtle">
+                  <TableHead className="h-11 min-w-50 text-left font-semibold text-sm tracking-wide text-subtle">
                     MEMBER
                   </TableHead>
                   {METRIC_COLUMNS.map((col) => (
                     <TableHead
                       key={col.key}
-                      className="h-11 w-px px-4 text-right font-semibold text-xs tracking-wide text-subtle whitespace-nowrap"
+                      className="h-11 w-px px-4 text-right font-semibold text-sm tracking-wide text-subtle whitespace-nowrap"
                     >
                       {col.label.toUpperCase()}
                     </TableHead>
@@ -138,15 +133,15 @@ export default function TeamAnalyticsPage() {
               <TableBody>
                 {members.map((m) => (
                   <TableRow key={m.userId} className="border-border-subtle">
-                    <TableCell className="py-3 min-w-[200px]">
+                    <TableCell className="py-3 min-w-50">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <Avatar className="h-8 w-8 shrink-0">
                           <AvatarImage src={m.image ?? undefined} alt={m.username || m.email} />
-                          <AvatarFallback className="text-xs">{initials(m.username || m.email)}</AvatarFallback>
+                          <AvatarFallback className="text-sm">{initials(m.username || m.email)}</AvatarFallback>
                         </Avatar>
                         <div className="min-w-0">
-                          <p className="font-medium text-heading truncate">{m.username || m.email.split('@')[0]}</p>
-                          {m.isOwner && <p className="text-xs text-subtle">Owner</p>}
+                          <p className="font-medium text-heading truncate">{memberDisplayName(m)}</p>
+                          {m.isOwner && <p className="text-sm text-subtle">Owner</p>}
                         </div>
                       </div>
                     </TableCell>

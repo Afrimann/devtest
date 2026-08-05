@@ -56,21 +56,21 @@ export default function ForgotPasswordPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
       >
-        <div className="w-12 h-12 rounded-full bg-[#e8f5ee] flex items-center justify-center mx-auto mb-5">
-          <Mail size={22} className="text-[#2E9E52]" />
+        <div className="w-12 h-12 rounded-full bg-success-muted flex items-center justify-center mx-auto mb-5">
+          <Mail size={22} className="text-primary-bright" />
         </div>
 
-        <h2 className="text-xl font-semibold text-gray-900 text-center mb-1">
+        <h2 className="text-xl font-semibold text-heading text-center mb-1">
           Forgot Password?
         </h2>
-        <p className="text-sm text-gray-400 text-center mb-6">
+        <p className="text-sm text-subtle text-center mb-6">
           Enter your email and we&apos;ll send you a reset link.
         </p>
 
         <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
           {apiError && (
             <motion.div
-              className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm"
+              className="p-3 bg-destructive-muted border border-destructive-ring rounded-lg text-destructive text-sm"
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
             >
@@ -79,7 +79,7 @@ export default function ForgotPasswordPage() {
           )}
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="email" className="text-sm font-medium text-[#1F2937]">
+            <label htmlFor="email" className="text-sm font-medium text-heading">
               Email Address
             </label>
             <Input
@@ -96,18 +96,18 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={forgotPassword.isPending}
-            className="mt-2 h-12 bg-[#1A7A3C] text-white rounded-lg font-semibold hover:bg-[#155c2d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="mt-2 h-12 bg-primary text-white rounded-lg font-semibold hover:bg-primary-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {forgotPassword.isPending && <Loader2 size={16} className="animate-spin" />}
             {forgotPassword.isPending ? "Sending…" : "Send Reset Link"}
           </button>
 
           <div className="text-center mt-2">
-            <p className="text-sm text-[#6B7280]">
+            <p className="text-sm text-muted-foreground">
               Remember your password?{" "}
               <Link
                 href="/auth/login"
-                className="text-[#2E9E52] font-semibold hover:underline"
+                className="text-primary-bright font-semibold hover:underline"
               >
                 Back to Login
               </Link>
@@ -142,25 +142,25 @@ export default function ForgotPasswordPage() {
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="absolute top-3 right-3 text-[#9CA3AF] hover:text-[#6B7280] transition-colors"
+                className="absolute top-3 right-3 text-subtle hover:text-muted-foreground transition-colors"
               >
                 <X size={20} />
               </button>
 
-              <div className="w-14 h-14 rounded-full bg-[#e8f5ee] flex items-center justify-center mx-auto mb-4">
-                <CheckCircle size={28} className="text-[#2E9E52]" />
+              <div className="w-14 h-14 rounded-full bg-success-muted flex items-center justify-center mx-auto mb-4">
+                <CheckCircle size={28} className="text-primary-bright" />
               </div>
 
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+              <h3 className="text-lg font-semibold text-heading mb-2">
                 Check Your Inbox
               </h3>
-              <p className="text-sm text-gray-500 leading-relaxed">
+              <p className="text-sm text-muted-foreground leading-relaxed">
                 {successMessage}
               </p>
 
               <Link
                 href="/auth/login"
-                className="mt-6 block w-full h-12 leading-[48px] bg-[#1A7A3C] text-white rounded-lg font-semibold hover:bg-[#155c2d] transition-colors"
+                className="mt-6 block w-full h-12 leading-[48px] bg-primary text-white rounded-lg font-semibold hover:bg-primary-dark transition-colors"
               >
                 Back to Login
               </Link>

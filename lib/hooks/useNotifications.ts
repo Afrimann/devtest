@@ -1,12 +1,12 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { notificationRepository } from '@/lib/repositories/notification.repository'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { getErrorMessage } from '@/lib/utils/errors'
-import type { NotificationsResponse } from '@/lib/types/notification.types'
+import { IMPORTANT_NOTIFICATION_LEVELS, type NotificationsResponse } from '@/lib/types/notification.types'
 
 type NotificationsPages = InfiniteData<NotificationsResponse, number>
 
@@ -37,6 +37,57 @@ export function useNotifications() {
   const unreadCount = query.data?.pages[0]?.unreadCount ?? 0
 
   return { ...query, notifications, unreadCount }
+}
+
+// Bound on how far back we'll page looking for important notifications. The
+// list endpoint has no `importance` filter, so this is a client-side scan —
+// without a cap, a workspace whose notifications are all LOW/NORMAL would
+// page through its entire history to fill a five-row card.
+const IMPORTANT_SCAN_PAGE_LIMIT = 5
+
+/**
+ * High-signal notifications for the dashboard's Recent Activity card.
+ *
+ * Deliberately shares the `['notifications', workspaceId]` infinite query with
+ * useNotifications() rather than issuing its own request: NotificationBell is
+ * already mounted alongside this on the dashboard, so a separate key would
+ * double the network calls for the same rows. The side effect is that pages
+ * fetched here are also visible to the bell, which it already handles.
+ */
+export function useImportantNotifications(limit = 5) {
+  const { notifications, fetchNextPage, hasNextPage, isFetchingNextPage, ...query } = useNotifications()
+
+  const important = useMemo(() => {
+    const filtered = notifications.filter((n) => IMPORTANT_NOTIFICATION_LEVELS.includes(n.importance))
+    // CRITICAL above HIGH, then newest first within each level.
+    return filtered.sort((a, b) => {
+      const byLevel =
+        IMPORTANT_NOTIFICATION_LEVELS.indexOf(a.importance) - IMPORTANT_NOTIFICATION_LEVELS.indexOf(b.importance)
+      if (byLevel !== 0) return byLevel
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    })
+  }, [notifications])
+
+  const pagesLoaded = query.data?.pages.length ?? 0
+  const needsMore =
+    important.length < limit && hasNextPage === true && pagesLoaded < IMPORTANT_SCAN_PAGE_LIMIT
+
+  // `pagesLoaded` must be a dependency: when a page resolves faster than React
+  // re-renders, there is no intermediate isFetchingNextPage=true render, so
+  // `needsMore`/`isFetchingNextPage` look unchanged between consecutive pages
+  // and the effect would be skipped — leaving the scan stalled after one extra
+  // page with the card stuck on its skeleton.
+  useEffect(() => {
+    if (needsMore && !isFetchingNextPage) fetchNextPage()
+  }, [needsMore, isFetchingNextPage, pagesLoaded, fetchNextPage])
+
+  return {
+    ...query,
+    notifications: important.slice(0, limit),
+    // Still "loading" while we're paging for more, so the card shows its
+    // skeleton instead of flashing an empty state that's about to fill in.
+    isLoading: query.isLoading || needsMore || (isFetchingNextPage && important.length < limit),
+  }
 }
 
 export function useUnreadNotificationCount() {

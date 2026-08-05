@@ -93,13 +93,13 @@ export default function ProfileTab() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
               Full name
             </label>
             <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Amara Johnson" />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
               Phone number
             </label>
             <Input value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} placeholder="+234 800 000 0000" />
@@ -119,14 +119,14 @@ export default function ProfileTab() {
       </form>
 
       <div className="rounded-2xl border border-border-card p-5 flex flex-col items-center gap-3">
-        <p className="text-xs font-bold uppercase tracking-widest text-subtle self-start">
+        <p className="text-sm font-bold uppercase tracking-widest text-subtle self-start">
           My QR code
         </p>
         {user?.qrCodeUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={user.qrCodeUrl} alt="Personal QR code" width={180} height={180} className="h-[180px] w-[180px] rounded-xl border border-border" />
+          <img src={user.qrCodeUrl} alt="Personal QR code" width={180} height={180} className="h-45 w-45 rounded-xl border border-border" />
         ) : (
-          <div className="h-[180px] w-[180px] rounded-xl border border-dashed border-border flex items-center justify-center text-xs text-subtle text-center px-4">
+          <div className="h-45 w-45 rounded-xl border border-dashed border-border flex items-center justify-center text-sm text-subtle text-center px-4">
             No QR code yet. Generate one below.
           </div>
         )}

@@ -44,7 +44,7 @@ export default function AuthFormsLayout({ children }: { children: React.ReactNod
               animate="visible"
             >
               <motion.h1
-                className="text-black font-semibold text-[32px]"
+                className="text-black font-semibold text-3xl"
                 variants={textItemVariants}
               >
                 HarvestTrack
@@ -56,7 +56,7 @@ export default function AuthFormsLayout({ children }: { children: React.ReactNod
                 Every connection can change a life
               </motion.p>
               <motion.p
-                className="mt-2 text-sm text-[#2E9E52] font-medium max-w-105 leading-relaxed"
+                className="mt-2 text-sm text-primary-bright font-medium max-w-105 leading-relaxed"
                 variants={textItemVariants}
               >
                 HarvestTrack helps evangelists capture contacts, follow up with

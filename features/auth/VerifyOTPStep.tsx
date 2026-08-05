@@ -104,7 +104,7 @@ export default function VerifyOTPStep({ setStep }: VerifyOTPStepProps) {
         {/* API error */}
         {error && (
           <motion.p
-            className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
+            className="text-sm text-destructive bg-destructive-muted border border-destructive-ring rounded-lg px-3 py-2"
             variants={itemVariants}
           >
             {error instanceof HttpError
@@ -115,7 +115,7 @@ export default function VerifyOTPStep({ setStep }: VerifyOTPStepProps) {
 
         {/* OTP Input Fields */}
         <motion.div variants={itemVariants}>
-          <label className="label text-sm font-medium text-[#1F2937] block mb-3">
+          <label className="label text-sm font-medium text-heading block mb-3">
             Verification Code
           </label>
           <div className="flex gap-2 justify-center">
@@ -130,7 +130,7 @@ export default function VerifyOTPStep({ setStep }: VerifyOTPStepProps) {
                 value={digit}
                 onChange={(e) => handleOtpChange(index, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(index, e)}
-                className="w-12 h-12 text-center text-lg font-semibold border border-[#D1D5DB] rounded-lg focus:outline-none focus:border-[#2E9E52] focus:ring-2 focus:ring-[#2E9E52]/20 transition-all"
+                className="w-12 h-12 text-center text-lg font-semibold border border-border rounded-lg focus:outline-none focus:border-primary-bright focus:ring-2 focus:ring-primary-bright/20 transition-all"
                 whileFocus={{ scale: 1.05 }}
               />
             ))}
@@ -139,16 +139,16 @@ export default function VerifyOTPStep({ setStep }: VerifyOTPStepProps) {
 
         {/* Timer */}
         <motion.div
-          className="text-center text-sm text-[#6B7280]"
+          className="text-center text-sm text-muted-foreground"
           variants={itemVariants}
         >
           {timer > 0 ? (
             <p>
               Code expires in:{" "}
-              <span className="font-semibold text-[#2E9E52]">{timer}s</span>
+              <span className="font-semibold text-primary-bright">{timer}s</span>
             </p>
           ) : (
-            <p className="text-red-500">
+            <p className="text-destructive">
               Code expired. Please request a new one.
             </p>
           )}
@@ -158,7 +158,7 @@ export default function VerifyOTPStep({ setStep }: VerifyOTPStepProps) {
         <motion.button
           type="submit"
           disabled={!isComplete || verifyOTP.isPending}
-          className="mt-4 h-12 bg-[#1A7A3C] text-white rounded-lg font-semibold hover:bg-[#155c2d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="mt-4 h-12 bg-primary text-white rounded-lg font-semibold hover:bg-primary-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           variants={itemVariants}
         >
           {verifyOTP.isPending ? "Verifying…" : "Verify OTP"}
@@ -166,13 +166,13 @@ export default function VerifyOTPStep({ setStep }: VerifyOTPStepProps) {
 
         {/* Resend Code */}
         <motion.div className="text-center text-sm" variants={itemVariants}>
-          <p className="text-[#6B7280]">
+          <p className="text-muted-foreground">
             Didn&apos;t receive the code?{" "}
             <button
               type="button"
               onClick={handleResend}
               disabled={forgotPassword.isPending}
-              className="text-[#2E9E52] font-semibold hover:underline disabled:opacity-50"
+              className="text-primary-bright font-semibold hover:underline disabled:opacity-50"
             >
               {forgotPassword.isPending ? "Resending…" : "Resend"}
             </button>
@@ -184,7 +184,7 @@ export default function VerifyOTPStep({ setStep }: VerifyOTPStepProps) {
           <button
             type="button"
             onClick={() => setStep(1)}
-            className="text-[#2E9E52] font-semibold hover:underline"
+            className="text-primary-bright font-semibold hover:underline"
           >
             Back to Email
           </button>

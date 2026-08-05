@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -135,12 +136,30 @@ export function useLogout() {
 // Backend-verified auth check — used wherever a screen needs to know "is this
 // user actually logged in" instead of trusting a local flag.
 export function useSession() {
-  return useQuery({
+  const queryClient = useQueryClient();
+  const query = useQuery({
     queryKey: ["auth", "session"],
     queryFn: () => authRepository.session(),
     retry: false,
     staleTime: 60 * 1000,
   });
+
+  // OAuth logins land back on the app without running any of the login
+  // mutations that call setUser, so the session is the only client-side
+  // source of the profile — hydrate the store from it. An id mismatch means
+  // a different account signed in on this device (OAuth skips the
+  // resetClientState the other flows run), so wipe the previous account's
+  // state before adopting the new profile.
+  const sessionUser = query.data?.data;
+  useEffect(() => {
+    if (!sessionUser) return;
+    const stored = useUserStore.getState().user;
+    if (stored?.id === sessionUser.id) return;
+    if (stored) resetClientState(queryClient);
+    useUserStore.getState().setUser(sessionUser);
+  }, [sessionUser, queryClient]);
+
+  return query;
 }
 
 export function useForgotPassword() {

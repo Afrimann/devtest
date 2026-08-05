@@ -44,12 +44,12 @@ export default function ForgotPasswordLayout({
             {Array.from({ length: totalSteps }).map((_, i) => (
               <motion.div
                 key={i}
-                className={`text-xs font-medium ${
+                className={`text-sm font-medium ${
                   i < currentStep
-                    ? "text-[#2E9E52]"
+                    ? "text-primary-bright"
                     : i === currentStep - 1
-                      ? "text-[#2E9E52]"
-                      : "text-[#D1D5DB]"
+                      ? "text-primary-bright"
+                      : "text-subtle"
                 }`}
                 variants={progressVariants}
               >
@@ -58,9 +58,9 @@ export default function ForgotPasswordLayout({
             ))}
           </div>
           {/* Progress Bar */}
-          <div className="h-1 bg-[#E5E7EB] rounded-full overflow-hidden">
+          <div className="h-1 bg-border rounded-full overflow-hidden">
             <motion.div
-              className="h-full bg-[#1A7A3C]"
+              className="h-full bg-primary"
               initial={{ width: "0%" }}
               animate={{ width: `${(currentStep / totalSteps) * 100}%` }}
               transition={{ duration: 0.5, ease: "easeInOut" }}
@@ -75,8 +75,8 @@ export default function ForgotPasswordLayout({
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
         >
-          <h1 className="text-2xl font-semibold text-[#1F2937]">{title}</h1>
-          <p className="text-sm text-[#6B7280] mt-2">{description}</p>
+          <h1 className="text-2xl font-semibold text-heading">{title}</h1>
+          <p className="text-sm text-muted-foreground mt-2">{description}</p>
         </motion.div>
 
         {/* Content */}

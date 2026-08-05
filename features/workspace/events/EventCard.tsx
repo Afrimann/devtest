@@ -4,6 +4,7 @@ import { useRouter, useParams } from 'next/navigation'
 import { Calendar, Clock, MapPin, Send, ArrowRight } from 'lucide-react'
 import type { Event } from '@/lib/types/event.types'
 import { useReverseGeocode } from '@/lib/hooks/useGeocoding'
+import { Skeleton } from '@/components/ui/skeleton'
 import { formatEventDateShort, formatEventTime, getEventStatus, parseEventDate } from './event-format'
 
 interface EventCardProps {
@@ -12,7 +13,7 @@ interface EventCardProps {
 }
 
 const STATUS_STYLES: Record<ReturnType<typeof getEventStatus>, { label: string; bg: string; fg: string }> = {
-  today: { label: 'Today', bg: '#fef3c7', fg: '#92400e' },
+  today: { label: 'Today', bg: 'var(--color-warning-muted)', fg: 'var(--color-warning-text)' },
   upcoming: { label: 'Upcoming', bg: 'var(--color-success-muted)', fg: 'var(--color-success-text)' },
   past: { label: 'Past', bg: 'var(--color-surface-hover)', fg: 'var(--color-muted)' },
 }
@@ -51,7 +52,7 @@ export default function EventCard({ event, onInvite }: EventCardProps) {
         ) : (
           <div
             className="h-full w-full flex items-center justify-center"
-            style={{ background: 'linear-gradient(135deg, #162a1e 0%, #1e3d29 40%, #2E9E52 100%)' }}
+            style={{ background: 'linear-gradient(135deg, #162a1e 0%, #1e3d29 40%, var(--color-primary-bright) 100%)' }}
           >
             <Calendar size={36} className="text-white/25" />
           </div>
@@ -62,7 +63,7 @@ export default function EventCard({ event, onInvite }: EventCardProps) {
         />
 
         <span
-          className="absolute top-3 left-3 rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm"
+          className="absolute top-3 left-3 rounded-full px-2.5 py-1 text-sm font-semibold shadow-sm"
           style={{ backgroundColor: statusStyle.bg, color: statusStyle.fg }}
         >
           {statusStyle.label}
@@ -73,7 +74,7 @@ export default function EventCard({ event, onInvite }: EventCardProps) {
             className="absolute top-3 right-3 flex flex-col items-center justify-center rounded-xl bg-white shadow-sm shrink-0"
             style={{ width: 44, height: 44 }}
           >
-            <span className="font-bold leading-none text-heading" style={{ fontSize: 15 }}>{day}</span>
+            <span className="font-bold leading-none text-heading" style={{ fontSize: 'var(--font-size-md)' }}>{day}</span>
             <span className="font-semibold leading-none text-subtle" style={{ fontSize: 9, marginTop: 2 }}>{month}</span>
           </div>
         )}
@@ -81,7 +82,7 @@ export default function EventCard({ event, onInvite }: EventCardProps) {
 
       <div className="flex flex-col gap-3 p-4 flex-1">
         <div>
-          <h3 className="font-bold text-heading" style={{ fontSize: 15 }}>{event.name}</h3>
+          <h3 className="font-bold text-heading" style={{ fontSize: 'var(--font-size-md)' }}>{event.name}</h3>
           {event.description && (
             <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{event.description}</p>
           )}
@@ -96,7 +97,11 @@ export default function EventCard({ event, onInvite }: EventCardProps) {
           </div>
           <div className="flex items-center gap-2">
             <MapPin size={13} className="shrink-0 text-subtle" />
-            <span className="truncate">{locationLabel ?? 'Locating…'}</span>
+            {locationLabel ? (
+              <span className="truncate">{locationLabel}</span>
+            ) : (
+              <Skeleton className="h-3.5 w-32" />
+            )}
           </div>
         </div>
 

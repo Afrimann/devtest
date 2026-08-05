@@ -21,7 +21,7 @@ export function BottomNav({ workspaceId }: BottomNavProps) {
     <nav
       aria-label="Primary"
       className="fixed inset-x-0 bottom-0 z-50 flex items-stretch border-t bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
-      style={{ borderColor: '#e5e5e5' }}
+      style={{ borderColor: 'var(--color-border)' }}
     >
       {leftItems.map((item) => (
         <NavLink key={item.key} item={item} badgeCount={badgeCounts?.[item.key]} />

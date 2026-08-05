@@ -84,9 +84,9 @@ export default function TeamPage() {
           transition={{ duration: 0.4, ease: "easeOut" }}
           className="flex items-center justify-between"
         >
-          <p style={{ fontSize: 14, color: "#6b7280" }}>
+          <p style={{ fontSize: 'var(--font-size-md)', color: "var(--color-muted)" }}>
             {members.length} member{members.length !== 1 ? "s" : ""} in{" "}
-            <span style={{ color: "#374151", fontWeight: 600 }}>
+            <span style={{ color: "var(--color-body)", fontWeight: 600 }}>
               {workspace?.name ?? "your workspace"}
             </span>
           </p>
@@ -98,14 +98,14 @@ export default function TeamPage() {
               onClick={() => setInviteOpen(true)}
               className="flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shrink-0 self-start sm:self-auto"
               style={{
-                backgroundColor: "#1A7A3C",
+                backgroundColor: "var(--color-primary)",
                 boxShadow: "0 2px 8px rgba(46,158,82,0.30)",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = "#155c2d";
+                e.currentTarget.style.backgroundColor = "var(--color-primary-dark)";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = "#1A7A3C";
+                e.currentTarget.style.backgroundColor = "var(--color-primary)";
               }}
             >
               <Plus size={15} strokeWidth={2.5} />
@@ -193,14 +193,14 @@ export default function TeamPage() {
             >
               <div
                 className="flex items-center justify-center rounded-full mb-4"
-                style={{ width: 56, height: 56, backgroundColor: "#f3f4f6" }}
+                style={{ width: 56, height: 56, backgroundColor: "var(--color-surface-hover)" }}
               >
-                <Users size={24} style={{ color: "#9ca3af" }} />
+                <Users size={24} style={{ color: "var(--color-subtle)" }} />
               </div>
-              <p className="font-semibold" style={{ color: "#374151" }}>
+              <p className="font-semibold" style={{ color: "var(--color-body)" }}>
                 No members found
               </p>
-              <p className="text-sm mt-1" style={{ color: "#9ca3af" }}>
+              <p className="text-sm mt-1" style={{ color: "var(--color-subtle)" }}>
                 Try a different search term.
               </p>
             </motion.div>
@@ -217,26 +217,26 @@ function MemberCardSkeleton() {
   return (
     <div
       className="bg-white rounded-2xl p-5 flex flex-col gap-4"
-      style={{ border: "1px solid #f0f0f0" }}
+      style={{ border: "1px solid var(--color-border-card)" }}
     >
       {/* Header row */}
       <div className="flex items-start gap-3">
-        <div className="rounded-full animate-pulse bg-gray-100 shrink-0" style={{ width: 44, height: 44 }} />
+        <div className="rounded-full animate-pulse bg-surface-hover shrink-0" style={{ width: 44, height: 44 }} />
         <div className="flex flex-col gap-2 flex-1">
-          <div className="rounded animate-pulse bg-gray-100" style={{ width: 120, height: 14 }} />
-          <div className="rounded animate-pulse bg-gray-100" style={{ width: 160, height: 11 }} />
+          <div className="rounded animate-pulse bg-surface-hover" style={{ width: 120, height: 14 }} />
+          <div className="rounded animate-pulse bg-surface-hover" style={{ width: 160, height: 11 }} />
         </div>
-        <div className="rounded animate-pulse bg-gray-100" style={{ width: 24, height: 24 }} />
+        <div className="rounded animate-pulse bg-surface-hover" style={{ width: 24, height: 24 }} />
       </div>
       {/* Permission chips area */}
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
-          <div className="rounded animate-pulse bg-gray-100" style={{ width: 72, height: 11 }} />
-          <div className="rounded animate-pulse bg-gray-100" style={{ width: 56, height: 11 }} />
+          <div className="rounded animate-pulse bg-surface-hover" style={{ width: 72, height: 11 }} />
+          <div className="rounded animate-pulse bg-surface-hover" style={{ width: 56, height: 11 }} />
         </div>
         <div className="flex gap-1.5 flex-wrap">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="rounded-full animate-pulse bg-gray-100" style={{ width: [64, 80, 56][i], height: 22 }} />
+            <div key={i} className="rounded-full animate-pulse bg-surface-hover" style={{ width: [64, 80, 56][i], height: 22 }} />
           ))}
         </div>
       </div>

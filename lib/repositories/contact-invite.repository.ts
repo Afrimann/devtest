@@ -2,6 +2,7 @@ import { apiRequest } from "@/lib/api/api-client";
 import type {
   CreateContactInviteRequest,
   ContactInviteResponse,
+  ContactInvitesListResponse,
   InviteQrResponse,
   ValidatePublicContactInviteResponse,
   SubmitPublicContactInviteRequest,
@@ -13,6 +14,11 @@ export const contactInviteRepository = {
     apiRequest<ContactInviteResponse>(`/api/workspaces/${workspaceId}/contact-invites`, {
       method: "POST",
       body,
+      authenticated: true,
+    }),
+
+  list: (workspaceId: string) =>
+    apiRequest<ContactInvitesListResponse>(`/api/workspaces/${workspaceId}/contact-invites`, {
       authenticated: true,
     }),
 

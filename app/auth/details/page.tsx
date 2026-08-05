@@ -68,24 +68,24 @@ export default function DetailsPage() {
           {/* Step indicator */}
           <div className="flex items-center gap-2 mb-6">
             <span
-              className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white"
-              style={{ backgroundColor: "#1A7A3C" }}
+              className="w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold text-white"
+              style={{ backgroundColor: "var(--color-primary)" }}
             >
               ✓
             </span>
-            <div className="flex-1 h-1 rounded-full" style={{ backgroundColor: "#e8f5ee" }}>
-              <div className="h-full w-1/2 rounded-full" style={{ backgroundColor: "#1A7A3C" }} />
+            <div className="flex-1 h-1 rounded-full" style={{ backgroundColor: "var(--color-success-muted)" }}>
+              <div className="h-full w-1/2 rounded-full" style={{ backgroundColor: "var(--color-primary)" }} />
             </div>
             <span
-              className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white"
-              style={{ backgroundColor: "#1A7A3C" }}
+              className="w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold text-white"
+              style={{ backgroundColor: "var(--color-primary)" }}
             >
               2
             </span>
-            <div className="flex-1 h-1 rounded-full" style={{ backgroundColor: "#e5e7eb" }} />
+            <div className="flex-1 h-1 rounded-full" style={{ backgroundColor: "var(--color-border)" }} />
             <span
-              className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold"
-              style={{ backgroundColor: "#f3f4f6", color: "#9ca3af" }}
+              className="w-6 h-6 rounded-full flex items-center justify-center text-sm font-semibold"
+              style={{ backgroundColor: "var(--color-surface-hover)", color: "var(--color-subtle)" }}
             >
               3
             </span>
@@ -97,10 +97,10 @@ export default function DetailsPage() {
             animate="visible"
             className="mb-6"
           >
-            <h1 className="text-2xl font-semibold text-gray-900">
+            <h1 className="text-2xl font-semibold text-heading">
               Set up your workspace
             </h1>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-muted-foreground">
               Just a few more details to get you started.
             </p>
           </motion.div>
@@ -154,8 +154,8 @@ export default function DetailsPage() {
                     onClick={() => setAccountType(type)}
                     className={`py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 ${
                       accountType === type
-                        ? "bg-[#1A7A3C] text-white shadow-sm"
-                        : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                        ? "bg-primary text-white shadow-sm"
+                        : "bg-surface-hover text-muted-foreground hover:bg-border"
                     }`}
                   >
                     {type}
@@ -177,11 +177,11 @@ export default function DetailsPage() {
             </motion.button>
           </motion.form>
 
-          <p className="mt-5 text-center text-sm text-gray-400">
+          <p className="mt-5 text-center text-sm text-subtle">
             Need to log out?{" "}
             <button
               onClick={() => router.push("/auth")}
-              className="text-[#2E9E52] font-semibold hover:underline"
+              className="text-primary-bright font-semibold hover:underline"
             >
               Back to login
             </button>

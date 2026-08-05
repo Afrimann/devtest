@@ -10,6 +10,7 @@ import { ContactActions } from './ContactActions'
 import type { Contact } from '@/lib/types/contact.types'
 import { WhatsAppButton } from '@/components/ui/whatsapp-button'
 import { ErrorState } from '@/components/ui/error-state'
+import { Checkbox } from '@/components/ui/checkbox'
 
 export interface TableContact {
   id: string
@@ -105,37 +106,32 @@ export default function ContactsTable({
       </div>
 
       {/* Desktop: table */}
-      <div className="hidden sm:block bg-white rounded-2xl overflow-hidden" style={{ border: '1px solid #f0f0f0' }}>
+      <div className="hidden sm:block bg-white rounded-2xl overflow-hidden" style={{ border: '1px solid var(--color-border-card)' }}>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr style={{ borderBottom: '1px solid #f3f4f6' }}>
+              <tr style={{ borderBottom: '1px solid var(--color-surface-hover)' }}>
                 {canEdit && (
                   <th className="px-4 py-3.5 w-10">
-                    <input
-                      type="checkbox"
-                      checked={allSelected}
-                      onChange={onToggleSelectAll}
-                      className="rounded border-gray-300 cursor-pointer accent-[#2E9E52]"
-                    />
+                    <Checkbox checked={allSelected} onCheckedChange={onToggleSelectAll} aria-label="Select all contacts" />
                   </th>
                 )}
-                <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: '#9ca3af' }}>
+                <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: 'var(--color-subtle)' }}>
                   NAME
                 </th>
-                <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: '#9ca3af' }}>
+                <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: 'var(--color-subtle)' }}>
                   PHONE
                 </th>
-                <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: '#9ca3af' }}>
+                <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: 'var(--color-subtle)' }}>
                   STAGE
                 </th>
-                <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: '#9ca3af' }}>
+                <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: 'var(--color-subtle)' }}>
                   SOURCE
                 </th>
-                <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: '#9ca3af' }}>
+                <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: 'var(--color-subtle)' }}>
                   EVANGELIST
                 </th>
-                <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: '#9ca3af' }}>
+                <th className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider" style={{ color: 'var(--color-subtle)' }}>
                   LAST INTERACTION
                 </th>
                 {canEdit && <th className="px-4 py-3.5 w-10" />}
@@ -149,11 +145,11 @@ export default function ContactsTable({
                     key={contact.id}
                     className="transition-colors duration-100 cursor-pointer"
                     style={{
-                      borderBottom: '1px solid #f3f4f6',
-                      backgroundColor: isSelected ? '#f0fdf4' : 'transparent',
+                      borderBottom: '1px solid var(--color-surface-hover)',
+                      backgroundColor: isSelected ? 'var(--color-surface-active)' : 'transparent',
                     }}
                     onMouseEnter={(e) => {
-                      if (!isSelected) e.currentTarget.style.backgroundColor = '#f9fafb'
+                      if (!isSelected) e.currentTarget.style.backgroundColor = 'var(--color-surface-muted)'
                     }}
                     onMouseLeave={(e) => {
                       if (!isSelected) e.currentTarget.style.backgroundColor = 'transparent'
@@ -162,35 +158,30 @@ export default function ContactsTable({
                   >
                     {canEdit && (
                       <td className="px-4 py-3.5 w-10" onClick={(e) => e.stopPropagation()}>
-                        <input
-                          type="checkbox"
-                          checked={isSelected}
-                          onChange={() => onToggleSelect(contact.id)}
-                          className="rounded border-gray-300 cursor-pointer accent-[#2E9E52]"
-                        />
+                        <Checkbox checked={isSelected} onCheckedChange={() => onToggleSelect(contact.id)} aria-label="Select contact" />
                       </td>
                     )}
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-3 min-w-0">
                         <div
                           className="flex items-center justify-center rounded-full font-bold shrink-0"
-                          style={{ width: 36, height: 36, backgroundColor: '#e8f5ee', color: '#2E9E52', fontSize: 12 }}
+                          style={{ width: 36, height: 36, backgroundColor: 'var(--color-success-muted)', color: 'var(--color-primary-bright)', fontSize: 'var(--font-size-sm)' }}
                         >
                           {contact.initials}
                         </div>
                         <div className="min-w-0">
-                          <p className="font-semibold truncate" style={{ fontSize: 14, color: '#111827' }}>
+                          <p className="font-semibold truncate" style={{ fontSize: 'var(--font-size-md)', color: 'var(--color-heading)' }}>
                             {contact.name}
                           </p>
                           {(contact.city || contact.eventName) && (
-                            <p className="truncate" style={{ fontSize: 12, color: '#9ca3af' }}>
+                            <p className="truncate" style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-subtle)' }}>
                               {[contact.city, contact.eventName].filter(Boolean).join(' · ')}
                             </p>
                           )}
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3.5" style={{ color: '#6b7280', fontSize: 14 }}>
+                    <td className="px-4 py-3.5" style={{ color: 'var(--color-muted)', fontSize: 'var(--font-size-md)' }}>
                       {contact.phone || '—'}
                     </td>
                     <td className="px-4 py-3.5">
@@ -204,17 +195,17 @@ export default function ContactsTable({
                         <div className="flex items-center gap-2">
                           <div
                             className="flex items-center justify-center rounded-full font-bold shrink-0"
-                            style={{ width: 28, height: 28, backgroundColor: '#f3f4f6', color: '#6b7280', fontSize: 10 }}
+                            style={{ width: 28, height: 28, backgroundColor: 'var(--color-surface-hover)', color: 'var(--color-muted)', fontSize: 10 }}
                           >
                             {initials(contact.evangelist)}
                           </div>
-                          <span style={{ fontSize: 14, color: '#374151' }}>{contact.evangelist}</span>
+                          <span style={{ fontSize: 'var(--font-size-md)', color: 'var(--color-body)' }}>{contact.evangelist}</span>
                         </div>
                       ) : (
-                        <span style={{ fontSize: 14, color: '#9ca3af' }}>—</span>
+                        <span style={{ fontSize: 'var(--font-size-md)', color: 'var(--color-subtle)' }}>—</span>
                       )}
                     </td>
-                    <td className="px-4 py-3.5" style={{ fontSize: 13, color: '#9ca3af', whiteSpace: 'nowrap' }}>
+                    <td className="px-4 py-3.5" style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-subtle)', whiteSpace: 'nowrap' }}>
                       {contact.lastInteraction}
                     </td>
                     {canEdit && (
@@ -258,8 +249,8 @@ function MobileContactCard({
     <div
       className="rounded-xl overflow-hidden cursor-pointer"
       style={{
-        border: `1px solid ${isSelected ? '#bbf7d0' : '#f0f0f0'}`,
-        backgroundColor: isSelected ? '#f0fdf4' : '#ffffff',
+        border: `1px solid ${isSelected ? 'var(--color-success-ring)' : 'var(--color-border-card)'}`,
+        backgroundColor: isSelected ? 'var(--color-surface-active)' : 'var(--color-surface)',
       }}
       onClick={onNavigate}
     >
@@ -267,31 +258,26 @@ function MobileContactCard({
       <div className="flex items-center gap-3 px-4 pt-3.5 pb-3">
         {canEdit && (
           <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
-            <input
-              type="checkbox"
-              checked={isSelected}
-              onChange={onToggleSelect}
-              className="rounded border-gray-300 cursor-pointer accent-[#2E9E52]"
-            />
+            <Checkbox checked={isSelected} onCheckedChange={onToggleSelect} aria-label="Select contact" />
           </div>
         )}
 
         <div
           className="flex items-center justify-center rounded-full font-bold shrink-0"
-          style={{ width: 40, height: 40, backgroundColor: '#e8f5ee', color: '#2E9E52', fontSize: 13 }}
+          style={{ width: 40, height: 40, backgroundColor: 'var(--color-success-muted)', color: 'var(--color-primary-bright)', fontSize: 'var(--font-size-sm)' }}
         >
           {contact.initials}
         </div>
 
         <div className="flex-1 min-w-0">
-          <p className="font-semibold truncate" style={{ fontSize: 14, color: '#111827' }}>
+          <p className="font-semibold truncate" style={{ fontSize: 'var(--font-size-md)', color: 'var(--color-heading)' }}>
             {contact.name}
           </p>
-          <p style={{ fontSize: 13, color: '#6b7280', marginTop: 2 }}>
+          <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-muted)', marginTop: 2 }}>
             {contact.phone || '—'}
           </p>
           {contact.eventName && (
-            <p style={{ fontSize: 12, color: '#9ca3af', marginTop: 1 }}>{contact.eventName}</p>
+            <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-subtle)', marginTop: 1 }}>{contact.eventName}</p>
           )}
         </div>
 
@@ -309,7 +295,7 @@ function MobileContactCard({
       {/* Metadata strip */}
       <div
         className="flex items-center justify-between gap-2 px-4 py-2.5"
-        style={{ borderTop: '1px solid #f3f4f6' }}
+        style={{ borderTop: '1px solid var(--color-surface-hover)' }}
       >
         <div className="flex items-center gap-1.5 min-w-0">
           <StatusBadge stage={contact.stage} />
@@ -319,7 +305,7 @@ function MobileContactCard({
           {contact.phone && (
             <WhatsAppButton phone={contact.phone} contactName={contact.name} variant="icon" />
           )}
-          <span style={{ fontSize: 12, color: '#9ca3af' }}>
+          <span style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-subtle)' }}>
             {contact.lastInteraction}
           </span>
         </div>
@@ -337,26 +323,26 @@ function MobileContactsSkeleton() {
         <div
           key={i}
           className="rounded-xl overflow-hidden"
-          style={{ border: '1px solid #f0f0f0', backgroundColor: '#ffffff' }}
+          style={{ border: '1px solid var(--color-border-card)', backgroundColor: 'var(--color-surface)' }}
         >
           <div className="flex items-center gap-3 px-4 pt-3.5 pb-3">
-            <div className="w-4 h-4 rounded animate-pulse bg-gray-100 shrink-0" />
-            <div className="rounded-full animate-pulse bg-gray-100 shrink-0" style={{ width: 40, height: 40 }} />
+            <div className="w-4 h-4 rounded animate-pulse bg-surface-hover shrink-0" />
+            <div className="rounded-full animate-pulse bg-surface-hover shrink-0" style={{ width: 40, height: 40 }} />
             <div className="flex-1 flex flex-col gap-1.5">
-              <div className="rounded animate-pulse bg-gray-100" style={{ width: '55%', height: 14 }} />
-              <div className="rounded animate-pulse bg-gray-100" style={{ width: '35%', height: 13 }} />
+              <div className="rounded animate-pulse bg-surface-hover" style={{ width: '55%', height: 14 }} />
+              <div className="rounded animate-pulse bg-surface-hover" style={{ width: '35%', height: 13 }} />
             </div>
-            <div className="rounded animate-pulse bg-gray-100 shrink-0" style={{ width: 28, height: 28 }} />
+            <div className="rounded animate-pulse bg-surface-hover shrink-0" style={{ width: 28, height: 28 }} />
           </div>
           <div
             className="flex items-center justify-between px-4 py-2.5"
-            style={{ borderTop: '1px solid #f3f4f6' }}
+            style={{ borderTop: '1px solid var(--color-surface-hover)' }}
           >
             <div className="flex items-center gap-1.5">
-              <div className="rounded-full animate-pulse bg-gray-100" style={{ width: 86, height: 22 }} />
-              <div className="rounded-full animate-pulse bg-gray-100" style={{ width: 52, height: 22 }} />
+              <div className="rounded-full animate-pulse bg-surface-hover" style={{ width: 86, height: 22 }} />
+              <div className="rounded-full animate-pulse bg-surface-hover" style={{ width: 52, height: 22 }} />
             </div>
-            <div className="rounded animate-pulse bg-gray-100" style={{ width: 48, height: 12 }} />
+            <div className="rounded animate-pulse bg-surface-hover" style={{ width: 48, height: 12 }} />
           </div>
         </div>
       ))}
@@ -368,19 +354,19 @@ const COLS = ['NAME', 'PHONE', 'STAGE', 'SOURCE', 'EVANGELIST', 'LAST INTERACTIO
 
 function ContactsTableSkeleton() {
   return (
-    <div className="bg-white rounded-2xl overflow-hidden" style={{ border: '1px solid #f0f0f0' }}>
+    <div className="bg-white rounded-2xl overflow-hidden" style={{ border: '1px solid var(--color-border-card)' }}>
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
-            <tr style={{ borderBottom: '1px solid #f3f4f6' }}>
+            <tr style={{ borderBottom: '1px solid var(--color-surface-hover)' }}>
               <th className="px-4 py-3.5 w-10">
-                <div className="w-4 h-4 rounded animate-pulse bg-gray-100" />
+                <div className="w-4 h-4 rounded animate-pulse bg-surface-hover" />
               </th>
               {COLS.map((col) => (
                 <th
                   key={col}
                   className="px-4 py-3.5 text-left font-semibold text-[10px] tracking-wider"
-                  style={{ color: '#9ca3af' }}
+                  style={{ color: 'var(--color-subtle)' }}
                 >
                   {col}
                 </th>
@@ -389,39 +375,39 @@ function ContactsTableSkeleton() {
           </thead>
           <tbody>
             {Array.from({ length: 8 }).map((_, i) => (
-              <tr key={i} style={{ borderBottom: '1px solid #f3f4f6' }}>
+              <tr key={i} style={{ borderBottom: '1px solid var(--color-surface-hover)' }}>
                 <td className="px-4 py-3.5 w-10">
-                  <div className="w-4 h-4 rounded animate-pulse bg-gray-100" />
+                  <div className="w-4 h-4 rounded animate-pulse bg-surface-hover" />
                 </td>
                 <td className="px-4 py-3.5">
                   <div className="flex items-center gap-3">
-                    <div className="rounded-full animate-pulse bg-gray-100 shrink-0" style={{ width: 36, height: 36 }} />
+                    <div className="rounded-full animate-pulse bg-surface-hover shrink-0" style={{ width: 36, height: 36 }} />
                     <div className="flex flex-col gap-1.5">
-                      <div className="rounded animate-pulse bg-gray-100" style={{ width: 110, height: 13 }} />
-                      <div className="rounded animate-pulse bg-gray-100" style={{ width: 68, height: 11 }} />
+                      <div className="rounded animate-pulse bg-surface-hover" style={{ width: 110, height: 13 }} />
+                      <div className="rounded animate-pulse bg-surface-hover" style={{ width: 68, height: 11 }} />
                     </div>
                   </div>
                 </td>
                 <td className="px-4 py-3.5">
-                  <div className="rounded animate-pulse bg-gray-100" style={{ width: 96, height: 13 }} />
+                  <div className="rounded animate-pulse bg-surface-hover" style={{ width: 96, height: 13 }} />
                 </td>
                 <td className="px-4 py-3.5">
-                  <div className="rounded-full animate-pulse bg-gray-100" style={{ width: 90, height: 24 }} />
+                  <div className="rounded-full animate-pulse bg-surface-hover" style={{ width: 90, height: 24 }} />
                 </td>
                 <td className="px-4 py-3.5">
-                  <div className="rounded-full animate-pulse bg-gray-100" style={{ width: 52, height: 22 }} />
+                  <div className="rounded-full animate-pulse bg-surface-hover" style={{ width: 52, height: 22 }} />
                 </td>
                 <td className="px-4 py-3.5">
                   <div className="flex items-center gap-2">
-                    <div className="rounded-full animate-pulse bg-gray-100 shrink-0" style={{ width: 28, height: 28 }} />
-                    <div className="rounded animate-pulse bg-gray-100" style={{ width: 80, height: 13 }} />
+                    <div className="rounded-full animate-pulse bg-surface-hover shrink-0" style={{ width: 28, height: 28 }} />
+                    <div className="rounded animate-pulse bg-surface-hover" style={{ width: 80, height: 13 }} />
                   </div>
                 </td>
                 <td className="px-4 py-3.5">
-                  <div className="rounded animate-pulse bg-gray-100" style={{ width: 64, height: 13 }} />
+                  <div className="rounded animate-pulse bg-surface-hover" style={{ width: 64, height: 13 }} />
                 </td>
                 <td className="px-4 py-3.5">
-                  <div className="rounded animate-pulse bg-gray-100" style={{ width: 28, height: 28 }} />
+                  <div className="rounded animate-pulse bg-surface-hover" style={{ width: 28, height: 28 }} />
                 </td>
               </tr>
             ))}

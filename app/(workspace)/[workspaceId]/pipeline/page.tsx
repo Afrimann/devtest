@@ -1,6 +1,7 @@
-"use client";
-
+import type { Metadata } from "next";
 import ComingSoon from "@/features/workspace/ComingSoon";
+
+export const metadata: Metadata = { title: "Pipeline" };
 
 export default function PipelinePage() {
   return (

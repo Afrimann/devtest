@@ -143,7 +143,7 @@ export default function AudienceStep({ channel, contacts, selectedIds, onChangeS
                 />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-heading truncate">{getContactName(c)}</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     {hasContactInfo
                       ? isEmail
                         ? c.email

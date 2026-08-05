@@ -72,7 +72,7 @@ export default function ContactSupportModal({ open, onOpenChange }: ContactSuppo
         <form onSubmit={handleSubmit} className="flex flex-col min-h-0">
           <div className="px-6 py-5 flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                 Subject <span className="text-destructive">*</span>
               </label>
               <Input
@@ -84,7 +84,7 @@ export default function ContactSupportModal({ open, onOpenChange }: ContactSuppo
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                 Message <span className="text-destructive">*</span>
               </label>
               <Textarea
@@ -97,7 +97,7 @@ export default function ContactSupportModal({ open, onOpenChange }: ContactSuppo
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                 Screenshot <span className="font-normal normal-case text-subtle">(optional, max 5MB)</span>
               </label>
               <input

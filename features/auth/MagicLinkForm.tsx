@@ -45,10 +45,10 @@ export default function MagicLinkForm() {
           initial="hidden"
           animate="visible"
         >
-          <h1 className="text-2xl font-semibold text-gray-900">
+          <h1 className="text-2xl font-semibold text-heading">
             Sign in with Magic Link
           </h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-muted-foreground">
             Enter your email and we&apos;ll send you a one-click sign-in link.
           </p>
         </motion.div>
@@ -63,7 +63,7 @@ export default function MagicLinkForm() {
           {/* API error */}
           {magicLink.error && (
             <motion.p
-              className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
+              className="text-sm text-destructive bg-destructive-muted border border-destructive-ring rounded-lg px-3 py-2"
               variants={itemVariants}
             >
               {magicLink.error instanceof HttpError
@@ -105,7 +105,7 @@ export default function MagicLinkForm() {
 
         {/* Footer */}
         <motion.p
-          className="mt-6 text-center text-sm text-gray-500"
+          className="mt-6 text-center text-sm text-muted-foreground"
           variants={itemVariants}
           initial="hidden"
           animate="visible"
@@ -113,7 +113,7 @@ export default function MagicLinkForm() {
           Prefer a password?{" "}
           <Link
             href="/auth/login"
-            className="text-[#2E9E52] font-semibold hover:underline focus-visible:outline-none"
+            className="text-primary-bright font-semibold hover:underline focus-visible:outline-none"
           >
             Sign in
           </Link>

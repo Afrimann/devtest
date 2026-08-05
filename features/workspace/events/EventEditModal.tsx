@@ -94,7 +94,7 @@ export default function EventEditModal({ event, onClose }: EventEditModalProps) 
         <form onSubmit={handleSubmit} className="flex flex-col min-h-0">
           <div className="flex-1 overflow-y-auto min-h-0 px-6 py-5 flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                 Event name <span className="text-destructive">*</span>
               </label>
               <Input value={form.name} onChange={(e) => patch('name', e.target.value)} required />
@@ -102,13 +102,13 @@ export default function EventEditModal({ event, onClose }: EventEditModalProps) 
 
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                   Date <span className="text-destructive">*</span>
                 </label>
                 <Input type="date" value={form.date} onChange={(e) => patch('date', e.target.value)} required />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                   Time <span className="text-destructive">*</span>
                 </label>
                 <Input type="time" value={form.time} onChange={(e) => patch('time', e.target.value)} required />
@@ -118,7 +118,7 @@ export default function EventEditModal({ event, onClose }: EventEditModalProps) 
             <LocationPicker value={coords} onChange={setCoords} />
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                 Description <span className="font-normal normal-case text-subtle">(optional)</span>
               </label>
               <Textarea
@@ -129,7 +129,7 @@ export default function EventEditModal({ event, onClose }: EventEditModalProps) 
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                 Flyer <span className="font-normal normal-case text-subtle">(optional, max 5MB)</span>
               </label>
               <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
@@ -159,7 +159,7 @@ export default function EventEditModal({ event, onClose }: EventEditModalProps) 
                 </button>
               )}
               {flyerError && (
-                <p className="text-xs text-destructive mt-1">{flyerError}</p>
+                <p className="text-sm text-destructive mt-1">{flyerError}</p>
               )}
             </div>
           </div>

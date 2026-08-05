@@ -7,6 +7,7 @@ import Link from "next/link";
 import { UserPlus, CheckCircle, Loader2, XCircle } from "lucide-react";
 import { useAcceptInvite } from "@/lib/hooks/useTeams";
 import { useSession } from "@/lib/hooks/useAuth";
+import { Skeleton } from "@/components/ui/skeleton";
 import { HttpError } from "@/lib/types/api.types";
 
 const PENDING_INVITE_KEY = "pending_invite_token";
@@ -54,48 +55,48 @@ function InviteInner() {
       {/* Icon */}
       <div
         className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-5"
-        style={{ backgroundColor: "#e8f5ee" }}
+        style={{ backgroundColor: "var(--color-success-muted)" }}
       >
         {done ? (
-          <CheckCircle size={28} style={{ color: "#2E9E52" }} />
+          <CheckCircle size={28} style={{ color: "var(--color-primary-bright)" }} />
         ) : (
-          <UserPlus size={26} style={{ color: "#2E9E52" }} />
+          <UserPlus size={26} style={{ color: "var(--color-primary-bright)" }} />
         )}
       </div>
 
       {!token ? (
         <>
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Invalid invitation</h2>
-          <p className="text-sm text-gray-400 mb-6">No invitation token was found in this link.</p>
+          <h2 className="text-xl font-semibold text-heading mb-2">Invalid invitation</h2>
+          <p className="text-sm text-subtle mb-6">No invitation token was found in this link.</p>
           <Link
             href="/auth/login"
-            className="text-sm font-semibold text-[#2E9E52] hover:underline"
+            className="text-sm font-semibold text-primary-bright hover:underline"
           >
             Go to sign in
           </Link>
         </>
       ) : done ? (
         <>
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">You&apos;re in!</h2>
-          <p className="text-sm text-gray-400">Redirecting you to your workspace…</p>
+          <h2 className="text-xl font-semibold text-heading mb-2">You&apos;re in!</h2>
+          <p className="text-sm text-subtle">Redirecting you to your workspace…</p>
         </>
       ) : !hydrated || !isAuthenticated ? (
         <>
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Workspace invitation</h2>
-          <p className="text-sm text-gray-400 mb-6">
+          <h2 className="text-xl font-semibold text-heading mb-2">Workspace invitation</h2>
+          <p className="text-sm text-subtle mb-6">
             You need to be signed in to accept this invitation.
           </p>
           <div className="flex flex-col gap-3">
             <button
               onClick={() => storeAndGo("/auth/login")}
               className="w-full flex items-center justify-center py-3 rounded-xl text-sm font-semibold text-white"
-              style={{ backgroundColor: "#2E9E52" }}
+              style={{ backgroundColor: "var(--color-primary-bright)" }}
             >
               Sign in
             </button>
             <button
               onClick={() => storeAndGo("/auth/signup")}
-              className="w-full flex items-center justify-center py-3 rounded-xl text-sm font-semibold border border-gray-200 text-gray-700 hover:bg-gray-50"
+              className="w-full flex items-center justify-center py-3 rounded-xl text-sm font-semibold border border-border text-body hover:bg-muted"
             >
               Create an account
             </button>
@@ -103,13 +104,13 @@ function InviteInner() {
         </>
       ) : (
         <>
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Workspace invitation</h2>
-          <p className="text-sm text-gray-400 mb-6">
+          <h2 className="text-xl font-semibold text-heading mb-2">Workspace invitation</h2>
+          <p className="text-sm text-subtle mb-6">
             You&apos;ve been invited to join a workspace on HarvestTrack.
           </p>
 
           {acceptInvite.error && (
-            <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-4 text-left">
+            <p className="text-sm text-destructive bg-destructive-muted border border-destructive-ring rounded-lg px-3 py-2 mb-4 text-left">
               {acceptInvite.error instanceof HttpError
                 ? acceptInvite.error.message
                 : "This invitation may have expired. Please request a new one."}
@@ -121,7 +122,7 @@ function InviteInner() {
               onClick={handleAccept}
               disabled={acceptInvite.isPending || declined}
               className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold text-white disabled:opacity-60 disabled:cursor-not-allowed"
-              style={{ backgroundColor: "#2E9E52" }}
+              style={{ backgroundColor: "var(--color-primary-bright)" }}
             >
               {acceptInvite.isPending ? (
                 <Loader2 size={18} className="animate-spin" />
@@ -134,7 +135,7 @@ function InviteInner() {
             <button
               onClick={handleDecline}
               disabled={acceptInvite.isPending || declined}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold border border-border text-muted-foreground hover:bg-muted disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <XCircle size={18} />
               Decline
@@ -147,10 +148,16 @@ function InviteInner() {
 }
 
 const fallback = (
-  <div className="bg-white rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.1)] px-8 py-10 w-full max-w-sm text-center">
-    <div className="w-14 h-14 rounded-full border-4 border-[#e8f5ee] border-t-[#2E9E52] animate-spin mx-auto mb-5" />
-    <h2 className="text-xl font-semibold text-gray-900 mb-2">Loading invitation…</h2>
-    <p className="text-sm text-gray-400">This will only take a moment.</p>
+  // Skeleton mirroring the invitation card: icon circle, heading, subline,
+  // two action buttons — no textual loading signal.
+  <div className="bg-white rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.1)] px-8 py-10 w-full max-w-sm">
+    <Skeleton className="w-14 h-14 rounded-full mx-auto mb-5" />
+    <Skeleton className="h-6 w-44 mx-auto mb-2" />
+    <Skeleton className="h-4 w-60 mx-auto mb-6" />
+    <div className="flex flex-col gap-3">
+      <Skeleton className="h-11 w-full rounded-xl" />
+      <Skeleton className="h-11 w-full rounded-xl" />
+    </div>
   </div>
 );
 

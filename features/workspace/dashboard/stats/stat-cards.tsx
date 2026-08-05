@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 
 import { StatCard } from "./stat-card";
-import { StatCardSkeleton } from "./stat-card-skeleton";
+import { StatCardSkeleton } from "./StatCardSkeleton";
 import { DEFAULT_STATS } from "./stat-cards.config";
 import type { StatCardData } from "./stat-card.types";
 

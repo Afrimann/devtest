@@ -39,14 +39,14 @@ function HeroContent() {
     <motion.div className="space-y-9">
       {/* Badge — green-tinted, pulsing dot */}
       <motion.div
-        className="inline-flex items-center gap-2.5 px-4 py-2 bg-[#2E9E52]/20 backdrop-blur-md rounded-full border border-[#2E9E52]/35"
+        className="inline-flex items-center gap-2.5 px-4 py-2 bg-primary-bright/20 backdrop-blur-md rounded-full border border-primary-bright/35"
         variants={badgeVariants}
       >
         <span
-          className="w-1.5 h-1.5 rounded-full bg-[#4ADE80] animate-pulse"
+          className="w-1.5 h-1.5 rounded-full bg-primary-glow animate-pulse"
           aria-hidden="true"
         />
-        <span className="text-sm font-semibold text-[#4ADE80] tracking-wide">
+        <span className="text-sm font-semibold text-primary-glow tracking-wide">
           Built for evangelists &amp; churches
         </span>
       </motion.div>
@@ -56,7 +56,7 @@ function HeroContent() {
         <h1 className="text-5xl lg:text-[3.6rem] xl:text-[4rem] font-bold text-white leading-[1.1] tracking-tight">
           Turn outreach contacts
           <br className="hidden sm:block" /> into{" "}
-          <span className="bg-clip-text text-transparent bg-linear-to-r from-[#2E9E52] to-[#4ADE80]">
+          <span className="bg-clip-text text-transparent bg-linear-to-r from-primary-bright to-primary-glow">
             lasting disciples
           </span>
           .
@@ -75,8 +75,8 @@ function HeroContent() {
       >
         <Link
           href="/auth/signup"
-          className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[#1A7A3C] text-white font-semibold rounded-xl
-                     hover:bg-[#155c2d] hover:shadow-2xl hover:shadow-green-600/30 hover:scale-[1.03]
+          className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-primary text-white font-semibold rounded-xl
+                     hover:bg-primary-dark hover:shadow-2xl hover:shadow-green-600/30 hover:scale-[1.03]
                      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white
                      focus-visible:ring-offset-2 focus-visible:ring-offset-black/60
                      transition-all duration-200"
@@ -102,7 +102,7 @@ function HeroContent() {
           {(["A", "D", "G", "M"] as const).map((initial, i) => (
             <div
               key={i}
-              className="w-7 h-7 rounded-full border-2 border-black/30 bg-[#1A7A3C] flex items-center justify-center text-[10px] font-bold text-white"
+              className="w-7 h-7 rounded-full border-2 border-black/30 bg-primary flex items-center justify-center text-[10px] font-bold text-white"
             >
               {initial}
             </div>
@@ -125,7 +125,7 @@ function DashboardMockup() {
     >
       {/* Floating notification card — independent bob, offset timing */}
       <motion.div
-        className="absolute -top-10 -left-10 z-30 bg-white/96 backdrop-blur-md rounded-2xl shadow-xl border border-gray-100 px-4 py-3 flex items-center gap-3 w-56"
+        className="absolute -top-10 -left-10 z-30 bg-white/96 backdrop-blur-md rounded-2xl shadow-xl border border-border-subtle px-4 py-3 flex items-center gap-3 w-56"
         aria-hidden="true"
         animate={{ y: [0, -7, 0] }}
         transition={{
@@ -135,18 +135,18 @@ function DashboardMockup() {
           delay: 0.8,
         }}
       >
-        <div className="w-9 h-9 bg-green-50 rounded-xl flex items-center justify-center shrink-0">
-          <QrCode className="w-4 h-4 text-[#2E9E52]" />
+        <div className="w-9 h-9 bg-surface-active rounded-xl flex items-center justify-center shrink-0">
+          <QrCode className="w-4 h-4 text-primary-bright" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-semibold text-gray-900 leading-tight">
+          <p className="text-sm font-semibold text-heading leading-tight">
             New QR scan
           </p>
-          <p className="text-xs text-gray-400 truncate">
+          <p className="text-sm text-subtle truncate">
             James Osei · just now
           </p>
         </div>
-        <span className="w-2 h-2 rounded-full bg-green-500 shrink-0 animate-pulse" />
+        <span className="w-2 h-2 rounded-full bg-primary-bright shrink-0 animate-pulse" />
       </motion.div>
 
       {/* Main mockup — clean vertical float */}
@@ -162,15 +162,15 @@ function DashboardMockup() {
         >
           {/* Browser chrome — decorative */}
           <div
-            className="bg-gray-50/90 backdrop-blur-md px-4 py-3 flex items-center gap-2 border-b border-gray-200/60"
+            className="bg-muted/90 backdrop-blur-md px-4 py-3 flex items-center gap-2 border-b border-border/60"
             aria-hidden="true"
           >
             <div className="flex gap-1.5">
-              <div className="w-3 h-3 rounded-full bg-red-400" />
+              <div className="w-3 h-3 rounded-full bg-destructive" />
               <div className="w-3 h-3 rounded-full bg-yellow-400" />
-              <div className="w-3 h-3 rounded-full bg-green-400" />
+              <div className="w-3 h-3 rounded-full bg-primary-glow" />
             </div>
-            <span className="text-xs text-gray-400 ml-3 select-none">
+            <span className="text-sm text-subtle ml-3 select-none">
               app.harvesttrack.app/dashboard
             </span>
           </div>
@@ -180,18 +180,18 @@ function DashboardMockup() {
             <div className="grid grid-cols-3 gap-4">
               {DASHBOARD_STATS.map((stat) => (
                 <div key={stat.label}>
-                  <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest leading-tight">
+                  <p className="text-[10px] font-semibold text-subtle uppercase tracking-widest leading-tight">
                     {stat.label}
                   </p>
-                  <p className="text-2xl font-bold text-gray-900 mt-2 tabular-nums">
+                  <p className="text-2xl font-bold text-heading mt-2 tabular-nums">
                     {stat.value}
                   </p>
                   <div className="flex items-center gap-1 mt-1">
                     <TrendingUp
-                      className="w-3 h-3 text-green-500"
+                      className="w-3 h-3 text-primary-bright"
                       aria-hidden="true"
                     />
-                    <span className="text-xs text-green-600 font-semibold">
+                    <span className="text-sm text-primary font-semibold">
                       {stat.delta}
                     </span>
                   </div>
@@ -201,25 +201,25 @@ function DashboardMockup() {
 
             {/* Activity feed */}
             <ul
-              className="space-y-2 pt-5 border-t border-gray-100"
+              className="space-y-2 pt-5 border-t border-border-subtle"
               aria-label="Recent contact activity"
             >
               {ACTIVITY_FEED.map((item) => (
                 <li
                   key={item.name}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-linear-to-r from-green-50/80 to-white border border-green-100/70"
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-linear-to-r from-green-50/80 to-white border border-success-ring/70"
                 >
                   <div
-                    className="w-7 h-7 bg-green-100 rounded-full flex items-center justify-center shrink-0"
+                    className="w-7 h-7 bg-success-ring rounded-full flex items-center justify-center shrink-0"
                     aria-hidden="true"
                   >
-                    <Heart className="w-3.5 h-3.5 text-[#2E9E52]" />
+                    <Heart className="w-3.5 h-3.5 text-primary-bright" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-gray-900 leading-tight">
+                    <p className="text-sm font-semibold text-heading leading-tight">
                       {item.name}
                     </p>
-                    <p className="text-xs text-gray-500 leading-tight truncate">
+                    <p className="text-sm text-muted-foreground leading-tight truncate">
                       {item.action}
                     </p>
                   </div>
@@ -242,7 +242,7 @@ function DashboardMockup() {
 
       {/* Floating conversion-rate card — opposite bob phase */}
       <motion.div
-        className="absolute -bottom-8 -right-8 z-30 bg-white/96 backdrop-blur-md rounded-2xl shadow-xl border border-gray-100 px-4 py-3 w-44"
+        className="absolute -bottom-8 -right-8 z-30 bg-white/96 backdrop-blur-md rounded-2xl shadow-xl border border-border-subtle px-4 py-3 w-44"
         aria-hidden="true"
         animate={{ y: [0, 7, 0] }}
         transition={{
@@ -252,15 +252,15 @@ function DashboardMockup() {
           delay: 1.6,
         }}
       >
-        <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">
+        <p className="text-[10px] font-semibold text-subtle uppercase tracking-widest">
           Conversion rate
         </p>
-        <p className="text-2xl font-bold text-gray-900 mt-1.5 tabular-nums">
+        <p className="text-2xl font-bold text-heading mt-1.5 tabular-nums">
           16.3%
         </p>
         <div className="flex items-center gap-1 mt-1">
-          <TrendingUp className="w-3 h-3 text-green-500" aria-hidden="true" />
-          <span className="text-xs text-green-600 font-semibold">
+          <TrendingUp className="w-3 h-3 text-primary-bright" aria-hidden="true" />
+          <span className="text-sm text-primary font-semibold">
             +4.1% this month
           </span>
         </div>

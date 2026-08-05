@@ -27,21 +27,21 @@ export default function CreateWorkspacePage() {
         {/* Icon */}
         <div
           className="w-12 h-12 rounded-xl flex items-center justify-center mb-6"
-          style={{ backgroundColor: "#e8f5ee" }}
+          style={{ backgroundColor: "var(--color-success-muted)" }}
         >
-          <Wheat size={22} color="#2E9E52" />
+          <Wheat size={22} className="text-primary-bright" />
         </div>
 
-        <h1 className="text-2xl font-semibold text-gray-900 mb-1">
+        <h1 className="text-2xl font-semibold text-heading mb-1">
           Create a new workspace
         </h1>
-        <p className="text-sm text-gray-500 mb-8">
+        <p className="text-sm text-muted-foreground mb-8">
           Each workspace is a separate environment for a team or organisation.
         </p>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           {createWorkspace.error && (
-            <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+            <p className="text-sm text-destructive bg-destructive-muted border border-destructive-ring rounded-lg px-3 py-2">
               {createWorkspace.error instanceof HttpError
                 ? createWorkspace.error.message
                 : "Something went wrong. Please try again."}

@@ -48,9 +48,9 @@ export function WhatsAppButton({ phone, contactName, variant = 'icon' }: WhatsAp
         rel="noopener noreferrer"
         onClick={(e) => e.stopPropagation()}
         className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold border transition-colors duration-150"
-        style={{ color: '#374151', borderColor: '#e5e7eb', backgroundColor: '#ffffff' }}
-        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f0fdf4')}
-        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#ffffff')}
+        style={{ color: 'var(--color-body)', borderColor: 'var(--color-border)', backgroundColor: 'var(--color-surface)' }}
+        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-surface-active)')}
+        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-surface)')}
       >
         <WhatsAppIcon size={15} />
         WhatsApp
@@ -65,9 +65,9 @@ export function WhatsAppButton({ phone, contactName, variant = 'icon' }: WhatsAp
       rel="noopener noreferrer"
       onClick={(e) => e.stopPropagation()}
       className="flex items-center justify-center rounded-lg border transition-colors duration-150"
-      style={{ width: 28, height: 28, borderColor: '#e5e7eb', backgroundColor: '#ffffff' }}
-      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f0fdf4')}
-      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#ffffff')}
+      style={{ width: 28, height: 28, borderColor: 'var(--color-border)', backgroundColor: 'var(--color-surface)' }}
+      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-surface-active)')}
+      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-surface)')}
       title={`Message ${contactName} on WhatsApp`}
     >
       <WhatsAppIcon size={13} />

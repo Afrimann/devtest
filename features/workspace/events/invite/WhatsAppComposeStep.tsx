@@ -85,9 +85,9 @@ export default function WhatsAppComposeStep({ event, contacts }: WhatsAppCompose
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between">
-          <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Message template</label>
+          <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Message template</label>
           <span
-            className="text-xs font-medium tabular-nums"
+            className="text-sm font-medium tabular-nums"
             style={{ color: template.length >= EVENT_INVITE_TEMPLATE_MAX_LENGTH ? 'var(--color-destructive)' : 'var(--color-subtle)' }}
           >
             {template.length}/{EVENT_INVITE_TEMPLATE_MAX_LENGTH}
@@ -101,7 +101,7 @@ export default function WhatsAppComposeStep({ event, contacts }: WhatsAppCompose
         />
         <div className="flex flex-wrap gap-1.5">
           {PLACEHOLDERS.map((p) => (
-            <span key={p} className="rounded-full px-2 py-0.5 text-xs font-medium bg-surface-hover text-muted-foreground">
+            <span key={p} className="rounded-full px-2 py-0.5 text-sm font-medium bg-surface-hover text-muted-foreground">
               {p}
             </span>
           ))}
@@ -118,7 +118,7 @@ export default function WhatsAppComposeStep({ event, contacts }: WhatsAppCompose
 
       {previewContact && (
         <div className="flex flex-col gap-1.5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             Preview for {getContactName(previewContact)}
           </p>
           <p className="rounded-xl border border-border-card bg-surface-muted px-3 py-2.5 text-sm text-body whitespace-pre-wrap">
@@ -129,14 +129,14 @@ export default function WhatsAppComposeStep({ event, contacts }: WhatsAppCompose
 
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between px-1">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             Recipients ({sentIds.size}/{contacts.length} sent)
           </p>
           {nextPending && (
             <button
               type="button"
               onClick={() => handleSend(nextPending)}
-              className="flex items-center gap-1.5 text-xs font-semibold text-primary-dark hover:text-primary transition-colors duration-150"
+              className="flex items-center gap-1.5 text-sm font-semibold text-primary-dark hover:text-primary transition-colors duration-150"
             >
               <Send size={12} />
               Send next
@@ -153,17 +153,17 @@ export default function WhatsAppComposeStep({ event, contacts }: WhatsAppCompose
               >
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-heading truncate">{getContactName(c)}</p>
-                  <p className="text-xs text-muted-foreground">{c.phone}</p>
+                  <p className="text-sm text-muted-foreground">{c.phone}</p>
                 </div>
                 {sent ? (
-                  <span className="flex items-center gap-1 text-xs font-semibold text-primary-dark">
+                  <span className="flex items-center gap-1 text-sm font-semibold text-primary-dark">
                     <Check size={13} /> Sent
                   </span>
                 ) : (
                   <button
                     type="button"
                     onClick={() => handleSend(c)}
-                    className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-white bg-primary hover:bg-primary-dark transition-colors duration-150"
+                    className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold text-white bg-primary hover:bg-primary-dark transition-colors duration-150"
                   >
                     <Send size={12} />
                     Send

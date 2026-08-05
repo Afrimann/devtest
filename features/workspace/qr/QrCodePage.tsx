@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { Share2, ScanLine, Loader2, RefreshCw } from 'lucide-react'
+import { Share2, ScanLine, RefreshCw } from 'lucide-react'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useCurrentMember } from '@/lib/hooks/useTeams'
 import { useUserStore } from '@/lib/stores/user.store'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
@@ -66,12 +67,13 @@ export default function QrCodePage() {
   return (
     <div className="flex flex-col flex-1 min-h-0 items-center justify-center gap-8 p-6 bg-white">
       {generating ? (
-        <div className="flex h-[260px] w-[260px] flex-col items-center justify-center gap-3 rounded-3xl bg-surface-muted">
-          <Loader2 size={32} className="animate-spin text-primary" />
-          <p className="text-sm font-medium text-muted-foreground">Generating your QR code…</p>
+        // Skeleton mirroring the framed QR code below — no textual loading
+        // signal, per the app's loading rule.
+        <div className="rounded-3xl border-4 border-border-subtle p-5 bg-surface">
+          <Skeleton className="h-65 w-65 rounded-xl" />
         </div>
       ) : failed ? (
-        <div className="flex h-[260px] w-[260px] flex-col items-center justify-center gap-4 rounded-3xl bg-surface-muted p-6 text-center">
+        <div className="flex h-65 w-65 flex-col items-center justify-center gap-4 rounded-3xl bg-surface-muted p-6 text-center">
           <p className="text-sm text-destructive">{errorMessage}</p>
           <button
             onClick={handleRetry}
@@ -89,13 +91,13 @@ export default function QrCodePage() {
             alt="Your registration QR code"
             width={260}
             height={260}
-            className="h-[260px] w-[260px]"
+            className="h-65 w-65"
           />
         </div>
       )}
 
       <div className="flex flex-col items-center gap-2 max-w-xs text-center">
-        <div className="flex items-center gap-2 text-heading font-bold" style={{ fontSize: 18 }}>
+        <div className="flex items-center gap-2 text-heading font-bold" style={{ fontSize: 'var(--font-size-lg)' }}>
           <ScanLine size={20} className="text-primary" />
           Scan to register
         </div>

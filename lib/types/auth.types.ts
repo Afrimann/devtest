@@ -36,8 +36,9 @@ export type User = {
   language?: string;
   timezone?: string;
   qrCodeUrl?: string;
-  createdAt: string;
-  updatedAt: string;
+  // Absent on the session payload, which is a valid source for the user store.
+  createdAt?: string;
+  updatedAt?: string;
 };
 
 export type SignupRequest = {

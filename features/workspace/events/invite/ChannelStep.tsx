@@ -37,7 +37,7 @@ export default function ChannelStep({ onSelect }: ChannelStepProps) {
             <Icon size={18} />
           </span>
           <span className="text-sm font-semibold text-heading">{label}</span>
-          <span className="text-xs text-muted-foreground">{description}</span>
+          <span className="text-sm text-muted-foreground">{description}</span>
         </button>
       ))}
     </div>

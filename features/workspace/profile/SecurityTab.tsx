@@ -50,18 +50,18 @@ function PasswordForm() {
 
   return (
     <form onSubmit={handleSubmit} className="rounded-2xl border border-border-card p-5 flex flex-col gap-4">
-      <p className="text-xs font-bold uppercase tracking-widest text-subtle">Change password</p>
+      <p className="text-sm font-bold uppercase tracking-widest text-subtle">Change password</p>
       <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Current password</label>
+        <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Current password</label>
         <Input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required className="sm:max-w-sm" />
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">New password</label>
+          <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">New password</label>
           <Input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} minLength={8} required />
         </div>
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Confirm new password</label>
+          <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Confirm new password</label>
           <Input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} minLength={8} required />
         </div>
       </div>
@@ -128,7 +128,7 @@ function TwoFactorCard() {
           {enabled ? <ShieldCheck size={18} className="text-primary" /> : <ShieldOff size={18} className="text-subtle" />}
           <div>
             <p className="text-sm font-semibold text-heading">Two-factor authentication</p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {enabled ? 'Enabled — your account requires a code at sign-in.' : 'Add an extra layer of security to your account.'}
             </p>
           </div>
@@ -156,17 +156,17 @@ function TwoFactorCard() {
       {setupData && (
         <form onSubmit={handleVerify} className="flex flex-col sm:flex-row items-start gap-5 border-t border-border-subtle pt-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={setupData.qrCodeUrl} alt="2FA setup QR code" width={140} height={140} className="h-[140px] w-[140px] rounded-xl border border-border shrink-0" />
+          <img src={setupData.qrCodeUrl} alt="2FA setup QR code" width={140} height={140} className="h-35 w-35 rounded-xl border border-border shrink-0" />
           <div className="flex flex-col gap-3 flex-1 min-w-0">
             <p className="text-sm text-body">Scan this QR code with your authenticator app, then enter the 6-digit code it generates.</p>
-            <p className="text-xs text-subtle break-all">Secret: {setupData.secret}</p>
+            <p className="text-sm text-subtle break-all">Secret: {setupData.secret}</p>
             <div className="flex items-center gap-2">
               <Input
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 placeholder="123456"
                 maxLength={6}
-                className="max-w-[140px]"
+                className="max-w-35"
                 required
               />
               <button
@@ -226,7 +226,7 @@ function TwoFactorCard() {
               <X size={16} />
             </button>
           </div>
-          <p className="text-xs text-muted-foreground">Store these somewhere safe. Each code can be used once if you lose access to your authenticator.</p>
+          <p className="text-sm text-muted-foreground">Store these somewhere safe. Each code can be used once if you lose access to your authenticator.</p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-sm">
             {backupCodes.map((c) => (
               <div key={c} className="rounded-lg bg-surface-muted px-3 py-1.5 text-center">{c}</div>
@@ -234,7 +234,7 @@ function TwoFactorCard() {
           </div>
           <button
             onClick={copyBackupCodes}
-            className="self-start flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-dark"
+            className="self-start flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark"
           >
             <Copy size={12} /> Copy all
           </button>
@@ -251,7 +251,7 @@ function SessionsList() {
 
   return (
     <div className="rounded-2xl border border-border-card p-5 flex flex-col gap-3">
-      <p className="text-xs font-bold uppercase tracking-widest text-subtle">Active sessions</p>
+      <p className="text-sm font-bold uppercase tracking-widest text-subtle">Active sessions</p>
       {isLoading ? (
         <div className="flex flex-col gap-2">
           {[0, 1].map((i) => (
@@ -269,10 +269,10 @@ function SessionsList() {
                 <p className="text-sm font-medium text-heading truncate">
                   {session.device}
                   {session.current && (
-                    <span className="ml-2 rounded-full bg-success-muted px-2 py-0.5 text-xs font-semibold text-success-text">This device</span>
+                    <span className="ml-2 rounded-full bg-success-muted px-2 py-0.5 text-sm font-semibold text-success-text">This device</span>
                   )}
                 </p>
-                <p className="text-xs text-muted-foreground truncate">
+                <p className="text-sm text-muted-foreground truncate">
                   {session.location ? `${session.location} · ` : ''}Active {timeAgo(session.lastActiveAt)}
                 </p>
               </div>
@@ -280,7 +280,7 @@ function SessionsList() {
                 <button
                   onClick={() => revokeSession.mutate(session.id)}
                   disabled={revokeSession.isPending}
-                  className="shrink-0 text-xs font-semibold text-destructive hover:underline disabled:opacity-50"
+                  className="shrink-0 text-sm font-semibold text-destructive hover:underline disabled:opacity-50"
                 >
                   Revoke
                 </button>

@@ -26,7 +26,7 @@ export default function VideoGuides({ isAdmin }: { isAdmin: boolean }) {
           <div className="min-w-0">
             <p className="font-semibold text-sm text-heading truncate">{video.title}</p>
             <p className="text-sm text-muted-foreground mt-0.5 line-clamp-2">{video.description}</p>
-            <div className="flex items-center gap-1 mt-1.5 text-xs text-subtle">
+            <div className="flex items-center gap-1 mt-1.5 text-sm text-subtle">
               <Clock size={12} />
               {video.duration}
             </div>

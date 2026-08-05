@@ -72,7 +72,7 @@ export default function SettingUpPage() {
   return (
     <div
       className="min-h-dvh flex items-center justify-center px-4"
-      style={{ backgroundColor: "#f0fdf4" }}
+      style={{ backgroundColor: "var(--color-surface-active)" }}
     >
       <motion.div
         className="w-full max-w-sm text-center"
@@ -87,10 +87,10 @@ export default function SettingUpPage() {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.1 }}
         >
-          <h1 className="text-2xl font-bold" style={{ color: "#166534" }}>
+          <h1 className="text-2xl font-bold" style={{ color: "var(--color-success-text)" }}>
             HarvestTrack
           </h1>
-          <p className="mt-1 text-sm" style={{ color: "#4ade80" }}>
+          <p className="mt-1 text-sm" style={{ color: "var(--color-primary-glow)" }}>
             Getting things ready for you…
           </p>
         </motion.div>
@@ -108,7 +108,7 @@ export default function SettingUpPage() {
               cy="40"
               r="34"
               fill="none"
-              stroke="#bbf7d0"
+              style={{ stroke: "var(--color-success-ring)" }}
               strokeWidth="6"
             />
             <motion.circle
@@ -116,7 +116,7 @@ export default function SettingUpPage() {
               cy="40"
               r="34"
               fill="none"
-              stroke="#2E9E52"
+              style={{ stroke: "var(--color-primary-bright)" }}
               strokeWidth="6"
               strokeLinecap="round"
               strokeDasharray={2 * Math.PI * 34}
@@ -126,7 +126,7 @@ export default function SettingUpPage() {
           </svg>
           <span
             className="absolute inset-0 flex items-center justify-center text-sm font-bold"
-            style={{ color: "#2E9E52" }}
+            style={{ color: "var(--color-primary-bright)" }}
           >
             {Math.round(progress)}%
           </span>
@@ -144,9 +144,9 @@ export default function SettingUpPage() {
                 className="flex items-center gap-3 px-4 py-3 rounded-xl"
                 style={{
                   backgroundColor: isDone
-                    ? "#dcfce7"
+                    ? "var(--color-success-ring)"
                     : isActive
-                      ? "#f0fdf4"
+                      ? "var(--color-surface-active)"
                       : "transparent",
                 }}
                 initial={{ opacity: 0, x: -12 }}
@@ -161,7 +161,7 @@ export default function SettingUpPage() {
                       animate={{ scale: 1 }}
                       transition={{ type: "spring", stiffness: 400, damping: 20 }}
                       className="w-5 h-5 rounded-full flex items-center justify-center shrink-0"
-                      style={{ backgroundColor: "#1A7A3C" }}
+                      style={{ backgroundColor: "var(--color-primary)" }}
                     >
                       <svg
                         width="10"
@@ -178,13 +178,13 @@ export default function SettingUpPage() {
                   ) : isActive ? (
                     <motion.span
                       key="spinner"
-                      className="w-5 h-5 rounded-full border-2 border-t-[#2E9E52] border-[#bbf7d0] animate-spin shrink-0"
+                      className="w-5 h-5 rounded-full border-2 border-t-primary-bright border-success-ring animate-spin shrink-0"
                     />
                   ) : (
                     <span
                       key="dot"
                       className="w-5 h-5 rounded-full border-2 shrink-0"
-                      style={{ borderColor: "#d1d5db" }}
+                      style={{ borderColor: "var(--color-subtle)" }}
                     />
                   )}
                 </AnimatePresence>
@@ -192,7 +192,7 @@ export default function SettingUpPage() {
                 <span
                   className="text-sm font-medium"
                   style={{
-                    color: isDone ? "#166534" : isActive ? "#374151" : "#9ca3af",
+                    color: isDone ? "var(--color-success-text)" : isActive ? "var(--color-body)" : "var(--color-subtle)",
                   }}
                 >
                   {step.label}
@@ -202,7 +202,7 @@ export default function SettingUpPage() {
           })}
         </div>
 
-        <p className="text-xs" style={{ color: "#86efac" }}>
+        <p className="text-sm" style={{ color: "var(--color-success-ring)" }}>
           Please don&apos;t close this page
         </p>
       </motion.div>

@@ -53,14 +53,14 @@ function FeatureCard({ feature }: { feature: Feature }) {
   return (
     <motion.div className="group h-full" variants={itemVariants}>
       <div
-        className="relative h-full bg-white rounded-2xl border border-gray-200/80 p-7 overflow-hidden
+        className="relative h-full bg-white rounded-2xl border border-border/80 p-7 overflow-hidden
                    transition-all duration-300
-                   hover:-translate-y-1 hover:shadow-xl hover:shadow-green-500/10 hover:border-green-500/25"
+                   hover:-translate-y-1 hover:shadow-xl hover:shadow-green-500/10 hover:border-primary-bright/25"
       >
         {/* Ghost number — fades to green-tinted on hover */}
         <span
           className="absolute top-5 right-6 text-[5.5rem] font-black leading-none select-none
-                     text-gray-100 group-hover:text-green-50 transition-colors duration-300"
+                     text-surface-hover group-hover:text-surface-active transition-colors duration-300"
           aria-hidden="true"
         >
           {feature.number}
@@ -69,28 +69,28 @@ function FeatureCard({ feature }: { feature: Feature }) {
         {/* Icon */}
         <div
           className="inline-flex items-center justify-center w-12 h-12 rounded-xl mb-6
-                     bg-[#2E9E52]/10 group-hover:bg-[#2E9E52]/15 transition-colors duration-300"
+                     bg-primary-bright/10 group-hover:bg-primary-bright/15 transition-colors duration-300"
         >
-          <Icon className="w-6 h-6 text-[#2E9E52]" strokeWidth={1.5} />
+          <Icon className="w-6 h-6 text-primary-bright" strokeWidth={1.5} />
         </div>
 
         {/* Text content */}
         <div className="space-y-3 mb-7">
-          <h3 className="text-[16px] lg:text-[17px] font-bold text-gray-900 leading-snug">
+          <h3 className="text-lg lg:text-lg font-bold text-heading leading-snug">
             {feature.title}
           </h3>
-          <p className="text-sm text-gray-500 leading-relaxed">
+          <p className="text-sm text-muted-foreground leading-relaxed">
             {feature.description}
           </p>
         </div>
 
         {/* Tag pill — always visible, reinforces the key benefit */}
-        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-green-50 rounded-full border border-green-100">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface-active rounded-full border border-success-ring">
           <span
-            className="w-1.5 h-1.5 rounded-full bg-[#1A7A3C]"
+            className="w-1.5 h-1.5 rounded-full bg-primary"
             aria-hidden="true"
           />
-          <span className="text-xs font-semibold text-[#2E9E52]">
+          <span className="text-sm font-semibold text-primary-bright">
             {feature.tag}
           </span>
         </div>
@@ -110,7 +110,7 @@ export default function Features() {
       <motion.section
         id="features"
         ref={ref}
-        className="relative py-24 lg:py-32 bg-[#fafafa]"
+        className="relative py-24 lg:py-32 bg-muted"
         variants={sectionVariants}
         initial="hidden"
         animate={isInView ? "visible" : "hidden"}
@@ -120,8 +120,8 @@ export default function Features() {
           className="absolute inset-0 pointer-events-none overflow-hidden"
           aria-hidden="true"
         >
-          <div className="absolute -top-32 -right-32 w-[30rem] h-[30rem] bg-[#2E9E52]/5 rounded-full blur-3xl" />
-          <div className="absolute -bottom-32 -left-32 w-96 h-96 bg-[#2E9E52]/5 rounded-full blur-3xl" />
+          <div className="absolute -top-32 -right-32 w-120 h-120 bg-primary-bright/5 rounded-full blur-3xl" />
+          <div className="absolute -bottom-32 -left-32 w-96 h-96 bg-primary-bright/5 rounded-full blur-3xl" />
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -133,20 +133,20 @@ export default function Features() {
             animate={isInView ? "visible" : "hidden"}
           >
             <motion.div
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-green-50 rounded-full border border-green-100 mb-6"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-surface-active rounded-full border border-success-ring mb-6"
               variants={badgeVariants}
             >
               <span
-                className="w-1.5 h-1.5 rounded-full bg-[#1A7A3C]"
+                className="w-1.5 h-1.5 rounded-full bg-primary"
                 aria-hidden="true"
               />
-              <span className="text-xs font-bold text-[#2E9E52] uppercase tracking-widest">
+              <span className="text-sm font-bold text-primary-bright uppercase tracking-widest">
                 What you get
               </span>
             </motion.div>
 
             <motion.h2
-              className="text-3xl lg:text-[2.5rem] font-bold text-gray-900 leading-tight mb-4"
+              className="text-3xl lg:text-[2.5rem] font-bold text-heading leading-tight mb-4"
               variants={itemVariants}
             >
               Built for the field,
@@ -155,7 +155,7 @@ export default function Features() {
             </motion.h2>
 
             <motion.p
-              className="text-base lg:text-[17px] text-gray-500 leading-relaxed"
+              className="text-base lg:text-lg text-muted-foreground leading-relaxed"
               variants={itemVariants}
             >
               Sales CRMs use the wrong language. HarvestTrack speaks ministry —

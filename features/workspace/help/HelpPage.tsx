@@ -87,7 +87,7 @@ function QuickAction({
       className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-border-card bg-surface px-3 py-4 text-center hover:bg-surface-hover transition-colors duration-150"
     >
       <Icon size={18} className="text-primary" />
-      <span className="text-xs font-medium text-body">{label}</span>
+      <span className="text-sm font-medium text-body">{label}</span>
     </button>
   )
 }
