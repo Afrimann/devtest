@@ -22,12 +22,17 @@ export const FILTER_STAGES: StageFilter[] = [
   "Joined Church",
 ];
 
+export type CareFilter = "all" | "due" | "overdue";
+
 interface ContactsToolbarProps {
   search: string;
   onSearchChange: (v: string) => void;
   activeFilter: StageFilter;
   onFilterChange: (v: StageFilter) => void;
   stageCounts: Record<string, number>;
+  careFilter: CareFilter;
+  onCareFilterChange: (v: CareFilter) => void;
+  careCounts: { due: number; overdue: number };
   selectedCount: number;
   onClearSelection: () => void;
   onBulkDelete: () => void;
@@ -47,6 +52,9 @@ export default function ContactsToolbar({
   activeFilter,
   onFilterChange,
   stageCounts,
+  careFilter,
+  onCareFilterChange,
+  careCounts,
   selectedCount,
   onClearSelection,
   onBulkDelete,
@@ -126,6 +134,41 @@ export default function ContactsToolbar({
             );
           })}
         </div>
+      </div>
+
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
+        {(
+          [
+            { key: "all", label: "All care" },
+            { key: "due", label: `Due (${careCounts.due})` },
+            { key: "overdue", label: `Overdue (${careCounts.overdue})` },
+          ] as const
+        ).map(({ key, label }) => {
+          const isActive = careFilter === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              onClick={() => onCareFilterChange(key)}
+              className="rounded-[8px] shadow-sm px-3.5 py-1.5 font-medium whitespace-nowrap transition-colors duration-150 text-sm border"
+              style={
+                isActive
+                  ? {
+                      backgroundColor: "var(--color-primary)",
+                      color: "var(--color-surface)",
+                      borderColor: "var(--color-primary)",
+                    }
+                  : {
+                      backgroundColor: "var(--color-surface)",
+                      color: "var(--color-body)",
+                      borderColor: "var(--color-border)",
+                    }
+              }
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
 
       {selectedCount > 0 && (

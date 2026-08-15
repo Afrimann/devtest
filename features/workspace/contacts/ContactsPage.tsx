@@ -28,7 +28,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { initials, timeAgo } from '@/lib/utils'
 import { contactsToCSV, downloadCSV } from '@/lib/utils/csv'
 import ContactsStats from './ContactsStats'
-import ContactsToolbar, { FILTER_STAGES, type StageFilter } from './ContactsToolbar'
+import ContactsToolbar, { FILTER_STAGES, type StageFilter, type CareFilter } from './ContactsToolbar'
 import ContactsTable, { type TableContact } from './ContactsTable'
 import Pagination from './Pagination'
 import ContactQrModal from './ContactQrModal'
@@ -36,6 +36,7 @@ import ImportContactsModal from './ImportContactsModal'
 import { STAGE_TO_STATUS } from '@/lib/types/contact.types'
 import type { Contact, ContactStage } from '@/lib/types/contact.types'
 import { canActOnContact } from '@/lib/utils/contact-permissions'
+import { useCareSummary } from '@/lib/hooks/useCareCadences'
 
 function toTableContact(
   c: Contact,
@@ -65,6 +66,7 @@ const PAGE_SIZE = 20
 export default function ContactsPage() {
   const [search, setSearch] = useState('')
   const [activeFilter, setActiveFilter] = useState<StageFilter>('All')
+  const [careFilter, setCareFilter] = useState<CareFilter>('all')
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [currentPage, setCurrentPage] = useState(1)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
@@ -89,9 +91,11 @@ export default function ContactsPage() {
   // Search, stage filter, and pagination are all applied server-side — this
   // query returns exactly the rows for the current page, and `totalRecords`
   // is the grand total for those filters.
+  const { data: careSummary } = useCareSummary()
   const { data, isLoading, isFetching, isError, error } = useContacts({
     q: debouncedSearch.trim() || undefined,
     status: statusFilter,
+    careState: careFilter === 'all' ? undefined : careFilter,
     limit: PAGE_SIZE,
     offset: (currentPage - 1) * PAGE_SIZE,
   })
@@ -174,6 +178,12 @@ export default function ContactsPage() {
     setSelectedIds(new Set())
   }
 
+  function handleCareFilterChange(filter: CareFilter) {
+    setCareFilter(filter)
+    setCurrentPage(1)
+    setSelectedIds(new Set())
+  }
+
   function handleSearchChange(value: string) {
     setSearch(value)
     setCurrentPage(1)
@@ -196,6 +206,7 @@ export default function ContactsPage() {
     const all = await fetchAllContacts({
       q: debouncedSearch.trim() || undefined,
       status: statusFilter,
+      careState: careFilter === 'all' ? undefined : careFilter,
     })
     exportContacts(all, 'contacts')
   }
@@ -311,6 +322,12 @@ export default function ContactsPage() {
         activeFilter={activeFilter}
         onFilterChange={handleFilterChange}
         stageCounts={stageCounts}
+        careFilter={careFilter}
+        onCareFilterChange={handleCareFilterChange}
+        careCounts={{
+          due: careSummary?.data.due ?? 0,
+          overdue: careSummary?.data.overdue ?? 0,
+        }}
         selectedCount={selectedIds.size}
         onClearSelection={() => setSelectedIds(new Set())}
         onBulkDelete={() => setShowDeleteConfirm(true)}

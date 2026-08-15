@@ -79,7 +79,7 @@ export function useFetchAllContacts() {
   const members = useMemo(() => membersData?.data ?? [], [membersData])
 
   return useCallback(
-    async (filters: Pick<ContactsQueryParams, 'q' | 'status'> = {}) => {
+    async (filters: Pick<ContactsQueryParams, 'q' | 'status' | 'careState'> = {}) => {
       if (!workspaceId) return []
       const params = { ...filters, limit: FULL_LIST_LIMIT, offset: 0 }
       const response = await queryClient.fetchQuery({
@@ -223,6 +223,24 @@ export function useBulkDeleteContacts() {
       } else {
         toast.success(`${variables.length} contact${variables.length !== 1 ? 's' : ''} deleted.`)
       }
+    },
+  })
+}
+
+export function useTouchContact() {
+  const workspace = useWorkspaceStore((state) => state.workspace)
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (contactId: string) => contactRepository.touchContact(workspace!.id, contactId),
+    onSuccess: (response) => {
+      queryClient.invalidateQueries({ queryKey: ['contacts', workspace?.id] })
+      queryClient.invalidateQueries({ queryKey: ['care-summary', workspace?.id] })
+      const name = [response.data.firstName, response.data.lastName].filter(Boolean).join(' ')
+      toast.success(`${name || 'Contact'} marked as touched.`)
+    },
+    onError: (error) => {
+      toast.error(errorMsg(error, 'Could not log contact touch. Please try again.'))
     },
   })
 }

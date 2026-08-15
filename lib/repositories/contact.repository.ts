@@ -75,4 +75,10 @@ export const contactRepository = {
       body: { contactIds, status },
       authenticated: true,
     }),
+
+  touchContact: (workspaceId: string, contactId: string) =>
+    apiRequest<ContactDtoResponse>(`/api/workspaces/${workspaceId}/contacts/${contactId}/touch`, {
+      method: 'POST',
+      authenticated: true,
+    }),
 }
