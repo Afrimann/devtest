@@ -23,6 +23,7 @@ import {
   Check,
   Plus,
   PanelLeft,
+  HeartHandshake,
 } from 'lucide-react'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { useUserStore } from '@/lib/stores/user.store'
@@ -65,6 +66,7 @@ function buildNavSections(workspaceId: string): NavSection[] {
       title: 'Admin',
       items: [
         { label: 'Team', icon: UserCheck, href: `${base}/team` },
+        { label: 'Care Cadences', icon: HeartHandshake, href: `${base}/care-cadences` },
         { label: 'Billing', icon: CreditCard, href: `${base}/billing` },
         { label: 'Help & Support', icon: HelpCircle, href: `${base}/help` },
         { label: 'Settings', icon: Settings, href: `${base}/more` },

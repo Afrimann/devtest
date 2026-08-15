@@ -38,9 +38,17 @@ export const handlers = [
   ),
 
   // ── Contacts ────────────────────────────────────────────────────────────
-  http.get(`${BASE}/api/workspaces/${WORKSPACE_ID}/contacts`, () =>
-    HttpResponse.json({ data: CONTACTS }),
-  ),
+  http.get(`${BASE}/api/workspaces/${WORKSPACE_ID}/contacts`, ({ request }) => {
+    const url = new URL(request.url)
+    const careState = url.searchParams.get('careState')
+    const data =
+      careState === 'due'
+        ? CONTACTS.slice(0, 1)
+        : careState === 'overdue'
+          ? CONTACTS.slice(1, 2)
+          : CONTACTS
+    return HttpResponse.json({ data, totalRecords: data.length })
+  }),
 
   http.post(`${BASE}/api/workspaces/${WORKSPACE_ID}/contacts`, async ({ request }) => {
     const body = (await request.json()) as Record<string, string>;
@@ -88,6 +96,8 @@ export const handlers = [
         "CONTACT_UPDATE",
         "CONTACT_DELETE",
         "CONTACT_STATUS_OVERRIDE",
+        "CARE_CADENCE_READ",
+        "CARE_CADENCE_MANAGE",
         "EVENT_READ",
         "EVENT_CREATE",
         "EVENT_UPDATE",
@@ -192,4 +202,190 @@ export const handlers = [
       status: 'success',
     })
   }),
+
+  // ── Care cadences ───────────────────────────────────────────────────────
+  http.get(`${BASE}/api/workspaces/${WORKSPACE_ID}/care-cadences`, () =>
+    HttpResponse.json({
+      data: [
+        {
+          id: 'cadence-first-hello',
+          workspaceId: WORKSPACE_ID,
+          key: 'first_hello',
+          name: 'First hello',
+          enabled: true,
+          sortOrder: 1,
+          stages: [1],
+          sources: [],
+          assignedOnly: true,
+          trigger: 'NO_ACTIVITY',
+          checkpoints: [1, 3, 7],
+          escalateTo: 'ASSIGNEE_THEN_MANAGERS',
+          channels: ['inApp'],
+          severityByCheckpoint: { '1': 'NUDGE', '3': 'ATTENTION', '7': 'URGENT' },
+          createdAt: '2026-08-12T17:30:00.000Z',
+          updatedAt: '2026-08-12T17:30:00.000Z',
+        },
+        {
+          id: 'cadence-warm-lead',
+          workspaceId: WORKSPACE_ID,
+          key: 'warm_lead',
+          name: 'Warm lead',
+          enabled: true,
+          sortOrder: 2,
+          stages: [2, 3],
+          sources: [],
+          assignedOnly: true,
+          trigger: 'NO_ACTIVITY',
+          checkpoints: [3, 7, 14],
+          escalateTo: 'ASSIGNEE_THEN_MANAGERS',
+          channels: ['inApp'],
+          severityByCheckpoint: { '3': 'NUDGE', '7': 'ATTENTION', '14': 'URGENT' },
+          createdAt: '2026-08-12T17:30:00.000Z',
+          updatedAt: '2026-08-12T17:30:00.000Z',
+        },
+      ],
+    }),
+  ),
+
+  http.get(`${BASE}/api/workspaces/${WORKSPACE_ID}/care-cadences/:cadenceId`, ({ params }) =>
+    HttpResponse.json({
+      data: {
+        id: String(params.cadenceId),
+        workspaceId: WORKSPACE_ID,
+        key: 'first_hello',
+        name: 'First hello',
+        enabled: true,
+        sortOrder: 1,
+        stages: [1],
+        sources: [],
+        assignedOnly: true,
+        trigger: 'NO_ACTIVITY',
+        checkpoints: [1, 3, 7],
+        escalateTo: 'ASSIGNEE_THEN_MANAGERS',
+        channels: ['inApp'],
+        severityByCheckpoint: { '1': 'NUDGE', '3': 'ATTENTION', '7': 'URGENT' },
+        createdAt: '2026-08-12T17:30:00.000Z',
+        updatedAt: '2026-08-12T17:30:00.000Z',
+      },
+    }),
+  ),
+
+  http.patch(`${BASE}/api/workspaces/${WORKSPACE_ID}/care-cadences/:cadenceId`, async ({ params, request }) => {
+    const body = (await request.json()) as Record<string, unknown>
+    return HttpResponse.json({
+      data: {
+        id: String(params.cadenceId),
+        workspaceId: WORKSPACE_ID,
+        key: 'first_hello',
+        name: typeof body.name === 'string' ? body.name : 'First hello',
+        enabled: typeof body.enabled === 'boolean' ? body.enabled : true,
+        sortOrder: 1,
+        stages: Array.isArray(body.stages) ? body.stages : [1],
+        sources: Array.isArray(body.sources) ? body.sources : [],
+        assignedOnly: typeof body.assignedOnly === 'boolean' ? body.assignedOnly : true,
+        trigger: 'NO_ACTIVITY',
+        checkpoints: Array.isArray(body.checkpoints) ? body.checkpoints : [1, 3, 7],
+        escalateTo: body.escalateTo ?? 'ASSIGNEE_THEN_MANAGERS',
+        channels: Array.isArray(body.channels) ? body.channels : ['inApp'],
+        severityByCheckpoint:
+          (body.severityByCheckpoint as Record<string, string>) ?? {
+            '1': 'NUDGE',
+            '3': 'ATTENTION',
+            '7': 'URGENT',
+          },
+        createdAt: '2026-08-12T17:30:00.000Z',
+        updatedAt: new Date().toISOString(),
+      },
+    })
+  }),
+
+  http.post(`${BASE}/api/workspaces/${WORKSPACE_ID}/care-cadences`, async ({ request }) => {
+    const body = (await request.json()) as Record<string, unknown>
+    const now = new Date().toISOString()
+    return HttpResponse.json(
+      {
+        data: {
+          id: 'cadence-new',
+          workspaceId: WORKSPACE_ID,
+          key:
+            typeof body.name === 'string'
+              ? body.name.toLowerCase().replace(/[^a-z0-9]+/g, '_')
+              : 'custom',
+          name: typeof body.name === 'string' ? body.name : 'New cadence',
+          enabled: typeof body.enabled === 'boolean' ? body.enabled : true,
+          sortOrder: 99,
+          stages: Array.isArray(body.stages) ? body.stages : [1],
+          sources: Array.isArray(body.sources) ? body.sources : [],
+          assignedOnly: typeof body.assignedOnly === 'boolean' ? body.assignedOnly : true,
+          trigger: body.trigger === 'STAGE_STALE' ? 'STAGE_STALE' : 'NO_ACTIVITY',
+          checkpoints: Array.isArray(body.checkpoints) ? body.checkpoints : [1, 3, 7],
+          escalateTo: body.escalateTo ?? 'ASSIGNEE_THEN_MANAGERS',
+          channels: Array.isArray(body.channels) ? body.channels : ['inApp'],
+          severityByCheckpoint:
+            (body.severityByCheckpoint as Record<string, string>) ?? {
+              '1': 'NUDGE',
+              '3': 'ATTENTION',
+              '7': 'URGENT',
+            },
+          createdAt: now,
+          updatedAt: now,
+        },
+      },
+      { status: 201 },
+    )
+  }),
+
+  http.delete(
+    `${BASE}/api/workspaces/${WORKSPACE_ID}/care-cadences/:cadenceId`,
+    () => new HttpResponse(null, { status: 204 }),
+  ),
+
+  http.post(`${BASE}/api/workspaces/${WORKSPACE_ID}/care-cadences/reset-defaults`, () =>
+    HttpResponse.json({
+      data: [
+        {
+          id: 'cadence-first-hello',
+          workspaceId: WORKSPACE_ID,
+          key: 'first_hello',
+          name: 'First hello',
+          enabled: true,
+          sortOrder: 1,
+          stages: [1],
+          sources: [],
+          assignedOnly: true,
+          trigger: 'NO_ACTIVITY',
+          checkpoints: [1, 3, 7],
+          escalateTo: 'ASSIGNEE_THEN_MANAGERS',
+          channels: ['inApp'],
+          severityByCheckpoint: { '1': 'NUDGE', '3': 'ATTENTION', '7': 'URGENT' },
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+      ],
+    }),
+  ),
+
+  http.get(`${BASE}/api/workspaces/${WORKSPACE_ID}/care/summary`, () =>
+    HttpResponse.json({
+      data: {
+        due: 8,
+        overdue: 3,
+        byCadence: [
+          { key: 'first_hello', name: 'First hello', due: 4, overdue: 2 },
+          { key: 'warm_lead', name: 'Warm lead', due: 3, overdue: 1 },
+          { key: 'discipleship_drift', name: 'Discipleship drift', due: 1, overdue: 0 },
+        ],
+      },
+    }),
+  ),
+
+  http.post(`${BASE}/api/workspaces/${WORKSPACE_ID}/contacts/:contactId/touch`, ({ params }) =>
+    HttpResponse.json({
+      data: {
+        ...CONTACTS[0],
+        id: String(params.contactId),
+        lastActivityAt: new Date().toISOString(),
+      },
+    }),
+  ),
 ];

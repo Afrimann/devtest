@@ -52,6 +52,9 @@ export interface ContactDto {
   eventId?: string
   eventName?: string
   event?: Event | null
+  inviteId?: string | null
+  lastActivityAt?: string
+  statusEnteredAt?: string
   createdAt: string
   updatedAt: string
 }
@@ -76,6 +79,8 @@ export interface Contact {
   eventId?: string
   eventName?: string
   event?: Event | null
+  lastActivityAt?: string
+  statusEnteredAt?: string
   createdAt: string
   updatedAt: string
 }
@@ -111,6 +116,7 @@ export interface ContactsQueryParams {
   offset?: number
   status?: ContactStatus
   q?: string
+  careState?: 'due' | 'overdue'
 }
 
 export interface CreateContactResponse {

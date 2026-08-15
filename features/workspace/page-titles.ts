@@ -15,6 +15,7 @@ export const WORKSPACE_PAGE_TITLES: Record<string, string> = {
   dashboard: 'Dashboard',
   contacts: 'Contacts',
   team: 'Team',
+  'care-cadences': 'Care Cadences',
   events: 'Events',
   qr: 'QR',
   'qr-analytics': 'QR Analytics',

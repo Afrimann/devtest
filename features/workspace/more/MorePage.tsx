@@ -18,6 +18,7 @@ import {
   TrendingUp,
   BarChart2,
   CreditCard,
+  HeartHandshake,
   Trash2,
   type LucideIcon,
 } from 'lucide-react'
@@ -70,6 +71,7 @@ function buildSections(workspaceId: string): NavSection[] {
     {
       title: 'Admin',
       items: [
+        { icon: HeartHandshake, label: 'Care Cadences', href: `${base}/care-cadences` },
         { icon: CreditCard, label: 'Billing', href: `${base}/billing` },
       ],
     },
