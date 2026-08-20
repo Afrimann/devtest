@@ -103,6 +103,10 @@ export const handlers = [
         "EVENT_UPDATE",
         "EVENT_DELETE",
         "EVENT_OVERRIDE",
+        "TASK_READ",
+        "TASK_CREATE",
+        "TASK_UPDATE",
+        "TASK_DELETE",
       ],
     }),
   ),
@@ -387,5 +391,238 @@ export const handlers = [
         lastActivityAt: new Date().toISOString(),
       },
     }),
+  ),
+
+  // ── Tasks ───────────────────────────────────────────────────────────────
+  http.get(`${BASE}/api/workspaces/${WORKSPACE_ID}/tasks`, ({ request }) => {
+    const url = new URL(request.url)
+    const status = url.searchParams.get('status')
+    const type = url.searchParams.get('type')
+    const assignedMemberId = url.searchParams.get('assignedMemberId')
+    const q = url.searchParams.get('q')?.toLowerCase()
+    const user = {
+      id: 'user-owner-1',
+      username: 'pastor_john',
+      email: 'pastor@church.org',
+      image: null,
+    }
+    const memberUser = {
+      id: 'user-member-2',
+      username: 'member_jane',
+      email: 'member@church.org',
+      image: null,
+    }
+    let data = [
+      {
+        id: 'task-1',
+        workspaceId: WORKSPACE_ID,
+        contactId: 'c-1',
+        assignedMemberId: 'mem-1',
+        createdByUserId: 'user-owner-1',
+        type: 'CALL',
+        title: 'First hello call',
+        notes: 'Introduce yourself and invite to Sunday.',
+        dueAt: '2026-08-18T15:00:00.000Z',
+        status: 1,
+        createdAt: '2026-08-16T10:00:00.000Z',
+        updatedAt: '2026-08-16T10:00:00.000Z',
+        contact: { id: 'c-1', firstName: 'Alice', lastName: 'Smith', status: 1 },
+        assignedMember: user,
+        createdBy: user,
+      },
+      {
+        id: 'task-2',
+        workspaceId: WORKSPACE_ID,
+        contactId: 'c-2',
+        assignedMemberId: 'mem-2',
+        createdByUserId: 'user-owner-1',
+        type: 'VISIT',
+        title: 'Home visit',
+        notes: null,
+        dueAt: '2026-08-20T10:00:00.000Z',
+        status: 2,
+        createdAt: '2026-08-15T09:00:00.000Z',
+        updatedAt: '2026-08-16T12:00:00.000Z',
+        contact: { id: 'c-2', firstName: 'Bob', lastName: 'Jones', status: 2 },
+        assignedMember: memberUser,
+        createdBy: user,
+      },
+    ]
+    if (status) data = data.filter((t) => t.status === Number(status))
+    if (type) data = data.filter((t) => t.type === type)
+    if (assignedMemberId) data = data.filter((t) => t.assignedMemberId === assignedMemberId)
+    if (q) {
+      data = data.filter((t) =>
+        [t.title, t.notes, t.contact.firstName, t.contact.lastName]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase()
+          .includes(q),
+      )
+    }
+    return HttpResponse.json({ data, totalRecords: data.length })
+  }),
+
+  http.get(`${BASE}/api/workspaces/${WORKSPACE_ID}/tasks/:taskId`, ({ params }) => {
+    const user = {
+      id: 'user-owner-1',
+      username: 'pastor_john',
+      email: 'pastor@church.org',
+      image: null,
+    }
+    return HttpResponse.json({
+      data: {
+        id: String(params.taskId),
+        workspaceId: WORKSPACE_ID,
+        contactId: 'c-1',
+        assignedMemberId: 'mem-1',
+        createdByUserId: 'user-owner-1',
+        type: 'CALL',
+        title: 'First hello call',
+        notes: 'Introduce yourself and invite to Sunday.',
+        dueAt: '2026-08-18T15:00:00.000Z',
+        status: 1,
+        createdAt: '2026-08-16T10:00:00.000Z',
+        updatedAt: '2026-08-16T10:00:00.000Z',
+        contact: { id: 'c-1', firstName: 'Alice', lastName: 'Smith', status: 1 },
+        assignedMember: user,
+        createdBy: user,
+        statusHistory: [
+          {
+            id: 'hist-1',
+            taskId: String(params.taskId),
+            fromStatus: null,
+            toStatus: 1,
+            changedByUserId: 'user-owner-1',
+            note: 'Task created',
+            createdAt: '2026-08-16T10:00:00.000Z',
+            changedBy: user,
+          },
+        ],
+      },
+    })
+  }),
+
+  http.post(`${BASE}/api/workspaces/${WORKSPACE_ID}/tasks`, async ({ request }) => {
+    const body = (await request.json()) as Record<string, unknown>
+    const now = new Date().toISOString()
+    const user = {
+      id: 'user-owner-1',
+      username: 'pastor_john',
+      email: 'pastor@church.org',
+      image: null,
+    }
+    return HttpResponse.json(
+      {
+        data: {
+          id: 'task-new',
+          workspaceId: WORKSPACE_ID,
+          contactId: body.contactId,
+          assignedMemberId: body.assignedMemberId,
+          createdByUserId: 'user-owner-1',
+          type: body.type,
+          title: body.title,
+          notes: body.notes ?? null,
+          dueAt: body.dueAt ?? null,
+          status: 1,
+          createdAt: now,
+          updatedAt: now,
+          contact: { id: String(body.contactId), firstName: 'Alice', lastName: 'Smith', status: 1 },
+          assignedMember: user,
+          createdBy: user,
+        },
+      },
+      { status: 201 },
+    )
+  }),
+
+  http.patch(`${BASE}/api/workspaces/${WORKSPACE_ID}/tasks/:taskId`, async ({ params, request }) => {
+    const body = (await request.json()) as Record<string, unknown>
+    const now = new Date().toISOString()
+    const user = {
+      id: 'user-owner-1',
+      username: 'pastor_john',
+      email: 'pastor@church.org',
+      image: null,
+    }
+    return HttpResponse.json({
+      data: {
+        id: String(params.taskId),
+        workspaceId: WORKSPACE_ID,
+        contactId: body.contactId ?? 'c-1',
+        assignedMemberId: body.assignedMemberId ?? 'mem-1',
+        createdByUserId: 'user-owner-1',
+        type: body.type ?? 'CALL',
+        title: body.title ?? 'Updated task',
+        notes: body.notes ?? null,
+        dueAt: body.dueAt ?? null,
+        status: 1,
+        createdAt: '2026-08-16T10:00:00.000Z',
+        updatedAt: now,
+        contact: { id: String(body.contactId ?? 'c-1'), firstName: 'Alice', lastName: 'Smith', status: 1 },
+        assignedMember: user,
+        createdBy: user,
+      },
+    })
+  }),
+
+  http.patch(
+    `${BASE}/api/workspaces/${WORKSPACE_ID}/tasks/:taskId/status`,
+    async ({ params, request }) => {
+      const body = (await request.json()) as { status: number; note?: string | null }
+      const now = new Date().toISOString()
+      const user = {
+        id: 'user-owner-1',
+        username: 'pastor_john',
+        email: 'pastor@church.org',
+        image: null,
+      }
+      return HttpResponse.json({
+        data: {
+          id: String(params.taskId),
+          workspaceId: WORKSPACE_ID,
+          contactId: 'c-1',
+          assignedMemberId: 'mem-1',
+          createdByUserId: 'user-owner-1',
+          type: 'CALL',
+          title: 'First hello call',
+          notes: null,
+          dueAt: '2026-08-18T15:00:00.000Z',
+          status: body.status,
+          createdAt: '2026-08-16T10:00:00.000Z',
+          updatedAt: now,
+          contact: { id: 'c-1', firstName: 'Alice', lastName: 'Smith', status: 1 },
+          assignedMember: user,
+          createdBy: user,
+          statusHistory: [
+            {
+              id: 'hist-1',
+              taskId: String(params.taskId),
+              fromStatus: null,
+              toStatus: 1,
+              changedByUserId: 'user-owner-1',
+              note: 'Task created',
+              createdAt: '2026-08-16T10:00:00.000Z',
+              changedBy: user,
+            },
+            {
+              id: 'hist-status',
+              taskId: String(params.taskId),
+              fromStatus: 1,
+              toStatus: body.status,
+              changedByUserId: 'user-owner-1',
+              note: body.note ?? null,
+              createdAt: now,
+              changedBy: user,
+            },
+          ],
+        },
+      })
+    },
+  ),
+
+  http.delete(
+    `${BASE}/api/workspaces/${WORKSPACE_ID}/tasks/:taskId`,
+    () => new HttpResponse(null, { status: 204 }),
   ),
 ];

@@ -1,18 +1,16 @@
-# Care Cadence Frontend API
+# Task Frontend API
 
-This document describes the Care Cadence endpoints and payloads consumed by the frontend.
+Endpoints and payloads for the Tasks module.
 
 ## Authentication
 
-All frontend-facing endpoints require the `session-token` cookie:
+All endpoints require the `session-token` cookie:
 
 ```ts
-fetch(url, {
-  credentials: "include",
-});
+fetch(url, { credentials: "include" });
 ```
 
-Common API errors use this shape:
+Common error shape:
 
 ```ts
 type ApiError = {
@@ -22,154 +20,119 @@ type ApiError = {
 };
 ```
 
-- `400`: Invalid request or conflicting cadence stages.
-- `401`: Missing or invalid session.
-- `403`: Missing workspace permission.
-- `404`: Workspace, cadence, or contact not found.
-- `500`: Internal server error.
+| Status | Typical codes                                                       |
+| ------ | ------------------------------------------------------------------- |
+| `400`  | `VALIDATION_ERROR`, `INVALID_STATUS_TRANSITION`, `MEMBER_NOT_FOUND` |
+| `401`  | `AUTH_REQUIRED`                                                     |
+| `403`  | `WORKSPACE_PERMISSION_DENIED`                                       |
+| `404`  | `WORKSPACE_NOT_FOUND`, `TASK_NOT_FOUND`, `CONTACT_NOT_FOUND`        |
+| `500`  | `FAILED_TO_*_TASK`                                                  |
 
-## Shared types
+## Enums and shared types
 
 ```ts
-type CareCadenceTrigger = "NO_ACTIVITY" | "STAGE_STALE";
+type TaskType = "CALL" | "VISIT" | "MESSAGE" | "PRAYER";
 
-type CareCadenceEscalateTo = "ASSIGNEE" | "ASSIGNEE_THEN_MANAGERS" | "MANAGERS";
+type TaskStatus = "OPEN" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
 
-type CareSeverity = "NUDGE" | "ATTENTION" | "URGENT";
+type TaskUserBrief = {
+  id: string;
+  username: string | null;
+  email: string;
+  image: string | null;
+};
 
-type CareCadenceSource = "MANUAL" | "QR" | "EVENT";
+type TaskContactBrief = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  status: number; // contact lifecycle 1–5
+};
 
-type CareCadenceChannel = "inApp" | "email" | "webPush";
-
-type CareCadence = {
+type Task = {
   id: string;
   workspaceId: string;
-  key: string;
-  name: string;
-  enabled: boolean;
-  sortOrder: number;
-  stages: number[];
-  sources: CareCadenceSource[];
-  assignedOnly: boolean;
-  trigger: CareCadenceTrigger;
-  checkpoints: number[];
-  escalateTo: CareCadenceEscalateTo;
-  channels: CareCadenceChannel[];
-  severityByCheckpoint: Record<string, CareSeverity>;
+  contactId: string;
+  assignedMemberId: string;
+  createdByUserId: string;
+  type: TaskType;
+  title: string;
+  notes: string | null;
+  dueAt: string | null; // ISO date-time
+  status: TaskStatus;
   createdAt: string;
   updatedAt: string;
+  contact: TaskContactBrief;
+  assignedMember: TaskUserBrief;
+  createdBy: TaskUserBrief;
+};
+
+type TaskStatusHistory = {
+  id: string;
+  taskId: string;
+  fromStatus: TaskStatus | null;
+  toStatus: TaskStatus;
+  changedByUserId: string;
+  note: string | null;
+  createdAt: string;
+  changedBy: TaskUserBrief;
+};
+
+type TaskDetail = Task & {
+  statusHistory: TaskStatusHistory[];
 };
 ```
 
-### Field behavior
+### Type meanings
 
-- `key` is a stable backend identifier such as `first_hello`.
-- `stages` accepts lifecycle statuses `1` through `4`.
-- `sources: []` means all contact sources.
-- `checkpoints` contains quiet-day thresholds.
-- `severityByCheckpoint` keys are strings even though checkpoints are numbers.
-- `assignedOnly` currently has no practical effect because contacts require an assignee.
-- `trigger`, `key`, `sortOrder`, and `workspaceId` are read-only.
-- `inApp` is the only fully operational delivery channel. Email dispatch is currently stubbed, and web push is not implemented.
+| Type      | Meaning                  |
+| --------- | ------------------------ |
+| `CALL`    | Phone call               |
+| `VISIT`   | In-person visit          |
+| `MESSAGE` | Text / message follow-up |
+| `PRAYER`  | Prayer follow-up         |
 
-## 1. List workspace cadences
+### Status meanings
 
-```http
-GET /api/workspaces/:workspaceId/care-cadences
-```
+| Status        | Meaning                         |
+| ------------- | ------------------------------- |
+| `OPEN`        | Not started (default on create) |
+| `IN_PROGRESS` | Actively being worked           |
+| `COMPLETED`   | Done                            |
+| `CANCELLED`   | Abandoned                       |
 
-Required permission: `CARE_CADENCE_READ`.
+## Permissions
 
-No request body is required. If the workspace has no cadence records, the endpoint automatically creates the defaults.
+| Permission    | Use                                                 |
+| ------------- | --------------------------------------------------- |
+| `TASK_READ`   | List / get (included in default member permissions) |
+| `TASK_CREATE` | Create                                              |
+| `TASK_UPDATE` | Update any task / change status                     |
+| `TASK_DELETE` | Delete                                              |
 
-Response:
+Assignee, creator, and workspace owner can also update fields and status without `TASK_UPDATE`. Delete always requires `TASK_DELETE` (or owner).
 
-```ts
-type ListCareCadencesResponse = {
-  data: CareCadence[];
-};
-```
+---
 
-Example:
-
-```json
-{
-  "data": [
-    {
-      "id": "cadence-uuid",
-      "workspaceId": "workspace-uuid",
-      "key": "first_hello",
-      "name": "First hello",
-      "enabled": true,
-      "sortOrder": 1,
-      "stages": [1],
-      "sources": [],
-      "assignedOnly": true,
-      "trigger": "NO_ACTIVITY",
-      "checkpoints": [1, 3, 7],
-      "escalateTo": "ASSIGNEE_THEN_MANAGERS",
-      "channels": ["inApp"],
-      "severityByCheckpoint": {
-        "1": "NUDGE",
-        "3": "ATTENTION",
-        "7": "URGENT"
-      },
-      "createdAt": "2026-08-12T17:30:00.000Z",
-      "updatedAt": "2026-08-12T17:30:00.000Z"
-    }
-  ]
-}
-```
-
-The frontend should use `key` for stable UI metadata, `name` for editable display text, and `sortOrder` for ordering.
-
-## 2. Get one cadence
+## 1. Create task
 
 ```http
-GET /api/workspaces/:workspaceId/care-cadences/:cadenceId
-```
-
-Required permission: `CARE_CADENCE_READ`.
-
-Response:
-
-```ts
-type CareCadenceResponse = {
-  data: CareCadence;
-};
-```
-
-A missing cadence returns:
-
-```json
-{
-  "code": "CARE_CADENCE_NOT_FOUND",
-  "message": "Care cadence not found"
-}
-```
-
-## 3. Update a cadence
-
-```http
-PATCH /api/workspaces/:workspaceId/care-cadences/:cadenceId
+POST /api/workspaces/:workspaceId/tasks
 Content-Type: application/json
 ```
 
-Required permission: `CARE_CADENCE_MANAGE`.
+Permission: `TASK_CREATE`.
 
-At least one supported property must be provided:
+### Request body
 
 ```ts
-type UpdateCareCadencePayload = {
-  name?: string;
-  enabled?: boolean;
-  checkpoints?: number[];
-  escalateTo?: CareCadenceEscalateTo;
-  channels?: CareCadenceChannel[];
-  severityByCheckpoint?: Record<string, CareSeverity>;
-  sources?: CareCadenceSource[];
-  assignedOnly?: boolean;
-  stages?: number[];
+type CreateTaskPayload = {
+  title: string;
+  type: TaskType;
+  contactId: string;
+  assignedMemberId: string;
+  notes?: string | null;
+  dueAt?: string | null; // ISO date-time
 };
 ```
 
@@ -177,329 +140,223 @@ Example:
 
 ```json
 {
-  "name": "Fast first hello",
-  "enabled": true,
-  "stages": [1],
-  "checkpoints": [1, 2, 5],
-  "severityByCheckpoint": {
-    "1": "NUDGE",
-    "2": "ATTENTION",
-    "5": "URGENT"
-  },
-  "escalateTo": "ASSIGNEE_THEN_MANAGERS",
-  "channels": ["inApp", "email"],
-  "sources": ["QR", "EVENT"],
-  "assignedOnly": true
+  "title": "Call after Sunday",
+  "type": "CALL",
+  "contactId": "uuid",
+  "assignedMemberId": "uuid",
+  "notes": "Optional notes",
+  "dueAt": "2026-08-20T15:00:00.000Z"
 }
 ```
 
-Response:
+| Field              | Required | Notes                                      |
+| ------------------ | -------- | ------------------------------------------ |
+| `title`            | yes      | Non-empty string                           |
+| `type`             | yes      | `CALL` \| `VISIT` \| `MESSAGE` \| `PRAYER` |
+| `contactId`        | yes      | Must belong to the workspace               |
+| `assignedMemberId` | yes      | Workspace owner or member                  |
+| `notes`            | no       | String or omit                             |
+| `dueAt`            | no       | ISO date-time or omit                      |
+
+### Response `201`
 
 ```ts
-type UpdateCareCadenceResponse = {
-  data: CareCadence;
-};
+type TaskResponse = { data: Task };
 ```
 
-### Update validation
+Create sets `status` to `OPEN` and writes an initial history row (`fromStatus: null` → `OPEN`). If the assignee is not the actor, a `TASK_ASSIGNED` notification is sent.
 
-#### Name
+---
 
-`name` must be a non-empty string.
-
-#### Stages
-
-- Must be a non-empty integer array.
-- Values must be between `1` and `4`.
-- Duplicates are removed and values are sorted.
-- An enabled cadence cannot share a stage with another enabled cadence.
-
-An overlap returns:
-
-```json
-{
-  "code": "CARE_CADENCE_STAGE_OVERLAP",
-  "message": "stages overlap with enabled cadence \"warm_lead\" on status 2"
-}
-```
-
-#### Checkpoints and severity
-
-- `checkpoints` must be a non-empty array of positive integers.
-- Duplicates are removed and values are sorted.
-- `severityByCheckpoint` keys must be checkpoint day numbers.
-- Every checkpoint must have a severity.
-- Severity values are `NUDGE`, `ATTENTION`, or `URGENT`.
-
-When changing checkpoints, the frontend should submit the corresponding severity mapping in the same request:
-
-```json
-{
-  "checkpoints": [2, 5, 10],
-  "severityByCheckpoint": {
-    "2": "NUDGE",
-    "5": "ATTENTION",
-    "10": "URGENT"
-  }
-}
-```
-
-#### Sources
-
-Allowed values are `MANUAL`, `QR`, and `EVENT`. An empty array means all sources.
-
-The backend derives a contact's source as follows:
-
-- A contact with `inviteId` is `QR`.
-- Otherwise, a contact with `eventId` is `EVENT`.
-- Otherwise, the contact is `MANUAL`.
-
-#### Channels
-
-`channels` must be a non-empty array containing `inApp`, `email`, or `webPush`.
-
-#### Escalation
-
-- `ASSIGNEE`: Notify the assignee only.
-- `MANAGERS`: Notify the workspace owner and members with manager permissions.
-- `ASSIGNEE_THEN_MANAGERS`: Notify the assignee for nudges and include managers for attention or urgent checkpoints.
-
-#### Read-only fields
-
-The API rejects unknown properties. The frontend cannot update `id`, `workspaceId`, `key`, `sortOrder`, `trigger`, `createdAt`, or `updatedAt`.
-
-## 4. Reset cadences to defaults
+## 2. List tasks
 
 ```http
-POST /api/workspaces/:workspaceId/care-cadences/reset-defaults
+GET /api/workspaces/:workspaceId/tasks
 ```
 
-Required permission: `CARE_CADENCE_MANAGE`.
+Permission: `TASK_READ`.
 
-No request body is required.
-
-Response:
+### Query parameters
 
 ```ts
-type ResetCareCadencesResponse = {
-  data: CareCadence[];
-};
-```
-
-This operation:
-
-- Deletes all cadence firing history for the workspace.
-- Deletes the current cadence policies.
-- Recreates `first_hello`, `warm_lead`, and `discipleship_drift`.
-
-The frontend should request confirmation before calling this endpoint.
-
-## 5. Get the care summary
-
-```http
-GET /api/workspaces/:workspaceId/care/summary
-```
-
-Required permission: `CONTACT_READ`.
-
-Response:
-
-```ts
-type CareSummaryResponse = {
-  data: {
-    due: number;
-    overdue: number;
-    byCadence: Array<{
-      key: string;
-      name: string;
-      due: number;
-      overdue: number;
-    }>;
-  };
+type ListTasksQuery = {
+  limit?: number; // default 20, max 100
+  offset?: number; // default 0
+  status?: TaskStatus;
+  type?: TaskType;
+  contactId?: string;
+  assignedMemberId?: string;
 };
 ```
 
 Example:
 
-```json
-{
-  "data": {
-    "due": 8,
-    "overdue": 3,
-    "byCadence": [
-      {
-        "key": "first_hello",
-        "name": "First hello",
-        "due": 4,
-        "overdue": 2
-      },
-      {
-        "key": "warm_lead",
-        "name": "Warm lead",
-        "due": 3,
-        "overdue": 1
-      },
-      {
-        "key": "discipleship_drift",
-        "name": "Discipleship drift",
-        "due": 1,
-        "overdue": 0
-      }
-    ]
-  }
-}
-```
-
-- `due` means the contact's highest reached checkpoint has `NUDGE` severity.
-- `overdue` means the contact's highest reached checkpoint has `ATTENTION` or `URGENT` severity.
-- Counts are calculated from contact clocks and policies, so they do not depend on the scheduled tick having run.
-- The current endpoint returns workspace-wide counts to users with `CONTACT_READ`.
-
-## 6. List contacts by care state
-
-The existing contact endpoint supports Care Cadence filtering:
-
 ```http
-GET /api/workspaces/:workspaceId/contacts?careState=due
-GET /api/workspaces/:workspaceId/contacts?careState=overdue
+GET /api/workspaces/{workspaceId}/tasks?status=OPEN&type=CALL&limit=20&offset=0
 ```
 
-Required permission: `CONTACT_READ`.
-
-Supported query parameters:
+### Response `200`
 
 ```ts
-type ContactListQuery = {
-  careState?: "due" | "overdue";
-  limit?: number;
-  offset?: number;
-  status?: 1 | 2 | 3 | 4 | 5;
-  q?: string;
-};
-```
-
-- `limit` defaults to `20` and has a maximum of `100`.
-- `offset` defaults to `0`.
-- `q` has a maximum length of 100 characters.
-
-Example:
-
-```http
-GET /api/workspaces/workspace-uuid/contacts?careState=overdue&status=1&limit=20&offset=0
-```
-
-Response:
-
-```ts
-type ContactsListResponse = {
-  data: Contact[];
+type TasksListResponse = {
+  data: Task[]; // no statusHistory
   totalRecords: number;
 };
-
-type Contact = {
-  id: string;
-  workspaceId: string;
-  assignedMemberId: string;
-  eventId: string | null;
-  inviteId: string | null;
-  firstName: string;
-  lastName: string;
-  email: string | null;
-  phone: string;
-  country: string;
-  city: string;
-  state: string;
-  zip: string;
-  address: string;
-  preferredContactMethod: 1 | 2 | 3;
-  status: 1 | 2 | 3 | 4 | 5;
-  lastActivityAt: string;
-  statusEnteredAt: string;
-  createdAt: string;
-  updatedAt: string;
-};
 ```
 
-Visibility rules:
+---
 
-- Workspace owners see all matching contacts.
-- Members with `CARE_CADENCE_MANAGE` see all matching contacts.
-- Other members only see matching contacts assigned to them.
-
-## 7. Log a contact touch
+## 3. Get task (with history)
 
 ```http
-POST /api/workspaces/:workspaceId/contacts/:contactId/touch
+GET /api/workspaces/:workspaceId/tasks/:taskId
 ```
 
-No request body is required.
+Permission: `TASK_READ`.
 
-This action is allowed for the assigned member, workspace owner, or a member with `CONTACT_UPDATE`.
-
-It:
-
-- Updates `lastActivityAt`.
-- Does not update `statusEnteredAt`.
-- Clears firing records for the contact's current cadence.
-- Starts a new quiet period.
-
-Response:
+### Response `200`
 
 ```ts
-type TouchContactResponse = {
-  data: Contact;
-};
+type TaskDetailResponse = { data: TaskDetail };
 ```
 
-The implementation returns the plain Contact object. The current OpenAPI route documentation references `ContactResponse`, which describes a populated `event`; the handler does not populate that field.
-
-## 8. Internal cadence tick
-
-This endpoint is for cron or backend infrastructure and must not be called by the frontend:
-
-```http
-POST /api/internal/care-cadences/tick
-```
-
-An optional workspace ID can be provided in the query or body:
-
-```http
-POST /api/internal/care-cadences/tick?workspaceId=workspace-uuid
-```
+Example history entry:
 
 ```json
 {
-  "workspaceId": "workspace-uuid"
+  "id": "uuid",
+  "taskId": "uuid",
+  "fromStatus": null,
+  "toStatus": "OPEN",
+  "changedByUserId": "uuid",
+  "note": "Task created",
+  "createdAt": "2026-08-16T12:00:00.000Z",
+  "changedBy": {
+    "id": "uuid",
+    "username": "Zodak",
+    "email": "user@example.com",
+    "image": null
+  }
 }
 ```
 
-Response:
+Not found:
+
+```json
+{
+  "code": "TASK_NOT_FOUND",
+  "message": "Task not found"
+}
+```
+
+---
+
+## 4. Update task
+
+```http
+PATCH /api/workspaces/:workspaceId/tasks/:taskId
+Content-Type: application/json
+```
+
+Allowed for: assignee, creator, owner, or member with `TASK_UPDATE`.
+
+At least one supported field is required. Contact can be changed to another workspace contact but cannot be cleared.
+
+### Request body
 
 ```ts
-type CareCadenceTickResponse = {
-  data: {
-    workspacesProcessed: number;
-    firingsCreated: number;
-    firingsSent: number;
-    firingsSuppressed: number;
-    firingsSkipped: number;
-  };
+type UpdateTaskPayload = {
+  title?: string;
+  type?: TaskType;
+  contactId?: string;
+  assignedMemberId?: string;
+  notes?: string | null;
+  dueAt?: string | null;
 };
 ```
 
-The endpoint is intended to require `CARE_CADENCE_TICK_SECRET` through either:
+Example:
 
-```http
-x-care-cadence-tick-secret: <secret>
+```json
+{
+  "title": "Follow-up visit",
+  "type": "VISIT",
+  "contactId": "uuid",
+  "assignedMemberId": "uuid",
+  "notes": null,
+  "dueAt": "2026-08-22T10:00:00.000Z"
+}
 ```
 
-or:
+Unknown fields are rejected. Do not send `status` here — use the status endpoint.
 
-```http
-Authorization: Bearer <secret>
+### Response `200`
+
+```ts
+type TaskResponse = { data: Task };
 ```
 
-However, the current secret validation in `careCadenceTickHandler` is commented out. The endpoint is therefore currently unauthenticated and should not be exposed publicly until validation is restored.
+Reassigning to another member (not the actor) sends `TASK_ASSIGNED`.
+
+---
+
+## 5. Change status
+
+```http
+PATCH /api/workspaces/:workspaceId/tasks/:taskId/status
+Content-Type: application/json
+```
+
+Allowed for: assignee, creator, owner, or member with `TASK_UPDATE`.
+
+### Request body
+
+```ts
+type UpdateTaskStatusPayload = {
+  status: TaskStatus;
+  note?: string | null;
+};
+```
+
+Example:
+
+```json
+{
+  "status": "COMPLETED",
+  "note": "Spoke for 10 minutes"
+}
+```
+
+| Field    | Required | Notes                           |
+| -------- | -------- | ------------------------------- |
+| `status` | yes      | Must differ from current status |
+| `note`   | no       | Stored on the new history row   |
+
+### Response `200`
+
+```ts
+type TaskDetailResponse = { data: TaskDetail };
+```
+
+Same status again returns `400` with `INVALID_STATUS_TRANSITION`.
+
+Assignee and creator (except the actor) receive `TASK_STATUS_CHANGED`.
+
+---
+
+## 6. Delete task
+
+```http
+DELETE /api/workspaces/:workspaceId/tasks/:taskId
+```
+
+Permission: `TASK_DELETE` (or workspace owner).
+
+### Response
+
+`204` with empty body.
+
+---
 
 ## Frontend API client example
 
@@ -514,49 +371,62 @@ const api = async <T>(url: string, init?: RequestInit): Promise<T> => {
     ...init,
   });
 
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
   const body = await response.json();
   if (!response.ok) {
     throw body as ApiError;
   }
-
   return body as T;
 };
 
-export const careCadenceApi = {
-  list: (workspaceId: string) =>
-    api<ListCareCadencesResponse>(`/api/workspaces/${workspaceId}/care-cadences`),
+export const taskApi = {
+  create: (workspaceId: string, payload: CreateTaskPayload) =>
+    api<TaskResponse>(`/api/workspaces/${workspaceId}/tasks`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 
-  get: (workspaceId: string, cadenceId: string) =>
-    api<CareCadenceResponse>(`/api/workspaces/${workspaceId}/care-cadences/${cadenceId}`),
+  list: (workspaceId: string, query: ListTasksQuery = {}) => {
+    const params = new URLSearchParams();
+    if (query.limit != null) params.set("limit", String(query.limit));
+    if (query.offset != null) params.set("offset", String(query.offset));
+    if (query.status) params.set("status", query.status);
+    if (query.type) params.set("type", query.type);
+    if (query.contactId) params.set("contactId", query.contactId);
+    if (query.assignedMemberId) params.set("assignedMemberId", query.assignedMemberId);
+    const qs = params.toString();
+    return api<TasksListResponse>(`/api/workspaces/${workspaceId}/tasks${qs ? `?${qs}` : ""}`);
+  },
 
-  update: (workspaceId: string, cadenceId: string, payload: UpdateCareCadencePayload) =>
-    api<CareCadenceResponse>(`/api/workspaces/${workspaceId}/care-cadences/${cadenceId}`, {
+  get: (workspaceId: string, taskId: string) =>
+    api<TaskDetailResponse>(`/api/workspaces/${workspaceId}/tasks/${taskId}`),
+
+  update: (workspaceId: string, taskId: string, payload: UpdateTaskPayload) =>
+    api<TaskResponse>(`/api/workspaces/${workspaceId}/tasks/${taskId}`, {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
 
-  resetDefaults: (workspaceId: string) =>
-    api<ResetCareCadencesResponse>(`/api/workspaces/${workspaceId}/care-cadences/reset-defaults`, {
-      method: "POST",
+  updateStatus: (workspaceId: string, taskId: string, payload: UpdateTaskStatusPayload) =>
+    api<TaskDetailResponse>(`/api/workspaces/${workspaceId}/tasks/${taskId}/status`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
     }),
 
-  summary: (workspaceId: string) =>
-    api<CareSummaryResponse>(`/api/workspaces/${workspaceId}/care/summary`),
-
-  listContacts: (workspaceId: string, careState: "due" | "overdue") =>
-    api<ContactsListResponse>(`/api/workspaces/${workspaceId}/contacts?careState=${careState}`),
-
-  touchContact: (workspaceId: string, contactId: string) =>
-    api<TouchContactResponse>(`/api/workspaces/${workspaceId}/contacts/${contactId}/touch`, {
-      method: "POST",
+  delete: (workspaceId: string, taskId: string) =>
+    api<void>(`/api/workspaces/${workspaceId}/tasks/${taskId}`, {
+      method: "DELETE",
     }),
 };
 ```
 
-## Current API limitations
+## Frontend notes
 
-- There are no create or delete endpoints for custom cadence policies.
-- There is no endpoint for listing cadence firing history.
-- There is no endpoint for acknowledging or dismissing a firing directly.
-- The due-contact list returns Contact records but does not include the matching cadence, checkpoint, or severity.
-- `trigger` is stored on a cadence but cannot currently be updated through the API.
+1. Always send `contactId` and `assignedMemberId` on create.
+2. Use `PATCH .../status` for status changes — not the general update endpoint.
+3. List responses omit `statusHistory`; get and status responses include it.
+4. Notifications: `TASK_ASSIGNED`, `TASK_STATUS_CHANGED` (preference category `TASK`).
+5. `dueAt` and `notes` may be `null` to clear them on update.

@@ -19,6 +19,8 @@ import {
   BarChart2,
   CreditCard,
   HeartHandshake,
+  ClipboardCheck,
+  UserCheck,
   Trash2,
   type LucideIcon,
 } from 'lucide-react'
@@ -57,6 +59,7 @@ function buildSections(workspaceId: string): NavSection[] {
       items: [
         { icon: GitBranch, label: 'Pipeline', href: `${base}/pipeline` },
         { icon: Calendar, label: 'Events', href: `${base}/events` },
+        { icon: ClipboardCheck, label: 'Tasks', href: `${base}/tasks` },
         { icon: Heart, label: 'Prayer Board', href: `${base}/prayer-board` },
       ],
     },
@@ -71,6 +74,7 @@ function buildSections(workspaceId: string): NavSection[] {
     {
       title: 'Admin',
       items: [
+        { icon: UserCheck, label: 'Team', href: `${base}/team` },
         { icon: HeartHandshake, label: 'Care Cadences', href: `${base}/care-cadences` },
         { icon: CreditCard, label: 'Billing', href: `${base}/billing` },
       ],

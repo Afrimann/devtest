@@ -17,7 +17,11 @@ export type ApiPermission =
   | "EVENT_CREATE"
   | "EVENT_UPDATE"
   | "EVENT_DELETE"
-  | "EVENT_OVERRIDE";
+  | "EVENT_OVERRIDE"
+  | "TASK_READ"
+  | "TASK_CREATE"
+  | "TASK_UPDATE"
+  | "TASK_DELETE";
 
 export interface PermissionsResponse {
   data: ApiPermission[];
