@@ -14,6 +14,36 @@ export function formatTaskDueAt(dueAt: string | null): string {
   })
 }
 
+/**
+ * Compact, human due label for a list row — "4:00 PM", "Tomorrow", "3d ago",
+ * "12 Mar". The row is scanned vertically, so this stays short; the full
+ * timestamp lives in the detail dialog via {@link formatTaskDueAt}.
+ */
+export function relativeDueLabel(dueAt: string | null, now: Date = new Date()): string {
+  if (!dueAt) return '—'
+  const due = new Date(dueAt)
+  if (Number.isNaN(due.getTime())) return '—'
+
+  const startOfDay = (d: Date) => {
+    const copy = new Date(d)
+    copy.setHours(0, 0, 0, 0)
+    return copy
+  }
+  const MS_PER_DAY = 24 * 60 * 60 * 1000
+  const days = Math.round(
+    (startOfDay(due).getTime() - startOfDay(now).getTime()) / MS_PER_DAY,
+  )
+
+  if (days === 0) {
+    return due.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+  }
+  if (days === 1) return 'Tomorrow'
+  if (days === -1) return 'Yesterday'
+  if (days < 0) return `${Math.abs(days)}d ago`
+  if (days <= 7) return due.toLocaleDateString(undefined, { weekday: 'short' })
+  return due.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+}
+
 export function isTaskOverdue(task: Task): boolean {
   if (!task.dueAt || task.status === TASK_STATUS.COMPLETED || task.status === TASK_STATUS.CANCELLED) return false
   const due = new Date(task.dueAt)

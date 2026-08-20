@@ -1,6 +1,12 @@
 'use client'
 
-import { useMutation, useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query'
+import {
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+  keepPreviousData,
+} from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { taskRepository } from '@/lib/repositories/task.repository'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
@@ -8,10 +14,11 @@ import { getErrorMessage as errorMsg } from '@/lib/utils/errors'
 import type {
   CreateTaskPayload,
   ListTasksQuery,
+  TaskStatus,
   UpdateTaskPayload,
   UpdateTaskStatusPayload,
 } from '@/lib/types/task.types'
-import { TASK_STATUS_LABELS } from '@/lib/types/task.types'
+import { TASK_STATUS_LABELS, TASK_STATUSES } from '@/lib/types/task.types'
 
 export function useTasks(filters: ListTasksQuery = {}) {
   const workspaceId = useWorkspaceStore((state) => state.workspace?.id)
@@ -23,6 +30,53 @@ export function useTasks(filters: ListTasksQuery = {}) {
     staleTime: 60 * 1000,
     placeholderData: keepPreviousData,
   })
+}
+
+/** Filters that apply alongside a status facet (everything except status). */
+export type TaskFacetFilters = Omit<ListTasksQuery, 'status' | 'limit' | 'offset'>
+
+export type TaskStatusCounts = {
+  /** Total across every status, for the current sibling filters. */
+  all: number
+} & Record<TaskStatus, number>
+
+/**
+ * Exact per-status counts for the stat rail.
+ *
+ * Counting a fetched page client-side is wrong twice over: the list is capped
+ * at the API's max limit, and it only reflects the rows for the *current*
+ * status, so the other tiles would contradict what clicking them shows.
+ * Instead each facet asks the server for one row and reads `totalRecords`,
+ * which is the true total for that filter combination.
+ */
+export function useTaskStatusCounts(base: TaskFacetFilters = {}) {
+  const workspaceId = useWorkspaceStore((state) => state.workspace?.id)
+  const facets: (TaskStatus | undefined)[] = [undefined, ...TASK_STATUSES]
+
+  const results = useQueries({
+    queries: facets.map((status) => {
+      const filters: ListTasksQuery = { ...base, status, limit: 1, offset: 0 }
+      return {
+        queryKey: ['tasks', workspaceId, filters],
+        queryFn: () => taskRepository.list(workspaceId!, filters),
+        enabled: !!workspaceId,
+        staleTime: 60 * 1000,
+      }
+    }),
+  })
+
+  const [allResult, ...statusResults] = results
+  const counts = {
+    all: allResult?.data?.totalRecords ?? 0,
+  } as TaskStatusCounts
+  TASK_STATUSES.forEach((status, i) => {
+    counts[status] = statusResults[i]?.data?.totalRecords ?? 0
+  })
+
+  return {
+    counts,
+    isLoading: results.some((r) => r.isLoading),
+  }
 }
 
 export function useTask(taskId: string | undefined) {

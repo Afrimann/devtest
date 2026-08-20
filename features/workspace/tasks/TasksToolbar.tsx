@@ -1,186 +1,129 @@
 'use client'
 
-import { Search, Filter, X } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import { Input } from '@/components/ui/input'
-import type { TaskStatus, TaskType } from '@/lib/types/task.types'
 import {
-  TASK_STATUSES,
-  TASK_STATUS_LABELS,
-  TASK_TYPES,
-  TASK_TYPE_LABELS,
-} from '@/lib/types/task.types'
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import type { TaskStatus, TaskType } from '@/lib/types/task.types'
+import { TASK_TYPES, TASK_TYPE_LABELS } from '@/lib/types/task.types'
 
 export type StatusFilter = 'ALL' | TaskStatus
 export type TypeFilter = 'ALL' | TaskType
 export type AssigneeFilter = 'all' | 'mine'
+export type TaskSort = 'due' | 'created'
 
-export const STATUS_FILTERS: StatusFilter[] = ['ALL', ...TASK_STATUSES]
 export const TYPE_FILTERS: TypeFilter[] = ['ALL', ...TASK_TYPES]
+
+const SORT_LABELS: Record<TaskSort, string> = {
+  due: 'Due date',
+  created: 'Recently added',
+}
 
 interface TasksToolbarProps {
   search: string
   onSearchChange: (v: string) => void
-  statusFilter: StatusFilter
-  onStatusFilterChange: (v: StatusFilter) => void
-  statusCounts: Record<string, number>
   typeFilter: TypeFilter
   onTypeFilterChange: (v: TypeFilter) => void
-  typeCounts: Record<string, number>
   assigneeFilter: AssigneeFilter
   onAssigneeFilterChange: (v: AssigneeFilter) => void
+  sort: TaskSort
+  onSortChange: (v: TaskSort) => void
 }
 
+/**
+ * One control row. Status moved out to the stat rail, so search, type,
+ * assignee and sort all fit on a single line instead of three pill rows.
+ *
+ * Type counts are deliberately not shown here: they would be counts of the
+ * unfiltered list and would contradict the visible results whenever a status
+ * or assignee filter is active.
+ */
 export default function TasksToolbar({
   search,
   onSearchChange,
-  statusFilter,
-  onStatusFilterChange,
-  statusCounts,
   typeFilter,
   onTypeFilterChange,
-  typeCounts,
   assigneeFilter,
   onAssigneeFilterChange,
+  sort,
+  onSortChange,
 }: TasksToolbarProps) {
+  const mine = assigneeFilter === 'mine'
+
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-start">
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1 sm:w-64">
-            <Search
-              size={15}
-              className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-subtle"
-            />
-            <Input
-              type="text"
-              value={search}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search by title, contact..."
-              className="pl-9 pr-8"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => onSearchChange('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2"
-                style={{ color: 'var(--color-subtle)' }}
-              >
-                <X size={15} />
-              </button>
-            )}
-          </div>
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="relative flex-1 sm:max-w-md">
+        <Search
+          size={15}
+          className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-subtle"
+        />
+        <Input
+          type="text"
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
+          placeholder="Search tasks or contacts..."
+          className="pl-9 pr-8"
+        />
+        {search && (
           <button
             type="button"
-            className="flex items-center justify-center rounded-lg border transition-colors duration-150 shrink-0"
-            style={{
-              width: 36,
-              height: 36,
-              color: 'var(--color-muted)',
-              borderColor: 'var(--color-border)',
-            }}
-            title="Advanced filters"
+            onClick={() => onSearchChange('')}
+            aria-label="Clear search"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-subtle hover:text-body transition-colors"
           >
-            <Filter size={16} />
+            <X size={15} />
           </button>
-        </div>
-
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
-          {STATUS_FILTERS.map((status) => {
-            const isActive = status === statusFilter
-            const label =
-              status === 'ALL'
-                ? `All (${statusCounts.ALL ?? 0})`
-                : TASK_STATUS_LABELS[status]
-            return (
-              <button
-                key={status}
-                type="button"
-                onClick={() => onStatusFilterChange(status)}
-                className="rounded-lg shadow-sm px-3.5 py-1.5 font-medium whitespace-nowrap transition-colors duration-150 text-sm border"
-                style={
-                  isActive
-                    ? {
-                        backgroundColor: 'var(--color-primary)',
-                        color: 'var(--color-surface)',
-                        borderColor: 'var(--color-primary)',
-                      }
-                    : {
-                        backgroundColor: 'var(--color-surface)',
-                        color: 'var(--color-body)',
-                        borderColor: 'var(--color-border)',
-                      }
-                }
-              >
-                {label}
-              </button>
-            )
-          })}
-        </div>
+        )}
       </div>
 
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
-        {(
-          [
-            { key: 'all', label: 'All' },
-            { key: 'mine', label: 'Mine' },
-          ] as const
-        ).map(({ key, label }) => {
-          const isActive = assigneeFilter === key
-          return (
-            <button
-              key={key}
-              type="button"
-              onClick={() => onAssigneeFilterChange(key)}
-              className="rounded-lg shadow-sm px-3.5 py-1.5 font-medium whitespace-nowrap transition-colors duration-150 text-sm border"
-              style={
-                isActive
-                  ? {
-                      backgroundColor: 'var(--color-primary)',
-                      color: 'var(--color-surface)',
-                      borderColor: 'var(--color-primary)',
-                    }
-                  : {
-                      backgroundColor: 'var(--color-surface)',
-                      color: 'var(--color-body)',
-                      borderColor: 'var(--color-border)',
-                    }
-              }
-            >
-              {label}
-            </button>
-          )
-        })}
-      </div>
+      <div className="flex items-center gap-2">
+        <Select
+          value={typeFilter}
+          onValueChange={(v) => onTypeFilterChange(v as TypeFilter)}
+        >
+          <SelectTrigger className="h-9 w-36" aria-label="Filter by type">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {TYPE_FILTERS.map((type) => (
+              <SelectItem key={type} value={type}>
+                {type === 'ALL' ? 'All types' : TASK_TYPE_LABELS[type]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
-        {TYPE_FILTERS.map((type) => {
-          const isActive = type === typeFilter
-          const label =
-            type === 'ALL' ? 'All types' : `${TASK_TYPE_LABELS[type]} (${typeCounts[type] ?? 0})`
-          return (
-            <button
-              key={type}
-              type="button"
-              onClick={() => onTypeFilterChange(type)}
-              className="rounded-lg shadow-sm px-3.5 py-1.5 font-medium whitespace-nowrap transition-colors duration-150 text-sm border"
-              style={
-                isActive
-                  ? {
-                      backgroundColor: 'var(--color-primary)',
-                      color: 'var(--color-surface)',
-                      borderColor: 'var(--color-primary)',
-                    }
-                  : {
-                      backgroundColor: 'var(--color-surface)',
-                      color: 'var(--color-body)',
-                      borderColor: 'var(--color-border)',
-                    }
-              }
-            >
-              {label}
-            </button>
-          )
-        })}
+        <button
+          type="button"
+          role="switch"
+          aria-checked={mine}
+          onClick={() => onAssigneeFilterChange(mine ? 'all' : 'mine')}
+          className={`h-9 rounded-lg border px-3.5 text-sm font-medium whitespace-nowrap transition-colors ${
+            mine
+              ? 'border-primary bg-primary text-white'
+              : 'border-border bg-surface text-body hover:bg-surface-hover'
+          }`}
+        >
+          Mine
+        </button>
+
+        <Select value={sort} onValueChange={(v) => onSortChange(v as TaskSort)}>
+          <SelectTrigger className="h-9 w-40" aria-label="Sort tasks">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {(Object.keys(SORT_LABELS) as TaskSort[]).map((key) => (
+              <SelectItem key={key} value={key}>
+                {SORT_LABELS[key]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
     </div>
   )

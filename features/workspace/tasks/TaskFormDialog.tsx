@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -10,6 +10,7 @@ import {
   DialogDescription,
   DialogCloseButton,
 } from '@/components/ui/dialog'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -60,24 +61,22 @@ export default function TaskFormDialog({ open, onOpenChange, task }: TaskFormDia
   const [assignedMemberId, setAssignedMemberId] = useState('')
   const [notes, setNotes] = useState('')
 
-  useEffect(() => {
-    if (!open) return
-    if (task) {
-      setTitle(task.title)
-      setType(task.type)
-      setDueAtLocal(toDatetimeLocalValue(task.dueAt))
-      setContactId(task.contactId)
-      setAssignedMemberId(task.assignedMemberId)
-      setNotes(task.notes ?? '')
-    } else {
-      setTitle('')
-      setType('CALL')
-      setDueAtLocal('')
-      setContactId('')
-      setAssignedMemberId('')
-      setNotes('')
+  // Seed the form when the dialog opens, or when it is pointed at a different
+  // task. Keyed on the id rather than the task object so a background refetch
+  // cannot wipe edits the user is part-way through.
+  const seedKey = `${open ? 'open' : 'closed'}:${task?.id ?? 'new'}`
+  const [seededKey, setSeededKey] = useState(seedKey)
+  if (seedKey !== seededKey) {
+    setSeededKey(seedKey)
+    if (open) {
+      setTitle(task?.title ?? '')
+      setType(task?.type ?? 'CALL')
+      setDueAtLocal(toDatetimeLocalValue(task?.dueAt ?? null))
+      setContactId(task?.contactId ?? '')
+      setAssignedMemberId(task?.assignedMemberId ?? '')
+      setNotes(task?.notes ?? '')
     }
-  }, [open, task])
+  }
 
   const canSubmit =
     title.trim().length > 0 && !!contactId && !!assignedMemberId && !pending
@@ -130,7 +129,7 @@ export default function TaskFormDialog({ open, onOpenChange, task }: TaskFormDia
         <form onSubmit={handleSubmit} className="flex min-h-0 flex-col">
           <div className="flex-1 overflow-y-auto min-h-0 px-6 py-4 flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                 Title <span className="text-destructive">*</span>
               </label>
               <Input
@@ -143,7 +142,7 @@ export default function TaskFormDialog({ open, onOpenChange, task }: TaskFormDia
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                   Type <span className="text-destructive">*</span>
                 </label>
                 <Select value={type} onValueChange={(v) => setType(v as TaskType)}>
@@ -161,7 +160,7 @@ export default function TaskFormDialog({ open, onOpenChange, task }: TaskFormDia
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                   Due
                 </label>
                 <Input
@@ -173,7 +172,7 @@ export default function TaskFormDialog({ open, onOpenChange, task }: TaskFormDia
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                 Contact <span className="text-destructive">*</span>
               </label>
               <Select value={contactId || undefined} onValueChange={setContactId}>
@@ -191,7 +190,7 @@ export default function TaskFormDialog({ open, onOpenChange, task }: TaskFormDia
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                 Assignee <span className="text-destructive">*</span>
               </label>
               <Select value={assignedMemberId || undefined} onValueChange={setAssignedMemberId}>
@@ -206,11 +205,11 @@ export default function TaskFormDialog({ open, onOpenChange, task }: TaskFormDia
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-subtle">A task can only be assigned to one workspace member.</p>
+              <p className="text-sm text-subtle">A task can only be assigned to one workspace member.</p>
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                 Notes
               </label>
               <Textarea
@@ -223,20 +222,12 @@ export default function TaskFormDialog({ open, onOpenChange, task }: TaskFormDia
           </div>
 
           <DialogFooter>
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              className="rounded-xl px-4 py-2.5 text-sm font-semibold text-body bg-surface border border-border hover:bg-surface-hover"
-            >
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={!canSubmit}
-              className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed"
-            >
+            </Button>
+            <Button type="submit" disabled={!canSubmit}>
               {pending ? 'Saving…' : isEdit ? 'Save task' : 'Create task'}
-            </button>
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>
