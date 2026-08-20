@@ -35,9 +35,20 @@ import StatusBadge from '@/features/workspace/contacts/StatusBadge'
 import { useEntityPageTitle } from '@/features/workspace/PageHeaderContext'
 import { canActOnContact } from '@/lib/utils/contact-permissions'
 import { FILTER_STAGES } from '@/features/workspace/contacts/ContactsToolbar'
-import type { ContactStage } from '@/lib/types/contact.types'
+import { STATUS_TO_STAGE } from '@/lib/types/contact.types'
+import type { ContactStage, ContactStatus, ContactUserBrief } from '@/lib/types/contact.types'
 
 const STAGES = FILTER_STAGES.filter((s): s is ContactStage => s !== 'All')
+
+function stageLabel(status: ContactStatus | null | undefined): string {
+  if (status == null) return '—'
+  return STATUS_TO_STAGE[status] ?? `Status ${status}`
+}
+
+function changedByLabel(user: ContactUserBrief | undefined | null): string {
+  if (!user) return 'Unknown'
+  return user.username || user.email
+}
 
 function ContactSkeleton() {
   return (
@@ -340,6 +351,49 @@ export default function ContactDetailPage() {
                 </div>
               )}
             </div>
+          </div>
+
+          <div
+            className="bg-white rounded-2xl p-6 flex flex-col gap-4"
+            style={{ border: '1px solid var(--color-border-card)' }}
+          >
+            <p className="text-sm font-bold uppercase tracking-widest" style={{ color: 'var(--color-subtle)' }}>
+              Status history
+            </p>
+            {(contact.statusHistory?.length ?? 0) === 0 ? (
+              <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
+                No status changes recorded yet.
+              </p>
+            ) : (
+              <ol className="relative flex flex-col gap-4 border-l pl-4" style={{ borderColor: 'var(--color-border)' }}>
+                {[...(contact.statusHistory ?? [])]
+                  .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                  .map((entry) => (
+                    <li key={entry.id} className="relative">
+                      <span
+                        className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full border-2"
+                        style={{
+                          backgroundColor: 'var(--color-primary)',
+                          borderColor: 'var(--color-surface)',
+                        }}
+                      />
+                      <p className="text-sm font-semibold" style={{ color: 'var(--color-heading)' }}>
+                        {entry.fromStatus != null
+                          ? `${stageLabel(entry.fromStatus)} → ${stageLabel(entry.toStatus)}`
+                          : stageLabel(entry.toStatus)}
+                      </p>
+                      <p className="text-xs mt-0.5" style={{ color: 'var(--color-subtle)' }}>
+                        {new Date(entry.createdAt).toLocaleString()} · {changedByLabel(entry.changedBy)}
+                      </p>
+                      {entry.note ? (
+                        <p className="mt-1 text-sm" style={{ color: 'var(--color-muted)' }}>
+                          {entry.note}
+                        </p>
+                      ) : null}
+                    </li>
+                  ))}
+              </ol>
+            )}
           </div>
 
           <div

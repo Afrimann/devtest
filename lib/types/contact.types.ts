@@ -30,6 +30,25 @@ export const STATUS_TO_STAGE: Record<ContactStatus, ContactStage> = {
   5: 'Joined Church',
 }
 
+export type ContactUserBrief = {
+  id: string
+  username: string | null
+  email: string
+  image: string | null
+}
+
+/** Lifecycle status change row — included on get-by-id contact responses. */
+export type ContactStatusHistory = {
+  id: string
+  contactId: string
+  fromStatus: ContactStatus | null
+  toStatus: ContactStatus
+  changedByUserId: string
+  note: string | null
+  createdAt: string
+  changedBy: ContactUserBrief
+}
+
 // Raw contact shape as returned by the API (assignedMemberId + numeric
 // status — no display name, no stage string). Repositories deal in this;
 // hooks resolve it into the enriched `Contact` shape components consume.
@@ -55,6 +74,7 @@ export interface ContactDto {
   inviteId?: string | null
   lastActivityAt?: string
   statusEnteredAt?: string
+  statusHistory?: ContactStatusHistory[]
   createdAt: string
   updatedAt: string
 }
@@ -81,6 +101,7 @@ export interface Contact {
   event?: Event | null
   lastActivityAt?: string
   statusEnteredAt?: string
+  statusHistory?: ContactStatusHistory[]
   createdAt: string
   updatedAt: string
 }

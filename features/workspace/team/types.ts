@@ -1,4 +1,4 @@
-import { Shield, UserCheck, Users, Calendar, Settings, HeartHandshake, type LucideIcon } from "lucide-react";
+import { Shield, UserCheck, Users, Calendar, Settings, HeartHandshake, ClipboardCheck, type LucideIcon } from "lucide-react";
 import { ApiPermission } from "@/lib/types/team.types";
 
 export interface PermissionDef {
@@ -25,9 +25,10 @@ const CATEGORY_META: Record<string, { label: string; icon: LucideIcon; color: st
   CONTACT: { label: "Contacts", icon: Users, color: "#2E9E52", bg: "#e8f5ee" },
   CARE: { label: "Care Cadences", icon: HeartHandshake, color: "#0f766e", bg: "#f0fdfa" },
   EVENT: { label: "Events", icon: Calendar, color: "#b45309", bg: "#fffbeb" },
+  TASK: { label: "Tasks", icon: ClipboardCheck, color: "#0369a1", bg: "#f0f9ff" },
 };
 
-const CATEGORY_ORDER = ["WORKSPACE", "MEMBER", "CONTACT", "CARE", "EVENT"];
+const CATEGORY_ORDER = ["WORKSPACE", "MEMBER", "CONTACT", "CARE", "EVENT", "TASK"];
 
 const PERMISSION_COPY: Record<string, { label: string; description: string }> = {
   WORKSPACE_READ: { label: "View workspace", description: "See workspace details and settings" },
@@ -49,6 +50,10 @@ const PERMISSION_COPY: Record<string, { label: string; description: string }> = 
   EVENT_UPDATE: { label: "Edit events", description: "Update event details and scheduling" },
   EVENT_DELETE: { label: "Delete events", description: "Permanently remove events from the workspace" },
   EVENT_OVERRIDE: { label: "Override events", description: "Change event details outside the normal flow" },
+  TASK_READ: { label: "View tasks", description: "See follow-up tasks in the workspace" },
+  TASK_CREATE: { label: "Create tasks", description: "Add new call, visit, message, and prayer tasks" },
+  TASK_UPDATE: { label: "Edit tasks", description: "Update task details, assignees, and status" },
+  TASK_DELETE: { label: "Delete tasks", description: "Permanently remove tasks" },
 };
 
 function titleCaseWord(word: string): string {
@@ -114,6 +119,9 @@ export function buildPresets(
     "CONTACT_CREATE",
     "CONTACT_UPDATE",
     "CARE_CADENCE_READ",
+    "TASK_READ",
+    "TASK_CREATE",
+    "TASK_UPDATE",
   ];
 
   return [

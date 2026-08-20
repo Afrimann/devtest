@@ -4,8 +4,24 @@ import * as React from "react"
 import * as SelectPrimitive from "@radix-ui/react-select"
 import { Check, ChevronDown, ChevronUp } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { markSelectClosed, markSelectOpen } from "@/lib/utils/radix-select-open"
 
-const Select = SelectPrimitive.Root
+function Select({
+  onOpenChange,
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.Root>) {
+  return (
+    <SelectPrimitive.Root
+      {...props}
+      onOpenChange={(open) => {
+        if (open) markSelectOpen()
+        else markSelectClosed()
+        onOpenChange?.(open)
+      }}
+    />
+  )
+}
+
 const SelectGroup = SelectPrimitive.Group
 const SelectValue = SelectPrimitive.Value
 
@@ -65,12 +81,13 @@ SelectScrollDownButton.displayName = SelectPrimitive.ScrollDownButton.displayNam
 const SelectContent = React.forwardRef<
   React.ComponentRef<typeof SelectPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
->(({ className, children, position = "popper", ...props }, ref) => (
+>(({ className, children, position = "popper", onCloseAutoFocus, ...props }, ref) => (
   <SelectPrimitive.Portal>
     <SelectPrimitive.Content
       ref={ref}
       className={cn(
-        "relative z-50 max-h-96 min-w-32 overflow-hidden rounded-xl border border-border bg-white shadow-lg",
+        // Above dialog (z-50) so the menu and its dismiss layer sit over the modal.
+        "relative z-[100] max-h-96 min-w-32 overflow-hidden rounded-xl border border-border bg-white shadow-lg",
         "data-[state=open]:animate-in data-[state=closed]:animate-out",
         "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
         "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
@@ -80,6 +97,11 @@ const SelectContent = React.forwardRef<
         className,
       )}
       position={position}
+      onCloseAutoFocus={(e) => {
+        // Keep focus from jumping in a way that dismisses a parent Dialog.
+        e.preventDefault()
+        onCloseAutoFocus?.(e)
+      }}
       {...props}
     >
       <SelectScrollUpButton />

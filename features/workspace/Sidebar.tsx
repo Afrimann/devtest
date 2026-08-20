@@ -24,6 +24,7 @@ import {
   Plus,
   PanelLeft,
   HeartHandshake,
+  ClipboardCheck,
 } from 'lucide-react'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { useUserStore } from '@/lib/stores/user.store'
@@ -49,6 +50,7 @@ function buildNavSections(workspaceId: string): NavSection[] {
       items: [
         { label: 'Dashboard', icon: LayoutDashboard, href: `${base}/dashboard` },
         { label: 'Contacts', icon: Users, href: `${base}/contacts` },
+        { label: 'Tasks', icon: ClipboardCheck, href: `${base}/tasks` },
         { label: 'Pipeline', icon: GitBranch, href: `${base}/pipeline` },
         { label: 'Events', icon: Calendar, href: `${base}/events` },
         { label: 'Prayer Board', icon: Heart, href: `${base}/prayer-board` },

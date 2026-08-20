@@ -4,6 +4,7 @@ import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { X } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { isSelectOpen } from "@/lib/utils/radix-select-open"
 
 const Dialog = DialogPrimitive.Root
 const DialogTrigger = DialogPrimitive.Trigger
@@ -30,7 +31,7 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 const DialogContent = React.forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+>(({ className, children, onPointerDownOutside, onInteractOutside, onFocusOutside, ...props }, ref) => (
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content
@@ -44,6 +45,19 @@ const DialogContent = React.forwardRef<
         "data-[state=closed]:opacity-0 data-[state=closed]:scale-95",
         className,
       )}
+      onPointerDownOutside={(e) => {
+        // Select portals outside DialogContent; dismissing it must not close the modal.
+        if (isSelectOpen()) e.preventDefault()
+        onPointerDownOutside?.(e)
+      }}
+      onInteractOutside={(e) => {
+        if (isSelectOpen()) e.preventDefault()
+        onInteractOutside?.(e)
+      }}
+      onFocusOutside={(e) => {
+        if (isSelectOpen()) e.preventDefault()
+        onFocusOutside?.(e)
+      }}
       {...props}
     >
       {children}
