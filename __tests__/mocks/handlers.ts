@@ -15,13 +15,61 @@ const BASE = "";
 
 export const handlers = [
   // ── Auth ────────────────────────────────────────────────────────────────
-  http.post(`${BASE}/api/auth/login`, () =>
+  http.post(`${BASE}/api/auth/signin`, () =>
     HttpResponse.json({ success: true, data: OWNER_USER, token: "test-token-abc" }),
   ),
 
+  http.post(`${BASE}/api/auth/2fa/verify`, async ({ request }) => {
+    const body = (await request.json()) as { mfaToken?: string; code?: string };
+    if (!body.mfaToken || !body.code) {
+      return HttpResponse.json(
+        { code: "VALIDATION_ERROR", message: "mfaToken and code are required" },
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json({ success: true, data: OWNER_USER, token: "test-token-abc" });
+  }),
+
+  http.get(`${BASE}/api/auth/2fa/status`, () =>
+    HttpResponse.json({ data: { enabled: false } }),
+  ),
+
+  http.post(`${BASE}/api/auth/2fa/setup`, () =>
+    HttpResponse.json({
+      success: true,
+      data: {
+        secret: 'JBSWY3DPEHPK3PXP',
+        otpauthUrl: 'otpauth://totp/HarvestTrack:pastor@church.org?secret=JBSWY3DPEHPK3PXP&issuer=HarvestTrack',
+        qrCodeDataUrl: 'data:image/png;base64,iVBORw0KGgo=',
+      },
+    }),
+  ),
+
+  http.post(`${BASE}/api/auth/2fa/confirm`, async ({ request }) => {
+    const body = (await request.json()) as { code?: string };
+    if (!body.code) {
+      return HttpResponse.json(
+        { code: "VALIDATION_ERROR", message: "code is required" },
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json({ success: true, message: "Two-factor authentication enabled" });
+  }),
+
+  http.post(`${BASE}/api/auth/2fa/disable`, async ({ request }) => {
+    const body = (await request.json()) as { password?: string; code?: string };
+    if (!body.password || !body.code) {
+      return HttpResponse.json(
+        { code: "VALIDATION_ERROR", message: "password and code are required" },
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json({ success: true, message: "Two-factor authentication disabled" });
+  }),
+
   http.get(`${BASE}/api/auth/me`, () => HttpResponse.json({ data: OWNER_USER })),
 
-  http.post(`${BASE}/api/auth/logout`, () =>
+  http.post(`${BASE}/api/auth/signout`, () =>
     HttpResponse.json({ success: true, message: "Logged out" }),
   ),
 

@@ -57,10 +57,73 @@ export type LoginRequest = {
   password: string;
 };
 
-export type LoginResponse = {
-  success: boolean;
+/** Full sign-in — session cookie is set; `data` is the authenticated user. */
+export type LoginSuccessResponse = {
+  success: true;
   data: User;
-  token: string;
+  token?: string;
+};
+
+/**
+ * Credentials accepted but 2FA is required before a session is issued.
+ * No `data` / session cookie yet — client must POST `/api/auth/2fa/verify`.
+ */
+export type LoginMfaRequiredResponse = {
+  success: true;
+  mfaRequired: true;
+  mfaToken: string;
+  code: "MFA_REQUIRED";
+  message: string;
+};
+
+export type LoginResponse = LoginSuccessResponse | LoginMfaRequiredResponse;
+
+export function isLoginMfaRequired(
+  response: LoginResponse,
+): response is LoginMfaRequiredResponse {
+  return "mfaRequired" in response && response.mfaRequired === true;
+}
+
+export type VerifyMfaRequest = {
+  mfaToken: string;
+  /** Authenticator code, e.g. `"787 890"`. */
+  code: string;
+};
+
+export type VerifyMfaResponse = LoginSuccessResponse;
+
+export type TwoFactorStatusResponse = {
+  data: {
+    enabled: boolean;
+  };
+};
+
+export type Setup2FAResponse = {
+  success: true;
+  data: {
+    secret: string;
+    otpauthUrl: string;
+    qrCodeDataUrl: string;
+  };
+};
+
+export type Confirm2FARequest = {
+  code: string;
+};
+
+export type Confirm2FAResponse = {
+  success: boolean;
+  message?: string;
+};
+
+export type Disable2FARequest = {
+  password: string;
+  code: string;
+};
+
+export type Disable2FAResponse = {
+  success: boolean;
+  message?: string;
 };
 
 export type UserDetailsRequest = Partial<{

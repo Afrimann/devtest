@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import type { QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { authRepository } from "@/lib/repositories/auth.repository";
 import { teamRepository } from "@/lib/repositories/team.repository";
@@ -11,7 +12,8 @@ import { useAuthStore } from "@/lib/stores/auth.store";
 import { useUserStore } from "@/lib/stores/user.store";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 import { resolveWorkspaces } from "@/lib/hooks/useWorkspace";
-import type { UserDetailsRequest } from "@/lib/types/auth.types";
+import type { LoginSuccessResponse, UserDetailsRequest } from "@/lib/types/auth.types";
+import { isLoginMfaRequired } from "@/lib/types/auth.types";
 import { getErrorMessage } from "@/lib/utils/errors";
 import { resetClientState } from "@/lib/utils/reset-client-state";
 
@@ -41,6 +43,29 @@ async function consumePendingInvite(): Promise<string | null> {
   }
 }
 
+/** Shared post-auth path after password login or MFA verify (session is live). */
+async function completeLogin(
+  response: LoginSuccessResponse,
+  queryClient: QueryClient,
+  router: ReturnType<typeof useRouter>,
+) {
+  resetClientState(queryClient);
+  useUserStore.getState().setUser(response.data);
+  const wsId = await consumePendingInvite();
+  if (wsId) {
+    document.cookie = "onboarding_done=1; path=/; max-age=31536000; SameSite=Lax";
+    toast.success("You've joined the workspace!");
+    router.push(`/${wsId}/dashboard`);
+    return;
+  }
+  const emptyFallback = response.data.username ? "/auth/workspace" : "/auth/details";
+  try {
+    await resolveWorkspaces(router, emptyFallback);
+  } catch {
+    toast.error("Could not load your workspaces. Please try again.");
+  }
+}
+
 export function useSignup() {
   const { setPendingEmail } = useAuthStore();
   const router = useRouter();
@@ -65,29 +90,50 @@ export function useSignup() {
 export function useLogin() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const setMfaToken = useAuthStore((s) => s.setMfaToken);
 
   return useMutation({
     mutationFn: authRepository.login,
     onSuccess: async (response) => {
-      resetClientState(queryClient);
-      useUserStore.getState().setUser(response.data);
-      const wsId = await consumePendingInvite();
-      if (wsId) {
-        document.cookie = "onboarding_done=1; path=/; max-age=31536000; SameSite=Lax";
-        toast.success("You've joined the workspace!");
-        router.push(`/${wsId}/dashboard`);
+      if (isLoginMfaRequired(response)) {
+        setMfaToken(response.mfaToken);
+        router.push("/auth/2fa");
         return;
       }
-      const emptyFallback = response.data.username ? "/auth/workspace" : "/auth/details";
-      try {
-        await resolveWorkspaces(router, emptyFallback);
-      } catch {
-        toast.error("Could not load your workspaces. Please try again.");
+      if (!("data" in response) || !response.data) {
+        toast.error("Login failed. Check your credentials.");
+        return;
       }
+      await completeLogin(response, queryClient, router);
     },
     onError: (error) => {
       toast.error(
         getErrorMessage(error, "Login failed. Check your credentials."),
+      );
+    },
+  });
+}
+
+export function useVerifyMfa() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const setMfaToken = useAuthStore((s) => s.setMfaToken);
+
+  return useMutation({
+    mutationFn: authRepository.verifyMfa,
+    onSuccess: async (response) => {
+      // Only clear the challenge token after a real session is issued —
+      // otherwise a soft error body would bounce the user back to login.
+      if (!response?.data) {
+        toast.error("Invalid or expired code. Please try again.");
+        return;
+      }
+      setMfaToken(null);
+      await completeLogin(response, queryClient, router);
+    },
+    onError: (error) => {
+      toast.error(
+        getErrorMessage(error, "Invalid or expired code. Please try again."),
       );
     },
   });
