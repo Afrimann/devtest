@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { Loader2, ShieldCheck, ShieldOff, Monitor, X, Copy } from 'lucide-react'
+import { Loader2, ShieldCheck, ShieldOff, Monitor } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import {
   Dialog,
@@ -13,16 +13,17 @@ import {
   DialogDescription,
   DialogCloseButton,
 } from '@/components/ui/dialog'
-import { useUserStore } from '@/lib/stores/user.store'
 import {
   useChangePassword,
   useSetup2FA,
-  useVerify2FA,
+  useConfirm2FA,
   useDisable2FA,
+  use2FAStatus,
   useSessions,
   useRevokeSession,
 } from '@/lib/hooks/useSettings'
 import { timeAgo } from '@/lib/utils'
+import type { Setup2FAResponse } from '@/lib/types/auth.types'
 
 function PasswordForm() {
   const changePassword = useChangePassword()
@@ -80,45 +81,74 @@ function PasswordForm() {
 }
 
 function TwoFactorCard() {
-  const user = useUserStore((state) => state.user)
+  const { data: statusData, isLoading: statusLoading } = use2FAStatus()
   const setup2FA = useSetup2FA()
-  const verify2FA = useVerify2FA()
+  const confirm2FA = useConfirm2FA()
   const disable2FA = useDisable2FA()
-  const [setupData, setSetupData] = useState<{ qrCodeUrl: string; secret: string } | null>(null)
+  const [setupData, setSetupData] = useState<Setup2FAResponse['data'] | null>(null)
   const [code, setCode] = useState('')
-  const [backupCodes, setBackupCodes] = useState<string[] | null>(null)
+  const [showSetupModal, setShowSetupModal] = useState(false)
   const [showDisableConfirm, setShowDisableConfirm] = useState(false)
-  const enabled = !!user?.twoFactorEnabled
+  const [disablePassword, setDisablePassword] = useState('')
+  const [disableCode, setDisableCode] = useState('')
+  const enabled = !!statusData?.data.enabled
+
+  function resetSetup() {
+    setSetupData(null)
+    setCode('')
+  }
+
+  function resetDisable() {
+    setDisablePassword('')
+    setDisableCode('')
+  }
 
   function handleStart() {
+    resetSetup()
+    setShowSetupModal(true)
     setup2FA.mutate(undefined, {
       onSuccess: (response) => setSetupData(response.data),
+      onError: () => setShowSetupModal(false),
     })
   }
 
-  function handleVerify(e: React.FormEvent<HTMLFormElement>) {
+  function handleSetupOpenChange(open: boolean) {
+    if (!open && confirm2FA.isPending) return
+    setShowSetupModal(open)
+    if (!open) resetSetup()
+  }
+
+  function handleDisableOpenChange(open: boolean) {
+    if (!open && disable2FA.isPending) return
+    setShowDisableConfirm(open)
+    if (!open) resetDisable()
+  }
+
+  function handleConfirm(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    verify2FA.mutate(
+    confirm2FA.mutate(
       { code },
       {
-        onSuccess: (response) => {
-          setBackupCodes(response.data.backupCodes)
-          setSetupData(null)
-          setCode('')
+        onSuccess: () => {
+          setShowSetupModal(false)
+          resetSetup()
         },
       },
     )
   }
 
-  function handleDisable() {
-    disable2FA.mutate(undefined, {
-      onSuccess: () => setShowDisableConfirm(false),
-    })
-  }
-
-  function copyBackupCodes() {
-    if (!backupCodes) return
-    navigator.clipboard.writeText(backupCodes.join('\n')).then(() => toast.success('Backup codes copied.'))
+  function handleDisable(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (!disablePassword || disableCode.replace(/\D/g, '').length !== 6) return
+    disable2FA.mutate(
+      { password: disablePassword, code: disableCode.replace(/\D/g, '') },
+      {
+        onSuccess: () => {
+          setShowDisableConfirm(false)
+          resetDisable()
+        },
+      },
+    )
   }
 
   return (
@@ -129,86 +159,171 @@ function TwoFactorCard() {
           <div>
             <p className="text-sm font-semibold text-heading">Two-factor authentication</p>
             <p className="text-sm text-muted-foreground">
-              {enabled ? 'Enabled — your account requires a code at sign-in.' : 'Add an extra layer of security to your account.'}
+              {enabled
+                ? 'Enabled — your account requires a code at sign-in.'
+                : 'Add an extra layer of security to your account.'}
             </p>
           </div>
         </div>
-        {enabled ? (
-          <button
-            onClick={() => setShowDisableConfirm(true)}
-            className="shrink-0 rounded-xl px-4 py-2 text-sm font-semibold text-destructive border border-destructive/30 bg-destructive/5 hover:bg-destructive/10 transition-colors duration-150"
-          >
-            Disable
-          </button>
-        ) : (
-          !setupData && (
+        {statusLoading ? (
+          <div className="h-9 w-24 rounded-xl bg-surface-hover animate-pulse shrink-0" />
+        ) : enabled ? (
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold bg-success-muted text-primary">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
+              Enabled
+            </span>
             <button
-              onClick={handleStart}
-              disabled={setup2FA.isPending}
-              className="shrink-0 rounded-xl px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary-dark transition-colors duration-150 disabled:opacity-50"
+              onClick={() => {
+                resetDisable()
+                setShowDisableConfirm(true)
+              }}
+              className="rounded-xl px-4 py-2 text-sm font-semibold text-destructive border border-destructive/30 bg-destructive/5 hover:bg-destructive/10 transition-colors duration-150"
             >
-              {setup2FA.isPending ? 'Starting…' : 'Enable 2FA'}
+              Disable
             </button>
-          )
+          </div>
+        ) : (
+          <button
+            onClick={handleStart}
+            disabled={setup2FA.isPending}
+            className="shrink-0 rounded-xl px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary-dark transition-colors duration-150 disabled:opacity-50"
+          >
+            {setup2FA.isPending ? 'Starting…' : 'Enable 2FA'}
+          </button>
         )}
       </div>
 
-      {setupData && (
-        <form onSubmit={handleVerify} className="flex flex-col sm:flex-row items-start gap-5 border-t border-border-subtle pt-4">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={setupData.qrCodeUrl} alt="2FA setup QR code" width={140} height={140} className="h-35 w-35 rounded-xl border border-border shrink-0" />
-          <div className="flex flex-col gap-3 flex-1 min-w-0">
-            <p className="text-sm text-body">Scan this QR code with your authenticator app, then enter the 6-digit code it generates.</p>
-            <p className="text-sm text-subtle break-all">Secret: {setupData.secret}</p>
-            <div className="flex items-center gap-2">
-              <Input
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                placeholder="123456"
-                maxLength={6}
-                className="max-w-35"
-                required
-              />
-              <button
-                type="submit"
-                disabled={verify2FA.isPending || code.length !== 6}
-                className="rounded-xl px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary-dark transition-colors duration-150 disabled:opacity-50"
-              >
-                {verify2FA.isPending ? 'Verifying…' : 'Verify'}
-              </button>
+      <Dialog open={showSetupModal} onOpenChange={handleSetupOpenChange}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Enable two-factor authentication</DialogTitle>
+            <DialogCloseButton />
+          </DialogHeader>
+          <div className="px-6 py-4 flex flex-col gap-4">
+            {setup2FA.isPending || !setupData ? (
+              <div className="flex flex-col items-center gap-3 py-6">
+                <Loader2 size={22} className="animate-spin text-primary" />
+                <p className="text-sm text-muted-foreground">Preparing your authenticator setup…</p>
+              </div>
+            ) : (
+              <form id="confirm-2fa-form" onSubmit={handleConfirm} className="flex flex-col gap-4">
+                <DialogDescription>
+                  Scan this QR code with your authenticator app, then enter the 6-digit code it generates.
+                </DialogDescription>
+                <div className="flex flex-col items-center gap-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={setupData.qrCodeDataUrl}
+                    alt="2FA setup QR code"
+                    width={180}
+                    height={180}
+                    className="h-45 w-45 rounded-xl border border-border"
+                  />
+                  <p className="text-sm text-subtle break-all text-center max-w-full">
+                    Secret: {setupData.secret}
+                  </p>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="setup-2fa-code" className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                    Authentication code
+                  </label>
+                  <Input
+                    id="setup-2fa-code"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="123456"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    required
+                    autoFocus
+                  />
+                </div>
+              </form>
+            )}
+          </div>
+          {setupData && !setup2FA.isPending && (
+            <DialogFooter>
               <button
                 type="button"
-                onClick={() => setSetupData(null)}
-                className="rounded-xl px-4 py-2 text-sm font-semibold text-body border border-border hover:bg-surface-hover transition-colors duration-150"
+                onClick={() => handleSetupOpenChange(false)}
+                disabled={confirm2FA.isPending}
+                className="rounded-xl px-4 py-2.5 text-sm font-semibold border border-border bg-surface text-body hover:bg-surface-hover transition-colors duration-150 disabled:opacity-50"
               >
                 Cancel
               </button>
-            </div>
-          </div>
-        </form>
-      )}
+              <button
+                type="submit"
+                form="confirm-2fa-form"
+                disabled={confirm2FA.isPending || code.length !== 6}
+                className="rounded-xl px-4 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-primary-dark transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              >
+                {confirm2FA.isPending && <Loader2 size={14} className="animate-spin" />}
+                {confirm2FA.isPending ? 'Confirming…' : 'Confirm'}
+              </button>
+            </DialogFooter>
+          )}
+        </DialogContent>
+      </Dialog>
 
-      <Dialog open={showDisableConfirm} onOpenChange={setShowDisableConfirm}>
+      <Dialog open={showDisableConfirm} onOpenChange={handleDisableOpenChange}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle>Disable 2FA</DialogTitle>
             <DialogCloseButton />
           </DialogHeader>
-          <div className="px-6 py-4">
+          <form id="disable-2fa-form" onSubmit={handleDisable} className="px-6 py-4 flex flex-col gap-4">
             <DialogDescription>
-              Disable two-factor authentication? Your account will be less secure.
+              Enter your password and a current authenticator code to disable two-factor authentication.
             </DialogDescription>
-          </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="disable-2fa-password" className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                Password
+              </label>
+              <Input
+                id="disable-2fa-password"
+                type="password"
+                autoComplete="current-password"
+                value={disablePassword}
+                onChange={(e) => setDisablePassword(e.target.value)}
+                required
+                autoFocus
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="disable-2fa-code" className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                Authentication code
+              </label>
+              <Input
+                id="disable-2fa-code"
+                value={disableCode}
+                onChange={(e) => setDisableCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                placeholder="123456"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                required
+              />
+            </div>
+          </form>
           <DialogFooter>
             <button
-              onClick={() => setShowDisableConfirm(false)}
-              className="rounded-xl px-4 py-2.5 text-sm font-semibold border border-border bg-surface text-body hover:bg-surface-hover transition-colors duration-150"
+              type="button"
+              onClick={() => handleDisableOpenChange(false)}
+              disabled={disable2FA.isPending}
+              className="rounded-xl px-4 py-2.5 text-sm font-semibold border border-border bg-surface text-body hover:bg-surface-hover transition-colors duration-150 disabled:opacity-50"
             >
               Cancel
             </button>
             <button
-              onClick={handleDisable}
-              disabled={disable2FA.isPending}
+              type="submit"
+              form="disable-2fa-form"
+              disabled={
+                disable2FA.isPending ||
+                !disablePassword ||
+                disableCode.replace(/\D/g, '').length !== 6
+              }
               className="rounded-xl px-4 py-2.5 text-sm font-semibold text-white bg-destructive hover:opacity-90 transition-opacity duration-150 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               {disable2FA.isPending && <Loader2 size={14} className="animate-spin" />}
@@ -217,29 +332,6 @@ function TwoFactorCard() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
-      {backupCodes && (
-        <div className="border-t border-border-subtle pt-4 flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-semibold text-heading">Backup codes</p>
-            <button onClick={() => setBackupCodes(null)} className="text-subtle hover:text-body" aria-label="Dismiss">
-              <X size={16} />
-            </button>
-          </div>
-          <p className="text-sm text-muted-foreground">Store these somewhere safe. Each code can be used once if you lose access to your authenticator.</p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-sm">
-            {backupCodes.map((c) => (
-              <div key={c} className="rounded-lg bg-surface-muted px-3 py-1.5 text-center">{c}</div>
-            ))}
-          </div>
-          <button
-            onClick={copyBackupCodes}
-            className="self-start flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark"
-          >
-            <Copy size={12} /> Copy all
-          </button>
-        </div>
-      )}
     </div>
   )
 }

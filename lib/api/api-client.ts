@@ -16,6 +16,19 @@ interface RequestOptions {
   authenticated?: boolean;
 }
 
+/** 401s that mean bad input / challenge failure — not an expired session. */
+const CREDENTIAL_401_CODES = new Set([
+  "MFA_REQUIRED",
+  "INVALID_CODE",
+  "INVALID_OTP",
+  "INVALID_2FA_CODE",
+  "INVALID_TOTP",
+  "INVALID_TOKEN",
+  "VALIDATION_ERROR",
+  "AUTH_INVALID_CREDENTIALS",
+  "BAD_CREDENTIALS",
+]);
+
 function handleExpiredSession() {
   if (typeof window === "undefined") return;
 
@@ -38,7 +51,6 @@ export async function apiRequest<T>(endpoint: string, options: RequestOptions = 
     headers["Content-Type"] = "application/json";
   }
 
-
   // Relative path so this stays same-origin and goes through the rewrite in next.config.ts, not a direct cross-origin fetch.
   const response = await fetch(endpoint, {
     method,
@@ -47,29 +59,47 @@ export async function apiRequest<T>(endpoint: string, options: RequestOptions = 
     body: isFormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
   });
 
-  if (!response.ok) {
-    let message = `Request failed with status ${response.status}`;
-    let error: string | undefined;
-    let code: string | undefined;
-    try {
-      const errorBody = await response.json();
-      message = errorBody.message ?? message;
-      error = errorBody.error;
-      code = errorBody.code;
-    } catch {
-      // keep default message
+  if (response.status === 204) {
+    if (!response.ok) {
+      throw new HttpError(`Request failed with status ${response.status}`, response.status);
     }
+    return undefined as T;
+  }
 
-    if (response.status === 401 && authenticated) {
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch {
+    payload = undefined;
+  }
+
+  const bodyObj =
+    payload && typeof payload === "object" ? (payload as Record<string, unknown>) : undefined;
+  const message =
+    (typeof bodyObj?.message === "string" && bodyObj.message) ||
+    `Request failed with status ${response.status}`;
+  const error = typeof bodyObj?.error === "string" ? bodyObj.error : undefined;
+  const code = typeof bodyObj?.code === "string" ? bodyObj.code : undefined;
+
+  if (!response.ok) {
+    // Wrong 2FA codes often come back as 401 — that is not session expiry.
+    const skipSessionExpiry =
+      endpoint.includes("/api/auth/2fa/confirm") ||
+      endpoint.includes("/api/auth/2fa/verify") ||
+      endpoint.includes("/api/auth/2fa/disable") ||
+      (code != null && CREDENTIAL_401_CODES.has(code));
+
+    if (response.status === 401 && authenticated && !skipSessionExpiry) {
       handleExpiredSession();
     }
 
     throw new HttpError(message, response.status, error, code);
   }
 
-  if (response.status === 204) {
-    return undefined as T;
+  // Some auth endpoints return HTTP 200 with `{ success: false }` for invalid OTP/codes.
+  if (bodyObj && bodyObj.success === false) {
+    throw new HttpError(message, response.status, error, code);
   }
 
-  return response.json() as Promise<T>;
+  return payload as T;
 }

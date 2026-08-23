@@ -4,9 +4,6 @@ import type {
   ProfileResponse,
   UpdateProfileRequest,
   ChangePasswordRequest,
-  Setup2FAResponse,
-  Verify2FARequest,
-  Verify2FAResponse,
   SessionsResponse,
   RegenerateQrResponse,
 } from '../types/settings.types'
@@ -45,25 +42,6 @@ export const settingsRepository = {
     apiRequest<ProfileResponse>('/api/settings/notifications', {
       method: 'PATCH',
       body: { preferences },
-      authenticated: true,
-    }),
-
-  setup2FA: () =>
-    apiRequest<Setup2FAResponse>('/api/settings/2fa/setup', {
-      method: 'POST',
-      authenticated: true,
-    }),
-
-  verify2FA: (data: Verify2FARequest) =>
-    apiRequest<Verify2FAResponse>('/api/settings/2fa/verify', {
-      method: 'POST',
-      body: data,
-      authenticated: true,
-    }),
-
-  disable2FA: () =>
-    apiRequest<MessageResponse>('/api/settings/2fa', {
-      method: 'DELETE',
       authenticated: true,
     }),
 
