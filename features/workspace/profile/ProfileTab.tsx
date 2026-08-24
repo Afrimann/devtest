@@ -1,12 +1,11 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { Loader2, Camera, Download, RefreshCw } from 'lucide-react'
+import { Loader2, Camera } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { useUserStore } from '@/lib/stores/user.store'
-import { useUpdateProfile, useRegenerateQr } from '@/lib/hooks/useSettings'
-import { downloadRemoteImage } from '@/lib/download-image'
+import { useUpdateProfile } from '@/lib/hooks/useSettings'
 import { initials } from '@/lib/utils'
 import { toast } from 'sonner'
 
@@ -15,13 +14,11 @@ const MAX_PHOTO_BYTES = 5 * 1024 * 1024
 export default function ProfileTab() {
   const user = useUserStore((state) => state.user)
   const updateProfile = useUpdateProfile()
-  const regenerateQr = useRegenerateQr()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [photoPreview, setPhotoPreview] = useState<string | null>(null)
   const [photoFile, setPhotoFile] = useState<File | null>(null)
   const [fullName, setFullName] = useState(user?.fullName ?? user?.username ?? '')
   const [phoneNumber, setPhoneNumber] = useState(user?.phoneNumber ?? '')
-  const [downloading, setDownloading] = useState(false)
 
   const displayName = user?.fullName ?? user?.username ?? 'User'
   const [firstWord, ...restWords] = displayName.split(' ')
@@ -46,18 +43,6 @@ export default function ProfileTab() {
       phoneNumber: phoneNumber.trim(),
       photo: photoFile ?? undefined,
     })
-  }
-
-  async function handleDownloadQr() {
-    if (!user?.qrCodeUrl) return
-    setDownloading(true)
-    try {
-      await downloadRemoteImage(user.qrCodeUrl, 'harvesttrack-my-qr.png')
-    } catch {
-      toast.error('Could not download QR code. Please try again.')
-    } finally {
-      setDownloading(false)
-    }
   }
 
   return (
@@ -117,42 +102,6 @@ export default function ProfileTab() {
           </button>
         </div>
       </form>
-
-      <div className="rounded-2xl border border-border-card p-5 flex flex-col items-center gap-3">
-        <p className="text-sm font-bold uppercase tracking-widest text-subtle self-start">
-          My QR code
-        </p>
-        {user?.qrCodeUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={user.qrCodeUrl} alt="Personal QR code" width={180} height={180} className="h-45 w-45 rounded-xl border border-border" />
-        ) : (
-          <div className="h-45 w-45 rounded-xl border border-dashed border-border flex items-center justify-center text-sm text-subtle text-center px-4">
-            No QR code yet. Generate one below.
-          </div>
-        )}
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => regenerateQr.mutate()}
-            disabled={regenerateQr.isPending}
-            className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-body border border-border bg-surface hover:bg-surface-hover transition-colors duration-150 disabled:opacity-50"
-          >
-            <RefreshCw size={14} className={regenerateQr.isPending ? 'animate-spin' : undefined} />
-            {regenerateQr.isPending ? 'Generating…' : user?.qrCodeUrl ? 'Regenerate' : 'Generate QR code'}
-          </button>
-          {user?.qrCodeUrl && (
-            <button
-              type="button"
-              onClick={handleDownloadQr}
-              disabled={downloading}
-              className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-body border border-border bg-surface hover:bg-surface-hover transition-colors duration-150 disabled:opacity-50"
-            >
-              <Download size={14} />
-              {downloading ? 'Downloading…' : 'Download'}
-            </button>
-          )}
-        </div>
-      </div>
     </div>
   )
 }

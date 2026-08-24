@@ -23,7 +23,6 @@ export const WORKSPACE_PAGE_TITLES: Record<string, string> = {
   'pipeline-analytics': 'Pipeline Analytics',
   'team-analytics': 'Team Analytics',
   pipeline: 'Pipeline',
-  'prayer-board': 'Prayer Board',
   billing: 'Billing',
   profile: 'Profile & settings',
   help: 'Help & Support',

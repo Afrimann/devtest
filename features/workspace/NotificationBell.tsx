@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Bell } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   useNotifications,
   useMarkNotificationRead,
@@ -12,9 +13,10 @@ import {
 import { ErrorState } from '@/components/ui/error-state'
 import { timeAgo, cn } from '@/lib/utils'
 
+type NotificationTab = 'all' | 'unread'
+
 interface NotificationBellProps {
   className?: string
-  /** Larger filled icon style used on the mobile workspace header */
   variant?: 'default' | 'mobile'
 }
 
@@ -52,7 +54,23 @@ export default function NotificationBell({
   const markAllAsRead = useMarkAllNotificationsRead()
 
   const [open, setOpen] = useState(false)
+  const [tab, setTab] = useState<NotificationTab>('all')
   const [sentinel, setSentinel] = useState<HTMLDivElement | null>(null)
+
+  // Filtered from the pages already loaded rather than refetching with a
+  // server-side `unreadOnly`: this keeps the single shared query (and its
+  // optimistic mark-as-read updates) intact, and rows disappear from Unread
+  // the instant they're read.
+  const visible = useMemo(
+    () => (tab === 'unread' ? notifications.filter((n) => n.readAt == null) : notifications),
+    [tab, notifications],
+  )
+
+  // On Unread, an early page can legitimately contain no unread rows while
+  // more exist further back. Keep paging instead of claiming "all caught up".
+  const mayHaveMoreUnread =
+    tab === 'unread' && hasNextPage === true && unreadCount > visible.length
+
   useEffect(() => {
     if (!sentinel || !hasNextPage || isFetchingNextPage) return
 
@@ -112,25 +130,40 @@ export default function NotificationBell({
         align="end"
         className="w-[min(100vw-2rem,22rem)] p-0 overflow-hidden"
       >
-        <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-border-subtle">
-          <div>
-            <p className="text-sm font-semibold text-heading">Notifications</p>
+        <div className="flex flex-col gap-2.5 px-4 py-3 border-b border-border-subtle">
+          <p className="text-sm font-semibold text-heading">Notifications</p>
+
+          <div className="flex items-center justify-between gap-3">
+            <Tabs value={tab} onValueChange={(v) => setTab(v as NotificationTab)}>
+              {/* The default TabsList fill (#f9fafb) is near-invisible on the
+                  popover's white surface, so this instance needs a border and
+                  a deeper track for the white active pill to read against. */}
+              <TabsList className="border border-border bg-surface-hover p-0.5">
+                <TabsTrigger value="all" className="px-2.5 py-1">
+                  All
+                </TabsTrigger>
+                <TabsTrigger value="unread" className="gap-1.5 px-2.5 py-1">
+                  Unread
+                  {unreadCount > 0 && (
+                    <span className="rounded-full bg-primary px-1.5 text-sm font-semibold leading-tight text-white">
+                      {unreadCount > 9 ? '9+' : unreadCount}
+                    </span>
+                  )}
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+
             {unreadCount > 0 && (
-              <p className="text-sm text-muted-foreground mt-0.5">
-                {unreadCount} unread
-              </p>
+              <button
+                type="button"
+                onClick={() => markAllAsRead.mutate()}
+                disabled={markAllAsRead.isPending}
+                className="shrink-0 text-sm font-semibold text-primary hover:text-primary-dark transition-colors disabled:opacity-50"
+              >
+                Mark all read
+              </button>
             )}
           </div>
-          {unreadCount > 0 && (
-            <button
-              type="button"
-              onClick={() => markAllAsRead.mutate()}
-              disabled={markAllAsRead.isPending}
-              className="text-sm font-semibold text-primary hover:text-primary-dark transition-colors disabled:opacity-50"
-            >
-              Mark all read
-            </button>
-          )}
         </div>
 
         <div className="max-h-80 overflow-y-auto">
@@ -142,17 +175,21 @@ export default function NotificationBell({
               fallbackMessage="Could not load notifications."
               className="border-0 rounded-none py-10"
             />
-          ) : notifications.length === 0 ? (
+          ) : visible.length === 0 && !mayHaveMoreUnread ? (
             <div className="px-4 py-10 text-center">
               <Bell className="mx-auto mb-2 h-8 w-8 text-subtle" strokeWidth={1.5} />
-              <p className="text-sm font-medium text-heading">No notifications yet</p>
+              <p className="text-sm font-medium text-heading">
+                {tab === 'unread' ? 'Nothing unread' : 'No notifications yet'}
+              </p>
               <p className="text-sm text-muted-foreground mt-1">
-                You&apos;ll see updates here when something happens.
+                {tab === 'unread'
+                  ? "You're all caught up."
+                  : "You'll see updates here when something happens."}
               </p>
             </div>
           ) : (
             <ul className="divide-y divide-border-subtle">
-              {notifications.map((notification) => {
+              {visible.map((notification) => {
                 const isUnread = notification.readAt == null
                 return (
                   <li key={notification.id}>
