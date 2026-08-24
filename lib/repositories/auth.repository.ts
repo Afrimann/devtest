@@ -4,6 +4,14 @@ import type {
   SignupResponse,
   LoginRequest,
   LoginResponse,
+  VerifyMfaRequest,
+  VerifyMfaResponse,
+  TwoFactorStatusResponse,
+  Setup2FAResponse,
+  Confirm2FARequest,
+  Confirm2FAResponse,
+  Disable2FARequest,
+  Disable2FAResponse,
   UserDetailsRequest,
   UserDetailsResponse,
   User,
@@ -30,6 +38,37 @@ export const authRepository = {
     apiRequest<LoginResponse>("/api/auth/signin", {
       method: "POST",
       body: data,
+    }),
+
+  verifyMfa: (data: VerifyMfaRequest) =>
+    apiRequest<VerifyMfaResponse>("/api/auth/2fa/verify", {
+      method: "POST",
+      body: data,
+    }),
+
+  get2FAStatus: () =>
+    apiRequest<TwoFactorStatusResponse>("/api/auth/2fa/status", {
+      authenticated: true,
+    }),
+
+  setup2FA: () =>
+    apiRequest<Setup2FAResponse>("/api/auth/2fa/setup", {
+      method: "POST",
+      authenticated: true,
+    }),
+
+  confirm2FA: (data: Confirm2FARequest) =>
+    apiRequest<Confirm2FAResponse>("/api/auth/2fa/confirm", {
+      method: "POST",
+      body: data,
+      authenticated: true,
+    }),
+
+  disable2FA: (data: Disable2FARequest) =>
+    apiRequest<Disable2FAResponse>("/api/auth/2fa/disable", {
+      method: "POST",
+      body: data,
+      authenticated: true,
     }),
 
   me: () => apiRequest<User>("/api/auth/me", { authenticated: true }),

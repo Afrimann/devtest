@@ -22,23 +22,6 @@ export interface ChangePasswordRequest {
   newPassword: string
 }
 
-export interface Setup2FAResponse {
-  data: {
-    qrCodeUrl: string
-    secret: string
-  }
-}
-
-export interface Verify2FARequest {
-  code: string
-}
-
-export interface Verify2FAResponse {
-  data: {
-    backupCodes: string[]
-  }
-}
-
 export interface Session {
   id: string
   device: string
