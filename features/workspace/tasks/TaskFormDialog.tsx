@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -10,21 +10,19 @@ import {
   DialogDescription,
   DialogCloseButton,
 } from '@/components/ui/dialog'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
+import { Combobox, type ComboboxOption } from '@/components/ui/combobox'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { useContacts } from '@/lib/hooks/useContacts'
 import { useMembers } from '@/lib/hooks/useTeams'
 import { useCreateTask, useUpdateTask } from '@/lib/hooks/useTasks'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
+import { initials } from '@/lib/utils'
 import type { CreateTaskPayload, Task, TaskType, UpdateTaskPayload } from '@/lib/types/task.types'
-import { TASK_TYPES, TASK_TYPE_LABELS } from '@/lib/types/task.types'
+import DueAtField from './DueAtField'
+import TaskTypePicker from './TaskTypePicker'
 import { fromDatetimeLocalValue, toDatetimeLocalValue } from './task-format'
 
 interface TaskFormDialogProps {
@@ -33,23 +31,58 @@ interface TaskFormDialogProps {
   task?: Task | null
 }
 
-function contactLabel(c: { firstName: string; lastName?: string; phone?: string }) {
-  const name = [c.firstName, c.lastName].filter(Boolean).join(' ')
-  return c.phone ? `${name} · ${c.phone}` : name
-}
-
 export default function TaskFormDialog({ open, onOpenChange, task }: TaskFormDialogProps) {
   const isEdit = !!task
   const workspaceId = useWorkspaceStore((s) => s.workspace?.id)
-  const { data: contactsData } = useContacts({ limit: 1000, offset: 0 })
-  const { data: membersData } = useMembers(workspaceId)
+  const { data: contactsData, isLoading: contactsLoading } = useContacts({ limit: 1000, offset: 0 })
+  const { data: membersData, isLoading: membersLoading } = useMembers(workspaceId)
   const createTask = useCreateTask()
   const updateTask = useUpdateTask()
   const pending = createTask.isPending || updateTask.isPending
 
-  const contacts = contactsData?.data ?? []
-  const members = useMemo(
-    () => (membersData?.data ?? []).filter((m) => !m.isInvited),
+  const contactOptions: ComboboxOption[] = useMemo(
+    () =>
+      (contactsData?.data ?? []).map((c) => {
+        const name = [c.firstName, c.lastName].filter(Boolean).join(' ') || 'Unnamed'
+        return {
+          value: c.id,
+          label: name,
+          hint: c.phone || c.email || undefined,
+          // Searchable but not shown, so "0712..." or an email still finds them.
+          keywords: [c.phone, c.email, c.city].filter(Boolean).join(' '),
+          icon: (
+            <Avatar className="h-6 w-6 shrink-0">
+              <AvatarFallback className="bg-success-muted text-success-text text-sm">
+                {initials(c.firstName, c.lastName)}
+              </AvatarFallback>
+            </Avatar>
+          ),
+        }
+      }),
+    [contactsData],
+  )
+
+  const memberOptions: ComboboxOption[] = useMemo(
+    () =>
+      (membersData?.data ?? [])
+        .filter((m) => !m.isInvited)
+        .map((m) => {
+          const name = m.username || m.email
+          return {
+            value: m.id,
+            label: name,
+            hint: m.username ? m.email : undefined,
+            keywords: m.email,
+            icon: (
+              <Avatar className="h-6 w-6 shrink-0">
+                <AvatarImage src={m.image ?? undefined} alt="" />
+                <AvatarFallback className="bg-surface-hover text-body text-sm">
+                  {name.slice(0, 1).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+            ),
+          }
+        }),
     [membersData],
   )
 
@@ -60,24 +93,22 @@ export default function TaskFormDialog({ open, onOpenChange, task }: TaskFormDia
   const [assignedMemberId, setAssignedMemberId] = useState('')
   const [notes, setNotes] = useState('')
 
-  useEffect(() => {
-    if (!open) return
-    if (task) {
-      setTitle(task.title)
-      setType(task.type)
-      setDueAtLocal(toDatetimeLocalValue(task.dueAt))
-      setContactId(task.contactId)
-      setAssignedMemberId(task.assignedMemberId)
-      setNotes(task.notes ?? '')
-    } else {
-      setTitle('')
-      setType('CALL')
-      setDueAtLocal('')
-      setContactId('')
-      setAssignedMemberId('')
-      setNotes('')
+  // Seed the form when the dialog opens, or when it is pointed at a different
+  // task. Keyed on the id rather than the task object so a background refetch
+  // cannot wipe edits the user is part-way through.
+  const seedKey = `${open ? 'open' : 'closed'}:${task?.id ?? 'new'}`
+  const [seededKey, setSeededKey] = useState(seedKey)
+  if (seedKey !== seededKey) {
+    setSeededKey(seedKey)
+    if (open) {
+      setTitle(task?.title ?? '')
+      setType(task?.type ?? 'CALL')
+      setDueAtLocal(toDatetimeLocalValue(task?.dueAt ?? null))
+      setContactId(task?.contactId ?? '')
+      setAssignedMemberId(task?.assignedMemberId ?? '')
+      setNotes(task?.notes ?? '')
     }
-  }, [open, task])
+  }
 
   const canSubmit =
     title.trim().length > 0 && !!contactId && !!assignedMemberId && !pending
@@ -130,10 +161,14 @@ export default function TaskFormDialog({ open, onOpenChange, task }: TaskFormDia
         <form onSubmit={handleSubmit} className="flex min-h-0 flex-col">
           <div className="flex-1 overflow-y-auto min-h-0 px-6 py-4 flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <label
+                htmlFor="task-title"
+                className="text-sm font-semibold uppercase tracking-wide text-muted-foreground"
+              >
                 Title <span className="text-destructive">*</span>
               </label>
               <Input
+                id="task-title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. First follow-up call"
@@ -141,79 +176,67 @@ export default function TaskFormDialog({ open, onOpenChange, task }: TaskFormDia
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Type <span className="text-destructive">*</span>
-                </label>
-                <Select value={type} onValueChange={(v) => setType(v as TaskType)}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {TASK_TYPES.map((t) => (
-                      <SelectItem key={t} value={t}>
-                        {TASK_TYPE_LABELS[t]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Due
-                </label>
-                <Input
-                  type="datetime-local"
-                  value={dueAtLocal}
-                  onChange={(e) => setDueAtLocal(e.target.value)}
-                />
-              </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                Type <span className="text-destructive">*</span>
+              </label>
+              <TaskTypePicker value={type} onChange={setType} />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <label
+                htmlFor="task-contact"
+                className="text-sm font-semibold uppercase tracking-wide text-muted-foreground"
+              >
                 Contact <span className="text-destructive">*</span>
               </label>
-              <Select value={contactId || undefined} onValueChange={setContactId}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select a contact" />
-                </SelectTrigger>
-                <SelectContent>
-                  {contacts.map((c) => (
-                    <SelectItem key={c.id} value={c.id}>
-                      {contactLabel(c)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Combobox
+                id="task-contact"
+                options={contactOptions}
+                value={contactId || undefined}
+                onChange={setContactId}
+                isLoading={contactsLoading}
+                placeholder="Select a contact"
+                searchPlaceholder="Search by name, phone or email..."
+                emptyText="No contacts match that search."
+              />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <label
+                htmlFor="task-assignee"
+                className="text-sm font-semibold uppercase tracking-wide text-muted-foreground"
+              >
                 Assignee <span className="text-destructive">*</span>
               </label>
-              <Select value={assignedMemberId || undefined} onValueChange={setAssignedMemberId}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Assign one member" />
-                </SelectTrigger>
-                <SelectContent>
-                  {members.map((m) => (
-                    <SelectItem key={m.id} value={m.id}>
-                      {m.username || m.email}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <p className="text-xs text-subtle">A task can only be assigned to one workspace member.</p>
+              <Combobox
+                id="task-assignee"
+                options={memberOptions}
+                value={assignedMemberId || undefined}
+                onChange={setAssignedMemberId}
+                isLoading={membersLoading}
+                placeholder="Assign one member"
+                searchPlaceholder="Search members..."
+                emptyText="No members match that search."
+              />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                Due
+              </label>
+              <DueAtField value={dueAtLocal} onChange={setDueAtLocal} />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="task-notes"
+                className="text-sm font-semibold uppercase tracking-wide text-muted-foreground"
+              >
                 Notes
               </label>
               <Textarea
+                id="task-notes"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Optional details"
@@ -223,20 +246,12 @@ export default function TaskFormDialog({ open, onOpenChange, task }: TaskFormDia
           </div>
 
           <DialogFooter>
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              className="rounded-xl px-4 py-2.5 text-sm font-semibold text-body bg-surface border border-border hover:bg-surface-hover"
-            >
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={!canSubmit}
-              className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed"
-            >
+            </Button>
+            <Button type="submit" disabled={!canSubmit}>
               {pending ? 'Saving…' : isEdit ? 'Save task' : 'Create task'}
-            </button>
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

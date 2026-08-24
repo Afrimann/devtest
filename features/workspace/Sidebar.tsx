@@ -8,7 +8,6 @@ import {
   Users,
   GitBranch,
   Calendar,
-  Heart,
   QrCode,
   TrendingUp,
   BarChart2,
@@ -53,7 +52,6 @@ function buildNavSections(workspaceId: string): NavSection[] {
         { label: 'Tasks', icon: ClipboardCheck, href: `${base}/tasks` },
         { label: 'Pipeline', icon: GitBranch, href: `${base}/pipeline` },
         { label: 'Events', icon: Calendar, href: `${base}/events` },
-        { label: 'Prayer Board', icon: Heart, href: `${base}/prayer-board` },
       ],
     },
     {

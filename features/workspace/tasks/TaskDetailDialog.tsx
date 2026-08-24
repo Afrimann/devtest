@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -10,6 +10,7 @@ import {
   DialogDescription,
   DialogCloseButton,
 } from '@/components/ui/dialog'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -83,12 +84,17 @@ export default function TaskDetailDialog({
 
   const [nextStatus, setNextStatus] = useState<TaskStatus>(TASK_STATUS.OPEN)
   const [statusNote, setStatusNote] = useState('')
+  const [confirmDelete, setConfirmDelete] = useState(false)
 
-  useEffect(() => {
-    if (!task) return
+  // Seed the status picker when a different task is opened. Keyed on the id
+  // rather than the task object: a background refetch returns a new object
+  // every time, which previously discarded the status and note in progress.
+  const [seededTaskId, setSeededTaskId] = useState<string | undefined>(task?.id)
+  if (task && task.id !== seededTaskId) {
+    setSeededTaskId(task.id)
     setNextStatus(task.status)
     setStatusNote('')
-  }, [task])
+  }
 
   const history = useMemo(() => {
     if (!task?.statusHistory) return []
@@ -103,15 +109,25 @@ export default function TaskDetailDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg max-h-[90svh]">
         <DialogHeader>
-          <div>
-            <DialogTitle>{task?.title ?? 'Task'}</DialogTitle>
-            <DialogDescription>
+          <div className="min-w-0 flex-1">
+            {/* Title and description stay mounted for Radix/a11y; while the
+                task loads they are visually replaced by shape-matched bars. */}
+            <DialogTitle className={task ? undefined : 'sr-only'}>
+              {task?.title ?? 'Task'}
+            </DialogTitle>
+            <DialogDescription className={task ? undefined : 'sr-only'}>
               {task
                 ? `${taskTypeLabel(task.type)} · ${taskStatusLabel(task.status)}${
                     isTaskOverdue(task) ? ' · Overdue' : ''
                   }`
-                : 'Loading task details…'}
+                : 'Task details'}
             </DialogDescription>
+            {!task && (
+              <div className="flex flex-col gap-2">
+                <Skeleton className="h-5 w-48" />
+                <Skeleton className="h-4 w-32" />
+              </div>
+            )}
           </div>
           <DialogCloseButton />
         </DialogHeader>
@@ -133,7 +149,7 @@ export default function TaskDetailDialog({
             <>
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <dt className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                     Contact
                   </dt>
                   <dd className="mt-1 font-medium text-heading">
@@ -141,7 +157,7 @@ export default function TaskDetailDialog({
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <dt className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                     Assignee
                   </dt>
                   <dd className="mt-1 font-medium text-heading">
@@ -149,13 +165,13 @@ export default function TaskDetailDialog({
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <dt className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                     Due
                   </dt>
                   <dd className="mt-1 font-medium text-heading">{formatTaskDueAt(task.dueAt)}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <dt className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                     Created by
                   </dt>
                   <dd className="mt-1 font-medium text-heading">
@@ -166,7 +182,7 @@ export default function TaskDetailDialog({
 
               {task.notes ? (
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                     Notes
                   </p>
                   <p className="mt-1 text-sm text-body whitespace-pre-wrap">{task.notes}</p>
@@ -175,7 +191,7 @@ export default function TaskDetailDialog({
 
               {canUpdate && (
                 <div className="rounded-xl border border-border bg-surface-muted/50 p-3 flex flex-col gap-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                     Change status
                   </p>
                   <Select
@@ -200,8 +216,8 @@ export default function TaskDetailDialog({
                         onChange={(e) => setStatusNote(e.target.value)}
                         placeholder="Optional note"
                       />
-                      <button
-                        type="button"
+                      <Button
+                        className="self-start"
                         disabled={updateStatus.isPending}
                         onClick={() =>
                           updateStatus.mutate({
@@ -212,17 +228,16 @@ export default function TaskDetailDialog({
                             },
                           })
                         }
-                        className="self-start rounded-xl px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary-dark disabled:opacity-50"
                       >
                         {updateStatus.isPending ? 'Updating…' : 'Update status'}
-                      </button>
+                      </Button>
                     </>
                   )}
                 </div>
               )}
 
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">
+                <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground mb-3">
                   Status history
                 </p>
                 {history.length === 0 ? (
@@ -240,7 +255,7 @@ export default function TaskDetailDialog({
                             ? `${taskStatusLabel(entry.fromStatus)} → ${taskStatusLabel(entry.toStatus)}`
                             : taskStatusLabel(entry.toStatus)}
                         </p>
-                        <p className="text-xs text-subtle mt-0.5">
+                        <p className="text-sm text-subtle mt-0.5">
                           {new Date(entry.createdAt).toLocaleString()} ·{' '}
                           {userBriefLabel(entry.changedBy)}
                         </p>
@@ -258,43 +273,70 @@ export default function TaskDetailDialog({
 
         <DialogFooter className="justify-between gap-2 flex-wrap">
           {canDelete && task ? (
-            <button
-              type="button"
+            <Button
+              variant="outline"
               disabled={deleteTask.isPending}
-              onClick={() => {
-                if (!window.confirm(`Delete “${task.title}”? This cannot be undone.`)) return
-                deleteTask.mutate(task.id, { onSuccess: () => onOpenChange(false) })
-              }}
-              className="rounded-xl px-4 py-2.5 text-sm font-semibold border border-destructive text-destructive hover:bg-destructive-muted disabled:opacity-50"
+              onClick={() => setConfirmDelete(true)}
+              className="border-destructive text-destructive hover:bg-destructive-muted"
             >
               {deleteTask.isPending ? 'Deleting…' : 'Delete'}
-            </button>
+            </Button>
           ) : (
             <span />
           )}
           <div className="flex gap-2 ml-auto">
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              className="rounded-xl px-4 py-2.5 text-sm font-semibold text-body bg-surface border border-border hover:bg-surface-hover"
-            >
+            <Button variant="outline" onClick={() => onOpenChange(false)}>
               Close
-            </button>
+            </Button>
             {canUpdate && task && (
-              <button
-                type="button"
+              <Button
                 onClick={() => {
                   onOpenChange(false)
                   onEdit(task)
                 }}
-                className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-primary-dark"
               >
                 Edit
-              </button>
+              </Button>
             )}
           </div>
         </DialogFooter>
       </DialogContent>
+
+      {/* Delete confirmation — shadcn dialog, replacing the browser confirm() */}
+      <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <div>
+              <DialogTitle>Delete task</DialogTitle>
+              <DialogDescription>
+                This permanently deletes “{task?.title}” and its status history. This action cannot
+                be undone.
+              </DialogDescription>
+            </div>
+            <DialogCloseButton />
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmDelete(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={deleteTask.isPending}
+              onClick={() => {
+                if (!task) return
+                deleteTask.mutate(task.id, {
+                  onSuccess: () => {
+                    setConfirmDelete(false)
+                    onOpenChange(false)
+                  },
+                })
+              }}
+            >
+              {deleteTask.isPending ? 'Deleting…' : 'Delete task'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Dialog>
   )
 }

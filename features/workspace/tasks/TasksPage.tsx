@@ -2,23 +2,33 @@
 
 import { useMemo, useState } from 'react'
 import { ClipboardCheck, Plus } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { ErrorState } from '@/components/ui/error-state'
 import { useCurrentMember } from '@/lib/hooks/useTeams'
-import { useTasks } from '@/lib/hooks/useTasks'
+import { useTasks, useTaskStatusCounts, useUpdateTaskStatus } from '@/lib/hooks/useTasks'
 import { useDebouncedValue } from '@/lib/hooks/useDebouncedValue'
 import { useUserStore } from '@/lib/stores/user.store'
+import { FULL_TASK_LIST_LIMIT } from '@/lib/repositories/task.repository'
 import type { Task } from '@/lib/types/task.types'
-import { TASK_STATUS, TASK_STATUSES, TASK_TYPES } from '@/lib/types/task.types'
-import TaskCard from './TaskCard'
+import { TASK_STATUS } from '@/lib/types/task.types'
 import TaskDetailDialog from './TaskDetailDialog'
 import TaskFormDialog from './TaskFormDialog'
+import TaskRow from './TaskRow'
+import TaskStatRail from './TaskStatRail'
 import TasksPageSkeleton from './TasksPageSkeleton'
-import TasksToolbar, { type AssigneeFilter, type StatusFilter, type TypeFilter } from './TasksToolbar'
+import TasksToolbar, {
+  type AssigneeFilter,
+  type StatusFilter,
+  type TaskSort,
+  type TypeFilter,
+} from './TasksToolbar'
+import { groupTasks } from './task-grouping'
 
 export default function TasksPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL')
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('ALL')
   const [assigneeFilter, setAssigneeFilter] = useState<AssigneeFilter>('all')
+  const [sort, setSort] = useState<TaskSort>('due')
   const [search, setSearch] = useState('')
   const [createOpen, setCreateOpen] = useState(false)
   const [editing, setEditing] = useState<Task | null>(null)
@@ -28,51 +38,79 @@ export default function TasksPage() {
 
   const { member, isLoading: memberLoading } = useCurrentMember()
   const userId = useUserStore((s) => s.user?.id)
+  const updateStatus = useUpdateTaskStatus()
 
-  const { data: allData, isLoading: statsLoading } = useTasks({ limit: 100, offset: 0 })
+  // `assignedMemberId` is a workspace *member* id, not a user id — filtering
+  // by the user id silently matched nothing.
+  const currentMemberId = member?.id
+
+  const facetFilters = useMemo(
+    () => ({
+      q: debouncedSearch.trim() || undefined,
+      type: typeFilter === 'ALL' ? undefined : typeFilter,
+      assignedMemberId: assigneeFilter === 'mine' ? currentMemberId : undefined,
+    }),
+    [debouncedSearch, typeFilter, assigneeFilter, currentMemberId],
+  )
+
+  const { counts, isLoading: countsLoading } = useTaskStatusCounts(facetFilters)
+
   const { data, isLoading, isError, error } = useTasks({
-    q: debouncedSearch.trim() || undefined,
+    ...facetFilters,
     status: statusFilter === 'ALL' ? undefined : statusFilter,
-    type: typeFilter === 'ALL' ? undefined : typeFilter,
-    assignedMemberId: assigneeFilter === 'mine' ? userId : undefined,
-    limit: 100,
+    limit: FULL_TASK_LIST_LIMIT,
     offset: 0,
   })
 
   const isOwner = !memberLoading && !!member?.isOwner
   const hasUpdatePerm = !memberLoading && !!member?.permissions.includes('TASK_UPDATE')
-  const canCreate =
-    isOwner || (!memberLoading && !!member?.permissions.includes('TASK_CREATE'))
-  const canDelete =
-    isOwner || (!memberLoading && !!member?.permissions.includes('TASK_DELETE'))
+  const canCreate = isOwner || (!memberLoading && !!member?.permissions.includes('TASK_CREATE'))
+  const canDelete = isOwner || (!memberLoading && !!member?.permissions.includes('TASK_DELETE'))
 
-  const allTasks = useMemo(() => allData?.data ?? [], [allData])
-  const tasks = data?.data ?? []
+  const tasks = useMemo(() => data?.data ?? [], [data])
 
-  const statusCounts = useMemo(() => {
-    const counts: Record<string, number> = { ALL: allTasks.length }
-    for (const status of TASK_STATUSES) {
-      counts[status] = allTasks.filter((t) => t.status === status).length
+  const groups = useMemo(() => {
+    if (sort === 'created') {
+      const byNewest = [...tasks].sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      )
+      return [{ bucket: 'later' as const, label: 'Recently added', tasks: byNewest }]
     }
-    return counts
-  }, [allTasks])
+    return groupTasks(tasks)
+  }, [tasks, sort])
 
-  const typeCounts = useMemo(() => {
-    const counts: Record<string, number> = { ALL: allTasks.length }
-    for (const type of TASK_TYPES) {
-      counts[type] = allTasks.filter((t) => t.type === type).length
-    }
-    return counts
-  }, [allTasks])
+  const hasAnyTasks = counts.all > 0
+  const filtersActive =
+    statusFilter !== 'ALL' ||
+    typeFilter !== 'ALL' ||
+    assigneeFilter !== 'all' ||
+    debouncedSearch.trim().length > 0
 
-  const stats = [
-    { label: 'Total', value: allTasks.length },
-    { label: 'Open', value: statusCounts[TASK_STATUS.OPEN] ?? 0 },
-    { label: 'In progress', value: statusCounts[TASK_STATUS.IN_PROGRESS] ?? 0 },
-    { label: 'Completed', value: statusCounts[TASK_STATUS.COMPLETED] ?? 0 },
-  ]
+  function canToggle(task: Task): boolean {
+    if (isOwner || hasUpdatePerm) return true
+    if (currentMemberId && task.assignedMemberId === currentMemberId) return true
+    return !!userId && task.createdByUserId === userId
+  }
 
-  if (isLoading && statsLoading) return <TasksPageSkeleton />
+  function handleToggleComplete(task: Task) {
+    const nextStatus =
+      task.status === TASK_STATUS.COMPLETED ? TASK_STATUS.OPEN : TASK_STATUS.COMPLETED
+    updateStatus.mutate({ taskId: task.id, payload: { status: nextStatus, note: null } })
+  }
+
+  function clearFilters() {
+    setStatusFilter('ALL')
+    setTypeFilter('ALL')
+    setAssigneeFilter('all')
+    setSearch('')
+  }
+
+  function openCreate() {
+    setEditing(null)
+    setCreateOpen(true)
+  }
+
+  if (isLoading && countsLoading) return <TasksPageSkeleton />
 
   return (
     <div
@@ -88,43 +126,29 @@ export default function TasksPage() {
             </p>
           </div>
           {canCreate && (
-            <button
-              type="button"
-              onClick={() => {
-                setEditing(null)
-                setCreateOpen(true)
-              }}
-              className="flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-primary-dark transition-colors shrink-0"
-            >
+            <Button onClick={openCreate} className="shrink-0">
               <Plus size={15} strokeWidth={2.5} />
               New task
-            </button>
+            </Button>
           )}
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {stats.map((s) => (
-            <div
-              key={s.label}
-              className="rounded-2xl border border-border-card bg-surface px-4 py-3"
-            >
-              <p className="text-xl font-bold text-heading">{s.value}</p>
-              <p className="text-sm text-subtle mt-0.5">{s.label}</p>
-            </div>
-          ))}
-        </div>
+        <TaskStatRail
+          value={statusFilter}
+          onChange={setStatusFilter}
+          counts={counts}
+          isLoading={countsLoading}
+        />
 
         <TasksToolbar
           search={search}
           onSearchChange={setSearch}
-          statusFilter={statusFilter}
-          onStatusFilterChange={setStatusFilter}
-          statusCounts={statusCounts}
           typeFilter={typeFilter}
           onTypeFilterChange={setTypeFilter}
-          typeCounts={typeCounts}
           assigneeFilter={assigneeFilter}
           onAssigneeFilterChange={setAssigneeFilter}
+          sort={sort}
+          onSortChange={setSort}
         />
 
         {isError ? (
@@ -133,7 +157,7 @@ export default function TasksPage() {
             fallbackMessage="Could not load tasks. Please refresh and try again."
           />
         ) : tasks.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-border-card bg-white py-20 text-center">
+          <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-border-card bg-surface py-16 text-center">
             <div
               className="flex items-center justify-center rounded-2xl"
               style={{ width: 56, height: 56, backgroundColor: 'var(--color-success-muted)' }}
@@ -141,33 +165,53 @@ export default function TasksPage() {
               <ClipboardCheck size={26} className="text-success-text" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-heading">
-                {allTasks.length === 0 ? 'No tasks yet' : 'No matching tasks'}
+              <p className="text-base font-semibold text-heading">
+                {hasAnyTasks ? 'No matching tasks' : 'No tasks yet'}
               </p>
               <p className="text-sm text-muted-foreground mt-1 max-w-xs">
-                {allTasks.length === 0
-                  ? 'Create a call, visit, message, or prayer task and link it to a contact.'
-                  : 'Try a different status, type, or search.'}
+                {hasAnyTasks
+                  ? 'Try a different status, type, or search.'
+                  : 'Create a call, visit, message, or prayer task and link it to a contact.'}
               </p>
             </div>
-            {canCreate && allTasks.length === 0 && (
-              <button
-                type="button"
-                onClick={() => {
-                  setEditing(null)
-                  setCreateOpen(true)
-                }}
-                className="flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-primary-dark"
-              >
-                <Plus size={15} strokeWidth={2.5} />
-                Create task
-              </button>
+            {hasAnyTasks && filtersActive ? (
+              <Button variant="outline" onClick={clearFilters}>
+                Clear filters
+              </Button>
+            ) : (
+              canCreate &&
+              !hasAnyTasks && (
+                <Button onClick={openCreate}>
+                  <Plus size={15} strokeWidth={2.5} />
+                  Create task
+                </Button>
+              )
             )}
           </div>
         ) : (
-          <div className="flex flex-col gap-3">
-            {tasks.map((task) => (
-              <TaskCard key={task.id} task={task} onOpen={(t) => setSelectedId(t.id)} />
+          <div className="overflow-hidden rounded-2xl border border-border-card bg-surface">
+            {groups.map((group) => (
+              <section key={group.bucket}>
+                <div className="flex items-center justify-between border-b border-border-subtle bg-surface-muted px-4 py-2">
+                  <h2 className="text-sm font-semibold uppercase tracking-wide text-subtle">
+                    {group.label}
+                  </h2>
+                  <span className="text-sm font-medium text-subtle tabular-nums">
+                    {group.tasks.length}
+                  </span>
+                </div>
+                <div className="divide-y divide-border-subtle">
+                  {group.tasks.map((task) => (
+                    <TaskRow
+                      key={task.id}
+                      task={task}
+                      onOpen={(t) => setSelectedId(t.id)}
+                      onToggleComplete={canToggle(task) ? handleToggleComplete : undefined}
+                      isUpdating={updateStatus.isPending}
+                    />
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
         )}
@@ -195,7 +239,7 @@ export default function TasksPage() {
         }}
         isOwner={isOwner}
         hasUpdatePerm={hasUpdatePerm}
-        currentMemberId={member?.id}
+        currentMemberId={currentMemberId}
         currentUserId={userId}
         canDelete={canDelete}
       />
