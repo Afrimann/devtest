@@ -17,6 +17,7 @@ const PUBLIC_PATHS = [
   "/contacts/join",
   "/auth/reset-password",
   "/auth/forgot-password",
+  "/auth/confirm-change-password",
   "/auth/oauth/callback",
   "/qr",
 ];

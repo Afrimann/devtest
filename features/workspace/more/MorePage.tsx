@@ -5,7 +5,6 @@ import { useRouter, useParams } from 'next/navigation'
 import { motion } from 'framer-motion'
 import {
   User,
-  Bell,
   Shield,
   HelpCircle,
   ChevronRight,
@@ -84,7 +83,6 @@ function buildSettings(workspaceId: string): NavItem[] {
   const base = `/${workspaceId}`
   return [
     { icon: User, label: 'Profile', href: `${base}/profile` },
-    { icon: Bell, label: 'Notifications', href: `${base}/profile?tab=notifications` },
     { icon: Shield, label: 'Privacy & Security', href: `${base}/profile?tab=security` },
     { icon: HelpCircle, label: 'Help & Support', href: `${base}/help` },
   ]

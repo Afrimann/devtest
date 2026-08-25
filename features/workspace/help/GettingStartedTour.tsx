@@ -2,10 +2,11 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useState } from 'react'
 import { Joyride, STATUS, type EventData, type Step } from 'react-joyride'
+import { useIsMobile } from '@/lib/hooks/useIsMobile'
 
 const TOUR_DONE_KEY = 'harvesttrack-help-tour-done'
 
-const steps: Step[] = [
+const BASE_STEPS: Step[] = [
   {
     target: 'body',
     placement: 'center',
@@ -28,11 +29,19 @@ const steps: Step[] = [
     target: 'a[href$="/team"]',
     content: 'Invite teammates and see who has access to this workspace.',
   },
-  {
-    target: 'a[href$="/more"]',
-    content: 'Settings, your profile, and this Help & Support section live here.',
-  },
 ]
+
+// Desktop's sidebar links Settings straight to the profile page; mobile
+// tucks it (plus Help & Support) behind the "More" tab instead — so this
+// last step has to target and describe a different element per viewport.
+const DESKTOP_LAST_STEP: Step = {
+  target: 'a[href$="/profile"]',
+  content: 'Your profile and account settings.',
+}
+const MOBILE_LAST_STEP: Step = {
+  target: 'a[href$="/more"]',
+  content: 'Settings, your profile, and this Help & Support section live here.',
+}
 
 export interface GettingStartedTourHandle {
   replay: () => void
@@ -40,6 +49,8 @@ export interface GettingStartedTourHandle {
 
 const GettingStartedTour = forwardRef<GettingStartedTourHandle>((_props, ref) => {
   const [run, setRun] = useState(false)
+  const isMobile = useIsMobile()
+  const steps = [...BASE_STEPS, isMobile ? MOBILE_LAST_STEP : DESKTOP_LAST_STEP]
 
   useEffect(() => {
     if (typeof window === 'undefined') return

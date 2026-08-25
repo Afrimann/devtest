@@ -69,7 +69,7 @@ function buildNavSections(workspaceId: string): NavSection[] {
         { label: 'Care Cadences', icon: HeartHandshake, href: `${base}/care-cadences` },
         { label: 'Billing', icon: CreditCard, href: `${base}/billing` },
         { label: 'Help & Support', icon: HelpCircle, href: `${base}/help` },
-        { label: 'Settings', icon: Settings, href: `${base}/more` },
+        { label: 'Settings', icon: Settings, href: `${base}/profile` },
         { label: 'Signout', icon: LogOut, href: '/logout' },
       ],
     },
@@ -291,7 +291,7 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
         ))}
       </nav>
 
-      {/* Plan badge */}
+      {/* Plan badge
       <div
         className="shrink-0 mx-2 mb-2 rounded-lg p-3 transition-all duration-300"
         style={{ backgroundColor: '#1e3d29' }}
@@ -311,14 +311,14 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
             <p style={{ color: '#86a898', fontSize: 'var(--font-size-sm)' }}>Up to 500 contacts • 30 used today</p>
           </div>
         </div>
-      </div>
-
-      {/* Profile — bottom left */}
+      </div> */}
+      
       <button
         onClick={() => workspace && router.push(`/${workspace.id}/profile`)}
         className="shrink-0 mx-2 mb-3 flex items-center gap-2.5 rounded-lg p-2 transition-colors duration-150"
-        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#1e3d29')}
-        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+        style={{ backgroundColor: '#1e3d29', border: '1px solid #2a4d38' }}
+        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#253e2d')}
+        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#1e3d29')}
         aria-label="Your profile"
       >
         <Avatar style={{ width: 28, height: 28 }} className="shrink-0">
