@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/dialog'
 import { useEntityPageTitle } from '@/features/workspace/PageHeaderContext'
 import { formatEventDate, formatEventTime, getEventStatus } from './event-format'
+import EventContactsSection from './EventContactsSection'
 import EventEditModal from './EventEditModal'
 import EventReport from './EventReport'
 import InviteContactsModal from './invite/InviteContactsModal'
@@ -190,6 +191,7 @@ export default function EventDetailPage() {
             </div>
 
             <EventReport event={event} />
+            <EventContactsSection event={event} />
           </motion.div>
         )}
       </div>

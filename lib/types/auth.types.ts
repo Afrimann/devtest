@@ -135,8 +135,27 @@ export type UserDetailsRequest = Partial<{
 }>;
 
 export type UserDetailsResponse = {
-  data: User;
-};
+data: {
+  id: string;
+  email: string;
+  username: string | null;
+  emailVerified: string | null;
+  fullName?: string;
+  phoneNumber?: string;
+  accountType?: "TYPE_1" | "TYPE_2";
+  workspaceName?: string;
+  image?: string | null;
+  gender?: 0 | 1 | 2;
+  twoFactorEnabled?: boolean;
+  notificationPreferences?: NotificationPreferences;
+  theme?: "light" | "dark" | "system";
+  language?: string;
+  timezone?: string;
+  qrCodeUrl?: string;
+  // Absent on the session payload, which is a valid source for the user store.
+  createdAt?: string;
+  updatedAt?: string;};
+}
 
 export type WorkspaceSetup = {
   name: string;

@@ -14,7 +14,6 @@ import type {
   Disable2FAResponse,
   UserDetailsRequest,
   UserDetailsResponse,
-  User,
   ForgotPasswordRequest,
   VerifyOTPRequest,
   ResetPasswordRequest,
@@ -26,6 +25,7 @@ import type {
   MagicLinkResponse,
   SessionResponse,
 } from "@/lib/types/auth.types";
+import { ChangePasswordRequest } from "../types/settings.types";
 
 export const authRepository = {
   signup: (data: SignupRequest) =>
@@ -71,11 +71,9 @@ export const authRepository = {
       authenticated: true,
     }),
 
-  me: () => apiRequest<User>("/api/auth/me", { authenticated: true }),
+  me: () =>
+    apiRequest<UserDetailsResponse>("/api/users/me", { authenticated: true }),
 
-  // Backend is the sole source of truth for auth state — this reads the
-  // httpOnly session cookie, which can't be forged the way a client-side
-  // flag could.
   session: () => apiRequest<SessionResponse>("/api/auth/session"),
 
   authWithMagicLink: (email: string) =>
@@ -140,5 +138,20 @@ export const authRepository = {
     apiRequest<MessageResponse>("/api/auth/resend-email-verification", {
       method: "POST",
       body: { email },
+    }),
+
+  changePassword: (data: ChangePasswordRequest) =>
+    apiRequest<MessageResponse>("/api/auth/change-password", {
+      method: "POST",
+      body: { ...data, clearSessions: false },
+      authenticated: true,
+    }),
+
+  // Public — the token itself is the credential (an emailed link, possibly
+  // opened on a different device/session), so no session cookie is required.
+  confirmChangePassword: (token: string) =>
+    apiRequest<MessageResponse>("/api/auth/confirm-change-password", {
+      method: "POST",
+      body: { token },
     }),
 };

@@ -11,17 +11,13 @@ interface EventReportProps {
   event: Event
 }
 
-// NOTE: computed client-side from the contacts already fetched for the
-// workspace, filtered by eventId — there is no backend analytics endpoint
-// for this yet. "Follow-up completion rate" is approximated as the share of
-// linked contacts that have moved past the New Contact stage.
+// NOTE: the breakdowns below are computed client-side from the event's
+// contacts — there is no backend analytics endpoint for this yet. The
+// contacts themselves come from the list endpoint's `eventId` filter.
 export default function EventReport({ event }: EventReportProps) {
-  const { data } = useContacts()
+  const { data } = useContacts({ eventId: event.id })
 
-  const linkedContacts = useMemo(
-    () => (data?.data ?? []).filter((c) => c.eventId === event.id),
-    [data, event.id],
-  )
+  const linkedContacts = useMemo(() => data?.data ?? [], [data])
 
   const stageBreakdown = useMemo(() => {
     const counts = new Map<string, number>()

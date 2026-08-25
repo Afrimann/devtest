@@ -138,6 +138,7 @@ export interface ContactsQueryParams {
   status?: ContactStatus
   q?: string
   careState?: 'due' | 'overdue'
+  eventId?: string
 }
 
 export interface CreateContactResponse {

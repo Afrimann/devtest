@@ -12,7 +12,10 @@ import { useAuthStore } from "@/lib/stores/auth.store";
 import { useUserStore } from "@/lib/stores/user.store";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 import { resolveWorkspaces } from "@/lib/hooks/useWorkspace";
-import type { LoginSuccessResponse, UserDetailsRequest } from "@/lib/types/auth.types";
+import type {
+  LoginSuccessResponse,
+  UserDetailsRequest,
+} from "@/lib/types/auth.types";
 import { isLoginMfaRequired } from "@/lib/types/auth.types";
 import { getErrorMessage } from "@/lib/utils/errors";
 import { resetClientState } from "@/lib/utils/reset-client-state";
@@ -20,11 +23,19 @@ import { resetClientState } from "@/lib/utils/reset-client-state";
 const PENDING_INVITE_KEY = "pending_invite_token";
 
 function getPendingInviteToken(): string | null {
-  try { return localStorage.getItem(PENDING_INVITE_KEY); } catch { return null; }
+  try {
+    return localStorage.getItem(PENDING_INVITE_KEY);
+  } catch {
+    return null;
+  }
 }
 
 function clearPendingInviteToken() {
-  try { localStorage.removeItem(PENDING_INVITE_KEY); } catch { /* ignore */ }
+  try {
+    localStorage.removeItem(PENDING_INVITE_KEY);
+  } catch {
+    /* ignore */
+  }
 }
 
 async function consumePendingInvite(): Promise<string | null> {
@@ -43,7 +54,6 @@ async function consumePendingInvite(): Promise<string | null> {
   }
 }
 
-/** Shared post-auth path after password login or MFA verify (session is live). */
 async function completeLogin(
   response: LoginSuccessResponse,
   queryClient: QueryClient,
@@ -53,12 +63,15 @@ async function completeLogin(
   useUserStore.getState().setUser(response.data);
   const wsId = await consumePendingInvite();
   if (wsId) {
-    document.cookie = "onboarding_done=1; path=/; max-age=31536000; SameSite=Lax";
+    document.cookie =
+      "onboarding_done=1; path=/; max-age=31536000; SameSite=Lax";
     toast.success("You've joined the workspace!");
     router.push(`/${wsId}/dashboard`);
     return;
   }
-  const emptyFallback = response.data.username ? "/auth/workspace" : "/auth/details";
+  const emptyFallback = response.data.username
+    ? "/auth/workspace"
+    : "/auth/details";
   try {
     await resolveWorkspaces(router, emptyFallback);
   } catch {
@@ -74,8 +87,6 @@ export function useSignup() {
   return useMutation({
     mutationFn: authRepository.signup,
     onSuccess: (_, variables) => {
-      // A brand-new account must never inherit whatever the previously
-      // signed-in account left behind on this device.
       resetClientState(queryClient);
       setPendingEmail(variables.email);
       toast.success("Account created! Check your email to verify.");
@@ -122,8 +133,6 @@ export function useVerifyMfa() {
   return useMutation({
     mutationFn: authRepository.verifyMfa,
     onSuccess: async (response) => {
-      // Only clear the challenge token after a real session is issued —
-      // otherwise a soft error body would bounce the user back to login.
       if (!response?.data) {
         toast.error("Invalid or expired code. Please try again.");
         return;
@@ -143,7 +152,8 @@ export function useUserDetails() {
   const router = useRouter();
 
   return useMutation({
-    mutationFn: (data: UserDetailsRequest) => authRepository.updateProfile(data),
+    mutationFn: (data: UserDetailsRequest) =>
+      authRepository.updateProfile(data),
     onSuccess: async (response) => {
       useUserStore.getState().setUser(response.data);
       try {
@@ -179,8 +189,6 @@ export function useLogout() {
   });
 }
 
-// Backend-verified auth check — used wherever a screen needs to know "is this
-// user actually logged in" instead of trusting a local flag.
 export function useSession() {
   const queryClient = useQueryClient();
   const query = useQuery({
@@ -190,12 +198,6 @@ export function useSession() {
     staleTime: 60 * 1000,
   });
 
-  // OAuth logins land back on the app without running any of the login
-  // mutations that call setUser, so the session is the only client-side
-  // source of the profile — hydrate the store from it. An id mismatch means
-  // a different account signed in on this device (OAuth skips the
-  // resetClientState the other flows run), so wipe the previous account's
-  // state before adopting the new profile.
   const sessionUser = query.data?.data;
   useEffect(() => {
     if (!sessionUser) return;
@@ -206,6 +208,51 @@ export function useSession() {
   }, [sessionUser, queryClient]);
 
   return query;
+}
+
+export function useCurrentUser() {
+  const query = useQuery({
+    queryKey: ["users", "me"],
+    queryFn: () => authRepository.me(),
+    staleTime: 60 * 1000,
+  });
+
+  const fetchedUser = query.data?.data;
+  useEffect(() => {
+    if (!fetchedUser) return;
+    const current = useUserStore.getState().user;
+    useUserStore.getState().setUser({ ...current, ...fetchedUser });
+  }, [fetchedUser]);
+
+  return query;
+}
+
+export function useUpdateAccount() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: UserDetailsRequest) =>
+      authRepository.updateProfile(data),
+    onSuccess: (response) => {
+      // Store the response immediately — Sidebar, MorePage, and the
+      // WhatsApp message templates read the cached user rather than calling
+      // useCurrentUser themselves, so they'd otherwise stay stale. Then
+      // invalidate so useCurrentUser (the profile page's actual read
+      // source) refetches from the server instead of trusting this
+      // client-reconstructed patch as final.
+      const current = useUserStore.getState().user;
+      useUserStore.getState().setUser({ ...current, ...response.data });
+      queryClient.invalidateQueries({ queryKey: ["users", "me"] });
+    },
+    onError: (error) => {
+      toast.error(
+        getErrorMessage(
+          error,
+          "Could not update your details. Please try again.",
+        ),
+      );
+    },
+  });
 }
 
 export function useForgotPassword() {
@@ -249,7 +296,8 @@ export function useVerifyEmail() {
       }
 
       if (wsId) {
-        document.cookie = "onboarding_done=1; path=/; max-age=31536000; SameSite=Lax";
+        document.cookie =
+          "onboarding_done=1; path=/; max-age=31536000; SameSite=Lax";
         toast.success("You've joined the workspace!");
         router.push(`/${wsId}/dashboard`);
         return;
@@ -356,7 +404,8 @@ export function useVerifyMagicLink() {
       }
 
       if (wsId) {
-        document.cookie = "onboarding_done=1; path=/; max-age=31536000; SameSite=Lax";
+        document.cookie =
+          "onboarding_done=1; path=/; max-age=31536000; SameSite=Lax";
         toast.success("You've joined the workspace!");
         router.push(`/${wsId}/dashboard`);
         return;
@@ -384,6 +433,31 @@ export function useVerifyMagicLink() {
         ),
       );
       router.push("/auth/check-email?type=magic-link");
+    },
+  });
+}
+
+// Confirms a change-password email link. Doesn't force a re-login (the
+// session that requested the change is still valid) — lands back on the
+// Security tab either way, so a failed/expired token can just be retried
+// from there instead of leaving the user stuck on a bare spinner page.
+export function useConfirmChangePassword() {
+  const router = useRouter();
+
+  function returnToSecurity() {
+    const workspaceId = useWorkspaceStore.getState().workspace?.id;
+    router.push(workspaceId ? `/${workspaceId}/profile?tab=security` : "/auth/login");
+  }
+
+  return useMutation({
+    mutationFn: (token: string) => authRepository.confirmChangePassword(token),
+    onSuccess: () => {
+      toast.success("Password changed successfully.");
+      returnToSecurity();
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error, "This link is invalid or has expired."));
+      returnToSecurity();
     },
   });
 }
