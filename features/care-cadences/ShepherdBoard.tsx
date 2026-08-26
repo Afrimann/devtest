@@ -89,7 +89,7 @@ export default function ShepherdBoard() {
   const dueQuery = useContacts({ careState: 'due', limit: CARE_PAGE_SIZE, offset: 0 })
   const overdueQuery = useContacts({ careState: 'overdue', limit: CARE_PAGE_SIZE, offset: 0 })
 
-  const cadences = cadencesData?.data ?? []
+  const cadences = useMemo(() => cadencesData?.data ?? [], [cadencesData])
   const isLoading = cadencesLoading || dueQuery.isLoading || overdueQuery.isLoading
 
   const columns = useMemo(() => {

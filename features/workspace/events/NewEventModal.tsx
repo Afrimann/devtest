@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { Image as ImageIcon, Loader2, X } from 'lucide-react'
+import { toast } from 'sonner'
 import {
   Dialog,
   DialogContent,
@@ -15,6 +16,8 @@ import {
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useCreateEvent } from '@/lib/hooks/useEvents'
+import EventDateTimeFields from './EventDateTimeFields'
+import { isPastDateTime } from './event-format'
 import type { Coordinates } from './LocationPicker'
 
 // Leaflet touches `window` at import time — must never be server-rendered.
@@ -63,6 +66,12 @@ export default function NewEventModal({ open, onOpenChange }: NewEventModalProps
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (!flyer || !coords) return
+
+    if (isPastDateTime(form.date, form.time)) {
+      toast.error('Event date and time cannot be in the past.')
+      return
+    }
+
     createEvent.mutate(
       { ...form, latitude: coords.lat, longitude: coords.lng, image: flyer },
       {
@@ -99,20 +108,12 @@ export default function NewEventModal({ open, onOpenChange }: NewEventModalProps
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                  Date <span className="text-destructive">*</span>
-                </label>
-                <Input type="date" value={form.date} onChange={(e) => patch('date', e.target.value)} required />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                  Time <span className="text-destructive">*</span>
-                </label>
-                <Input type="time" value={form.time} onChange={(e) => patch('time', e.target.value)} required />
-              </div>
-            </div>
+            <EventDateTimeFields
+              date={form.date}
+              time={form.time}
+              onDateChange={(v) => patch('date', v)}
+              onTimeChange={(v) => patch('time', v)}
+            />
 
             <LocationPicker value={coords} onChange={setCoords} />
 

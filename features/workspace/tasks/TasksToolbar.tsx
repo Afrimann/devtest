@@ -2,6 +2,7 @@
 
 import { Search, X } from 'lucide-react'
 import { Input } from '@/components/ui/input'
+import { SegmentedToggle } from '@/components/ui/segmented-toggle'
 import {
   Select,
   SelectContent,
@@ -53,8 +54,6 @@ export default function TasksToolbar({
   sort,
   onSortChange,
 }: TasksToolbarProps) {
-  const mine = assigneeFilter === 'mine'
-
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
       <div className="relative flex-1 sm:max-w-md">
@@ -98,19 +97,15 @@ export default function TasksToolbar({
           </SelectContent>
         </Select>
 
-        <button
-          type="button"
-          role="switch"
-          aria-checked={mine}
-          onClick={() => onAssigneeFilterChange(mine ? 'all' : 'mine')}
-          className={`h-9 rounded-lg border px-3.5 text-sm font-medium whitespace-nowrap transition-colors ${
-            mine
-              ? 'border-primary bg-primary text-white'
-              : 'border-border bg-surface text-body hover:bg-surface-hover'
-          }`}
-        >
-          Mine
-        </button>
+        <SegmentedToggle
+          aria-label="Filter by assignee"
+          value={assigneeFilter}
+          onChange={onAssigneeFilterChange}
+          options={[
+            { value: 'all', label: 'All' },
+            { value: 'mine', label: 'Mine' },
+          ]}
+        />
 
         <Select value={sort} onValueChange={(v) => onSortChange(v as TaskSort)}>
           <SelectTrigger className="h-9 w-40" aria-label="Sort tasks">

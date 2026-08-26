@@ -7,15 +7,7 @@ import { useUserStore } from '@/lib/stores/user.store'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { resetClientState } from '@/lib/utils/reset-client-state'
 
-/**
- * Drops persisted state that belongs to a different account than the one
- * currently signed in.
- *
- * Clearing on sign-in alone isn't enough: the OAuth flow redirects the
- * browser from the provider straight back into the app, so none of our
- * sign-in code runs on that path. Checking the live session against the
- * stored owner catches every entry point, including that one.
- */
+// Drops persisted state from a different account — needed because OAuth redirects straight back into the app, skipping our own sign-in code path.
 export function SessionScopeGuard({ children }: { children: ReactNode }) {
   const session = useSession()
   const queryClient = useQueryClient()

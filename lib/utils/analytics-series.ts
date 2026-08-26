@@ -3,23 +3,7 @@ import type {
   RecentContactAnalytics,
 } from '@/lib/types/analytics.types'
 
-/**
- * feature/action pairs emitted by /analytics/summary.
- *
- * Verified against the live API on 2026-08-03 (90-day window) — the OpenAPI
- * spec documents the shape but not the values.
- *
- * Cross-checking each against /analytics/team over the same window:
- *   CONTACT_INVITE/SUBMITTED = 2 vs contactsViaQr   2  ✓
- *   CONTACT_INVITE/CREATED   = 7 vs invitesCreated  7  ✓
- *   CONTACT/STATUS_CHANGED   = 7 vs statusMoved     7  ✓
- *   CONTACT/CREATED          = 1 vs contactsCreated 33 ✗
- *
- * CONTACT/CREATED is therefore NOT a usable count of contacts created — the
- * event only fires on some creation paths. Anything needing true contact
- * counts must use contactSeriesByDay() below instead. The other three agree
- * exactly and are safe to chart.
- */
+// feature/action pairs from /analytics/summary, verified against /analytics/team on 2026-08-03 — CONTACT/CREATED undercounts, use contactSeriesByDay() instead.
 export const SUMMARY_KEYS = {
   qrSubmission: { feature: 'CONTACT_INVITE', action: 'SUBMITTED' },
   qrCodeCreated: { feature: 'CONTACT_INVITE', action: 'CREATED' },
@@ -57,14 +41,7 @@ function eachDay(from: string, to: string): string[] {
   return days
 }
 
-/**
- * Daily contact counts derived from the recent-contacts endpoint rather than
- * the summary endpoint, because `viaQr` there is a field on the contact row
- * itself — so these totals reconcile with the dashboard stat cards.
- *
- * Bounded by whatever limit the caller fetched (the endpoint caps at 50), so
- * a very busy workspace will only see its most recent contacts here.
- */
+// Daily contact counts from the recent-contacts endpoint (viaQr is a row field there) — bounded by the caller's fetch limit, capped at 50.
 export function contactSeriesByDay(
   contacts: RecentContactAnalytics[],
   from: string,
@@ -93,10 +70,7 @@ function countIn(rows: { feature: string; action: string; count: number }[], key
     .reduce((sum, row) => sum + row.count, 0)
 }
 
-/**
- * Per-day QR submissions from the segmented summary. Unlike contact creation,
- * this event is complete — see the cross-check in SUMMARY_KEYS above.
- */
+// Per-day QR submissions from the segmented summary — unlike contact creation, this event is complete (see SUMMARY_KEYS above).
 export function qrSubmissionSeriesByDay(
   response: AnalyticsSegmentedSummaryResponse | undefined,
 ): { date: string; submissions: number }[] {

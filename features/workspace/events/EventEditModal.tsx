@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { Image as ImageIcon, Loader2, X } from 'lucide-react'
+import { toast } from 'sonner'
 import {
   Dialog,
   DialogContent,
@@ -15,9 +16,10 @@ import {
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useUpdateEvent } from '@/lib/hooks/useEvents'
+import EventDateTimeFields from './EventDateTimeFields'
 import type { Event } from '@/lib/types/event.types'
 import type { Coordinates } from './LocationPicker'
-import { toDateInputValue } from './event-format'
+import { isPastDateTime, toDateInputValue } from './event-format'
 
 // Leaflet touches `window` at import time — must never be server-rendered.
 const LocationPicker = dynamic(() => import('./LocationPicker'), { ssr: false })
@@ -71,6 +73,17 @@ export default function EventEditModal({ event, onClose }: EventEditModalProps) 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (!event || !coords) return
+
+    // Only enforced when the date/time was actively changed — an already
+    // past event must still be editable for its other fields (description,
+    // flyer) without being blocked by its own unmodified date.
+    const originalDate = toDateInputValue(event.date)
+    const dateTimeChanged = form.date !== originalDate || form.time !== event.time
+    if (dateTimeChanged && isPastDateTime(form.date, form.time)) {
+      toast.error('Event date and time cannot be in the past.')
+      return
+    }
+
     updateEvent.mutate(
       {
         id: event.id,
@@ -100,20 +113,14 @@ export default function EventEditModal({ event, onClose }: EventEditModalProps) 
               <Input value={form.name} onChange={(e) => patch('name', e.target.value)} required />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                  Date <span className="text-destructive">*</span>
-                </label>
-                <Input type="date" value={form.date} onChange={(e) => patch('date', e.target.value)} required />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                  Time <span className="text-destructive">*</span>
-                </label>
-                <Input type="time" value={form.time} onChange={(e) => patch('time', e.target.value)} required />
-              </div>
-            </div>
+            <EventDateTimeFields
+              date={form.date}
+              time={form.time}
+              onDateChange={(v) => patch('date', v)}
+              onTimeChange={(v) => patch('time', v)}
+              originalDate={event ? toDateInputValue(event.date) : ''}
+              originalTime={event?.time ?? ''}
+            />
 
             <LocationPicker value={coords} onChange={setCoords} />
 

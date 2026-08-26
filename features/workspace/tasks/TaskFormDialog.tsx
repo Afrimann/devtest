@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { toast } from 'sonner'
 import {
   Dialog,
   DialogContent,
@@ -118,6 +119,17 @@ export default function TaskFormDialog({ open, onOpenChange, task }: TaskFormDia
     if (!canSubmit) return
 
     const dueAt = fromDatetimeLocalValue(dueAtLocal)
+
+    // The datetime-local `min` floor stops new past values from being
+    // picked, but a pasted value or a browser that ignores `min` could still
+    // slip one through — only enforced when the date actually changed, so
+    // editing an already-overdue task's other fields isn't blocked by its
+    // own unmodified due date.
+    const dueAtWasChanged = dueAtLocal !== toDatetimeLocalValue(task?.dueAt ?? null)
+    if (dueAtWasChanged && dueAt && new Date(dueAt).getTime() < Date.now()) {
+      toast.error('Due date and time cannot be in the past.')
+      return
+    }
 
     if (isEdit && task) {
       const payload: UpdateTaskPayload = {

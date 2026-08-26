@@ -45,15 +45,7 @@ export function useNotifications() {
 // page through its entire history to fill a five-row card.
 const IMPORTANT_SCAN_PAGE_LIMIT = 5
 
-/**
- * High-signal notifications for the dashboard's Recent Activity card.
- *
- * Deliberately shares the `['notifications', workspaceId]` infinite query with
- * useNotifications() rather than issuing its own request: NotificationBell is
- * already mounted alongside this on the dashboard, so a separate key would
- * double the network calls for the same rows. The side effect is that pages
- * fetched here are also visible to the bell, which it already handles.
- */
+// Shares useNotifications()'s query key rather than a separate request, since NotificationBell is already mounted alongside this on the dashboard.
 export function useImportantNotifications(limit = 5) {
   const { notifications, fetchNextPage, hasNextPage, isFetchingNextPage, ...query } = useNotifications()
 

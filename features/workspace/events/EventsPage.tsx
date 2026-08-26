@@ -39,8 +39,8 @@ export default function EventsPage() {
   )
   const [createOpen, setCreateOpen] = useState(false)
   const [inviteEvent, setInviteEvent] = useState<Event | null>(null)
-  const events = data?.data ?? []
-  const contacts = contactsData?.data ?? []
+  const events = useMemo(() => data?.data ?? [], [data])
+  const contacts = useMemo(() => contactsData?.data ?? [], [contactsData])
 
   const sortedEvents = useMemo(() => sortEvents(events), [events])
 

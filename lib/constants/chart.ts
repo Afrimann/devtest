@@ -1,8 +1,4 @@
-/**
- * Recharts takes colours as literal strings on props (`fill`, `stroke`) rather
- * than as classes, so it can't consume the Tailwind tokens the rest of the UI
- * uses. These mirror the palette in globals.css — keep them in sync.
- */
+// Recharts takes colours as literal string props, not classes, so these mirror globals.css's palette by hand — keep them in sync.
 export const CHART_COLORS = {
   /** Primary series — matches the brand green used across the app. */
   primary: '#2E9E52',

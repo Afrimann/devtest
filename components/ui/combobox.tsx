@@ -31,14 +31,7 @@ interface ComboboxProps {
   className?: string
 }
 
-/**
- * A Select that can be searched.
- *
- * Radix's Select only supports single-keystroke typeahead, which is unusable
- * once a list runs to hundreds of entries. This keeps the same trigger
- * appearance as SelectTrigger so the two are visually interchangeable, but
- * filters the list as you type.
- */
+// A searchable Select — Radix's own Select only supports single-keystroke typeahead, unusable past a few hundred options.
 export function Combobox({
   options,
   value,

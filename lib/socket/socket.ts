@@ -5,11 +5,7 @@ const SOCKET_URL =
 
 let socket: Socket | null = null
 
-/**
- * Returns the shared Socket.IO client. Creates it on first call.
- * Does not connect until `connectSocket()` is called.
- * Auth is handled by the httpOnly cookie via `withCredentials`.
- */
+// Shared Socket.IO client, created on first call — doesn't connect until connectSocket(); auth rides the httpOnly cookie via withCredentials.
 export function getSocket(): Socket | null {
   if (typeof window === 'undefined') return null
 
@@ -33,10 +29,7 @@ export function getSocket(): Socket | null {
   return socket
 }
 
-/**
- * Connect using the session cookie (credentials included automatically).
- * Safe to call repeatedly — no-ops if already connected.
- */
+// Connects using the session cookie; safe to call repeatedly — no-ops if already connected.
 export function connectSocket(): Socket | null {
   const client = getSocket()
   if (!client) return null
@@ -48,9 +41,7 @@ export function connectSocket(): Socket | null {
   return client
 }
 
-/**
- * Disconnect and clear the shared socket instance.
- */
+// Disconnect and clear the shared socket instance.
 export function disconnectSocket(): void {
   if (!socket) return
 

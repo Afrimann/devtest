@@ -64,10 +64,7 @@ export type LoginSuccessResponse = {
   token?: string;
 };
 
-/**
- * Credentials accepted but 2FA is required before a session is issued.
- * No `data` / session cookie yet — client must POST `/api/auth/2fa/verify`.
- */
+// Credentials accepted but 2FA is required — no session cookie yet; client must POST /api/auth/2fa/verify.
 export type LoginMfaRequiredResponse = {
   success: true;
   mfaRequired: true;

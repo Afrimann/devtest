@@ -103,7 +103,7 @@ export async function seedAuth(page: Page) {
 
   // Seed Zustand persist stores in localStorage
   await page.evaluate(
-    ({ wsId, workspace, user }) => {
+    ({ workspace, user }) => {
       localStorage.setItem(
         'harvesttrack-auth',
         JSON.stringify({ state: { accessToken: 'test-token-abc', isAuthenticated: true }, version: 0 }),
@@ -117,7 +117,7 @@ export async function seedAuth(page: Page) {
         JSON.stringify({ state: { user }, version: 0 }),
       )
     },
-    { wsId: WS_ID, workspace: WORKSPACE, user: OWNER_USER },
+    { workspace: WORKSPACE, user: OWNER_USER },
   )
 }
 
