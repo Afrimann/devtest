@@ -12,8 +12,7 @@ type NotificationsPages = InfiniteData<NotificationsResponse, number>
 
 export const NOTIFICATIONS_PAGE_SIZE = 20
 
-// Loads a page at a time (limit/offset), with fetchNextPage()/hasNextPage
-// for a "load more as you scroll" panel instead of one fixed batch of 20.
+// Loads a page at a time with fetchNextPage()/hasNextPage, for "load more as you scroll" instead of one fixed batch of 20.
 export function useNotifications() {
   const workspace = useWorkspaceStore((state) => state.workspace)
 
@@ -22,10 +21,7 @@ export function useNotifications() {
     queryFn: ({ pageParam }) =>
       notificationRepository.list({ limit: NOTIFICATIONS_PAGE_SIZE, offset: pageParam, workspaceId: workspace?.id }),
     initialPageParam: 0,
-    // Paginate on page fullness rather than `totalRecords`: a short page means
-    // we've reached the end. Deriving it from totalRecords instead breaks if
-    // the API reports it per-page rather than as a grand total, which stops
-    // pagination dead after the first page.
+    // Paginate on page fullness, not `totalRecords` — that breaks pagination dead after page one if the API reports it per-page, not as a grand total.
     getNextPageParam: (lastPage, allPages) => {
       if (lastPage.data.length < NOTIFICATIONS_PAGE_SIZE) return undefined
       return allPages.reduce((sum, page) => sum + page.data.length, 0)
@@ -39,21 +35,10 @@ export function useNotifications() {
   return { ...query, notifications, unreadCount }
 }
 
-// Bound on how far back we'll page looking for important notifications. The
-// list endpoint has no `importance` filter, so this is a client-side scan —
-// without a cap, a workspace whose notifications are all LOW/NORMAL would
-// page through its entire history to fill a five-row card.
+// Cap on the client-side scan for important notifications (no `importance` filter exists) — otherwise an all-LOW workspace pages its whole history.
 const IMPORTANT_SCAN_PAGE_LIMIT = 5
 
-/**
- * High-signal notifications for the dashboard's Recent Activity card.
- *
- * Deliberately shares the `['notifications', workspaceId]` infinite query with
- * useNotifications() rather than issuing its own request: NotificationBell is
- * already mounted alongside this on the dashboard, so a separate key would
- * double the network calls for the same rows. The side effect is that pages
- * fetched here are also visible to the bell, which it already handles.
- */
+// Shares useNotifications()'s query key rather than a separate request, since NotificationBell is already mounted alongside this on the dashboard.
 export function useImportantNotifications(limit = 5) {
   const { notifications, fetchNextPage, hasNextPage, isFetchingNextPage, ...query } = useNotifications()
 
@@ -72,11 +57,7 @@ export function useImportantNotifications(limit = 5) {
   const needsMore =
     important.length < limit && hasNextPage === true && pagesLoaded < IMPORTANT_SCAN_PAGE_LIMIT
 
-  // `pagesLoaded` must be a dependency: when a page resolves faster than React
-  // re-renders, there is no intermediate isFetchingNextPage=true render, so
-  // `needsMore`/`isFetchingNextPage` look unchanged between consecutive pages
-  // and the effect would be skipped — leaving the scan stalled after one extra
-  // page with the card stuck on its skeleton.
+  // `pagesLoaded` must be a dependency — a page resolving faster than React re-renders can skip the isFetchingNextPage=true render and stall the scan.
   useEffect(() => {
     if (needsMore && !isFetchingNextPage) fetchNextPage()
   }, [needsMore, isFetchingNextPage, pagesLoaded, fetchNextPage])
@@ -84,8 +65,7 @@ export function useImportantNotifications(limit = 5) {
   return {
     ...query,
     notifications: important.slice(0, limit),
-    // Still "loading" while we're paging for more, so the card shows its
-    // skeleton instead of flashing an empty state that's about to fill in.
+    // Still "loading" while paging for more, so the card shows its skeleton instead of flashing an empty state that's about to fill in.
     isLoading: query.isLoading || needsMore || (isFetchingNextPage && important.length < limit),
   }
 }

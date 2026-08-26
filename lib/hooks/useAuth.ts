@@ -234,12 +234,7 @@ export function useUpdateAccount() {
     mutationFn: (data: UserDetailsRequest) =>
       authRepository.updateProfile(data),
     onSuccess: (response) => {
-      // Store the response immediately — Sidebar, MorePage, and the
-      // WhatsApp message templates read the cached user rather than calling
-      // useCurrentUser themselves, so they'd otherwise stay stale. Then
-      // invalidate so useCurrentUser (the profile page's actual read
-      // source) refetches from the server instead of trusting this
-      // client-reconstructed patch as final.
+      // Store immediately (Sidebar/MorePage/WhatsApp templates read the cache directly), then invalidate so useCurrentUser refetches from the server.
       const current = useUserStore.getState().user;
       useUserStore.getState().setUser({ ...current, ...response.data });
       queryClient.invalidateQueries({ queryKey: ["users", "me"] });
@@ -437,10 +432,7 @@ export function useVerifyMagicLink() {
   });
 }
 
-// Confirms a change-password email link. Doesn't force a re-login (the
-// session that requested the change is still valid) — lands back on the
-// Security tab either way, so a failed/expired token can just be retried
-// from there instead of leaving the user stuck on a bare spinner page.
+// Confirms a change-password email link — lands back on the Security tab either way (success or expired token) rather than a dead-end spinner.
 export function useConfirmChangePassword() {
   const router = useRouter();
 

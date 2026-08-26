@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Mail } from "lucide-react";
 import { toast } from "sonner";
 import type { ApiPermission } from "@/lib/types/team.types";
-import { HttpError } from "@/lib/types/api.types";
+import { getErrorMessage } from "@/lib/utils/errors";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 import { useUpdatePermissions } from "@/lib/hooks/useTeams";
 import type { TeamMember, PermissionGroup } from "./types";
@@ -39,7 +39,8 @@ export function EditPermissionsModal({
   function togglePerm(id: ApiPermission) {
     setSelected((prev) => {
       const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
       return next;
     });
   }
@@ -98,7 +99,7 @@ export function EditPermissionsModal({
             onClick={() =>
               updatePerms(
                 { userId: member.id, permissions: [...selected] },
-                { onSuccess: onClose, onError: (error: unknown) => toast.error(error instanceof HttpError ? error.message : "Failed to update permissions.") },
+                { onSuccess: onClose, onError: (error: unknown) => toast.error(getErrorMessage(error, "Failed to update permissions.")) },
               )
             }
             disabled={isPending}

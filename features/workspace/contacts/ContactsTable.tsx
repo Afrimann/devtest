@@ -247,11 +247,9 @@ function MobileContactCard({
 }) {
   return (
     <div
-      className="rounded-xl overflow-hidden cursor-pointer"
-      style={{
-        border: `1px solid ${isSelected ? 'var(--color-success-ring)' : 'var(--color-border-card)'}`,
-        backgroundColor: isSelected ? 'var(--color-surface-active)' : 'var(--color-surface)',
-      }}
+      className={`rounded-2xl border overflow-hidden cursor-pointer transition-colors duration-150 ${
+        isSelected ? 'border-success-ring bg-surface-active' : 'border-border-card bg-surface'
+      }`}
       onClick={onNavigate}
     >
       {/* Identity row */}
@@ -262,52 +260,41 @@ function MobileContactCard({
           </div>
         )}
 
-        <div
-          className="flex items-center justify-center rounded-full font-bold shrink-0"
-          style={{ width: 40, height: 40, backgroundColor: 'var(--color-success-muted)', color: 'var(--color-primary-bright)', fontSize: 'var(--font-size-sm)' }}
-        >
-          {contact.initials}
-        </div>
-
-        <div className="flex-1 min-w-0">
-          <p className="font-semibold truncate" style={{ fontSize: 'var(--font-size-md)', color: 'var(--color-heading)' }}>
-            {contact.name}
-          </p>
-          <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-muted)', marginTop: 2 }}>
-            {contact.phone || '—'}
-          </p>
-          {contact.eventName && (
-            <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-subtle)', marginTop: 1 }}>{contact.eventName}</p>
-          )}
-        </div>
-
-        {canEdit && contact.rawContact && (
-          <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
-            <ContactActions
-              contact={contact.rawContact}
-              canUpdate={contact.canUpdate}
-              canDelete={contact.canDelete}
-            />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2">
+            <p className="truncate text-base font-semibold text-heading">{contact.name}</p>
+            <span className="shrink-0">
+              <StatusBadge stage={contact.stage} />
+            </span>
           </div>
-        )}
+          <p className="mt-0.5 truncate text-sm text-muted-foreground">
+            {contact.phone || contact.eventName || '—'}
+          </p>
+        </div>
       </div>
 
-      {/* Metadata strip */}
-      <div
-        className="flex items-center justify-between gap-2 px-4 py-2.5"
-        style={{ borderTop: '1px solid var(--color-surface-hover)' }}
-      >
-        <div className="flex items-center gap-1.5 min-w-0">
-          <StatusBadge stage={contact.stage} />
-          <SourceTag source={contact.source} />
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
+      {/* Footer strip — source/timestamp read as plain text, not a second
+          badge, so they don't compete with the stage badge above for
+          attention; matches how RecentContacts demotes source info. */}
+      <div className="flex items-center justify-between gap-2 border-t border-border-subtle px-4 py-2.5">
+        <span className="truncate text-sm text-subtle">
+          {contact.source === 'MANUAL' ? contact.lastInteraction : `${contact.source} · ${contact.lastInteraction}`}
+        </span>
+        <div className="flex items-center gap-1 shrink-0">
           {contact.phone && (
-            <WhatsAppButton phone={contact.phone} contactName={contact.name} variant="icon" />
+            <div onClick={(e) => e.stopPropagation()}>
+              <WhatsAppButton phone={contact.phone} contactName={contact.name} variant="icon" />
+            </div>
           )}
-          <span style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-subtle)' }}>
-            {contact.lastInteraction}
-          </span>
+          {canEdit && contact.rawContact && (
+            <div onClick={(e) => e.stopPropagation()}>
+              <ContactActions
+                contact={contact.rawContact}
+                canUpdate={contact.canUpdate}
+                canDelete={contact.canDelete}
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -327,22 +314,23 @@ function MobileContactsSkeleton() {
         >
           <div className="flex items-center gap-3 px-4 pt-3.5 pb-3">
             <div className="w-4 h-4 rounded animate-pulse bg-surface-hover shrink-0" />
-            <div className="rounded-full animate-pulse bg-surface-hover shrink-0" style={{ width: 40, height: 40 }} />
             <div className="flex-1 flex flex-col gap-1.5">
-              <div className="rounded animate-pulse bg-surface-hover" style={{ width: '55%', height: 14 }} />
+              <div className="flex items-center justify-between gap-2">
+                <div className="rounded animate-pulse bg-surface-hover" style={{ width: '50%', height: 14 }} />
+                <div className="rounded-full animate-pulse bg-surface-hover shrink-0" style={{ width: 78, height: 20 }} />
+              </div>
               <div className="rounded animate-pulse bg-surface-hover" style={{ width: '35%', height: 13 }} />
             </div>
-            <div className="rounded animate-pulse bg-surface-hover shrink-0" style={{ width: 28, height: 28 }} />
           </div>
           <div
             className="flex items-center justify-between px-4 py-2.5"
             style={{ borderTop: '1px solid var(--color-surface-hover)' }}
           >
+            <div className="rounded animate-pulse bg-surface-hover" style={{ width: 70, height: 12 }} />
             <div className="flex items-center gap-1.5">
-              <div className="rounded-full animate-pulse bg-surface-hover" style={{ width: 86, height: 22 }} />
-              <div className="rounded-full animate-pulse bg-surface-hover" style={{ width: 52, height: 22 }} />
+              <div className="rounded animate-pulse bg-surface-hover" style={{ width: 28, height: 28 }} />
+              <div className="rounded animate-pulse bg-surface-hover" style={{ width: 28, height: 28 }} />
             </div>
-            <div className="rounded animate-pulse bg-surface-hover" style={{ width: 48, height: 12 }} />
           </div>
         </div>
       ))}

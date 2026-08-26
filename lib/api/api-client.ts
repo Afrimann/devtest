@@ -9,10 +9,7 @@ type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 interface RequestOptions {
   method?: Method;
   body?: unknown;
-  // True for calls that require a session (auth flows via the httpOnly
-  // session cookie already, via credentials: "include") — a 401 on one of
-  // these means the session expired, unlike a 401 on a public endpoint like
-  // login where it just means bad credentials.
+  // True for calls needing a session — a 401 here means expired, unlike a public endpoint like login where it just means bad credentials.
   authenticated?: boolean;
 }
 
@@ -75,9 +72,10 @@ export async function apiRequest<T>(endpoint: string, options: RequestOptions = 
 
   const bodyObj =
     payload && typeof payload === "object" ? (payload as Record<string, unknown>) : undefined;
-  const message =
-    (typeof bodyObj?.message === "string" && bodyObj.message) ||
-    `Request failed with status ${response.status}`;
+  const hasServerMessage = typeof bodyObj?.message === "string" && bodyObj.message.length > 0;
+  const message = hasServerMessage
+    ? (bodyObj!.message as string)
+    : `Request failed with status ${response.status}`;
   const error = typeof bodyObj?.error === "string" ? bodyObj.error : undefined;
   const code = typeof bodyObj?.code === "string" ? bodyObj.code : undefined;
 
@@ -93,12 +91,12 @@ export async function apiRequest<T>(endpoint: string, options: RequestOptions = 
       handleExpiredSession();
     }
 
-    throw new HttpError(message, response.status, error, code);
+    throw new HttpError(message, response.status, error, code, hasServerMessage);
   }
 
   // Some auth endpoints return HTTP 200 with `{ success: false }` for invalid OTP/codes.
   if (bodyObj && bodyObj.success === false) {
-    throw new HttpError(message, response.status, error, code);
+    throw new HttpError(message, response.status, error, code, hasServerMessage);
   }
 
   return payload as T;

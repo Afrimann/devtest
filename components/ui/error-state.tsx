@@ -11,10 +11,7 @@ interface ErrorStateProps {
   className?: string
 }
 
-/**
- * Default template for query errors: distinguishes a 403/WORKSPACE_PERMISSION_DENIED
- * from any other failure so a permission problem never looks like an empty list.
- */
+// Distinguishes a 403/WORKSPACE_PERMISSION_DENIED from any other failure, so a permission problem never looks like an empty list.
 export function ErrorState({
   error,
   fallbackMessage = 'Something went wrong. Please refresh and try again.',

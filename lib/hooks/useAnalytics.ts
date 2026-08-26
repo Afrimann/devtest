@@ -16,14 +16,7 @@ export function useAnalyticsSummary(params: AnalyticsRange = {}) {
   })
 }
 
-/**
- * Time-bucketed counts for the dated dashboard charts. `from`/`to` are
- * required by the endpoint whenever a segment is given, so the query stays
- * disabled until the caller has a concrete range.
- *
- * Pass a memoized `range` — rangeFromPreset()/last30Days() build a fresh
- * object each call, which would otherwise change the query key every render.
- */
+// Time-bucketed dashboard chart counts; pass a memoized `range` (rangeFromPreset()/last30Days() build a fresh object each call otherwise).
 export function useSegmentedAnalyticsSummary(
   range: AnalyticsRange,
   segment: AnalyticsSegment = 'daily',

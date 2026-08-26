@@ -6,9 +6,8 @@ export function isPermissionDeniedError(error: unknown): boolean {
   return error instanceof HttpError && (error.code === PERMISSION_DENIED_CODE || error.statusCode === 403)
 }
 
-/** Prefer the server's own message — it already says exactly what's not allowed. */
+// Only a real server-sent message escapes to the user — a synthesized "Request failed with status N" or a raw JS error always uses the fallback.
 export function getErrorMessage(error: unknown, fallback: string): string {
-  if (error instanceof HttpError) return error.message
-  if (error instanceof Error && error.message) return error.message
+  if (error instanceof HttpError && error.hasServerMessage) return error.message
   return fallback
 }

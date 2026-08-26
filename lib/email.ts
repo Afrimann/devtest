@@ -1,8 +1,4 @@
-/**
- * Builds a mailto: link that opens the user's mail client with a pre-filled,
- * Bcc'd message to every selected contact at once. Bcc means the message
- * can't be personalized per recipient — there is no [Contact Name] placeholder.
- */
+// Builds a mailto: link, Bcc'd to every selected contact at once — Bcc means no per-recipient [Contact Name] placeholder is possible.
 
 export interface EventInviteEmailParams {
   evangelistName: string

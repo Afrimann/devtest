@@ -11,9 +11,7 @@ interface AuthState {
   /** Short-lived challenge token from login when `mfaRequired` is true. */
   mfaToken: string | null
 
-  // Auth itself lives entirely in the backend's httpOnly session cookie —
-  // this only clears the onboarding/workspace hints the frontend keeps for
-  // routing (middleware re-checks the real session on every request).
+  // Auth itself lives in the backend's httpOnly session cookie — this only clears the frontend's onboarding/workspace routing hints.
   clearAuth: () => void
   setPendingEmail: (email: string | null) => void
   setPendingOtp: (otp: string | null) => void

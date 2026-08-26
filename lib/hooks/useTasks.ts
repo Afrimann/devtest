@@ -40,15 +40,7 @@ export type TaskStatusCounts = {
   all: number
 } & Record<TaskStatus, number>
 
-/**
- * Exact per-status counts for the stat rail.
- *
- * Counting a fetched page client-side is wrong twice over: the list is capped
- * at the API's max limit, and it only reflects the rows for the *current*
- * status, so the other tiles would contradict what clicking them shows.
- * Instead each facet asks the server for one row and reads `totalRecords`,
- * which is the true total for that filter combination.
- */
+// Exact per-status stat-rail counts — each facet asks the server for totalRecords rather than counting a capped, single-status page client-side.
 export function useTaskStatusCounts(base: TaskFacetFilters = {}) {
   const workspaceId = useWorkspaceStore((state) => state.workspace?.id)
   const facets: (TaskStatus | undefined)[] = [undefined, ...TASK_STATUSES]

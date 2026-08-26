@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { toast } from "sonner";
 import { Loader2, ShieldCheck, ShieldOff } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -26,21 +25,15 @@ function PasswordForm() {
   const changePassword = useChangePassword();
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  // const [confirmPassword, setConfirmPassword] = useState("");
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    // if (newPassword !== confirmPassword) {
-    //   toast.error("New password and confirmation do not match.");
-    //   return;
-    // }
     changePassword.mutate(
       { oldPassword, newPassword },
       {
         onSuccess: () => {
           setOldPassword("");
           setNewPassword("");
-          // setConfirmPassword("");
         },
       },
     );
@@ -66,31 +59,18 @@ function PasswordForm() {
           className="sm:max-w-sm"
         />
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            New password
-          </label>
-          <Input
-            type="password"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            minLength={8}
-            required
-          />
-        </div>
-        {/* <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Confirm new password
-          </label>
-          <Input
-            type="password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            minLength={8}
-            required
-          />
-        </div> */}
+      <div className="flex flex-col gap-1.5">
+        <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+          New password
+        </label>
+        <Input
+          type="password"
+          value={newPassword}
+          onChange={(e) => setNewPassword(e.target.value)}
+          minLength={8}
+          required
+          className="sm:max-w-sm"
+        />
       </div>
       <div>
         <button

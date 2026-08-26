@@ -23,8 +23,7 @@ export const IMPORTANT_NOTIFICATION_LEVELS: readonly NotificationImportance[] = 
 
 export interface AppNotification {
   id: string
-  // Nullable on the API — account-level notifications (e.g. PASSWORD_CHANGED)
-  // aren't scoped to a workspace.
+  // Nullable — account-level notifications (e.g. PASSWORD_CHANGED) aren't scoped to a workspace.
   workspaceId: string | null
   recipientUserId: string
   actorUserId: string | null

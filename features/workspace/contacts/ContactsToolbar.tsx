@@ -1,9 +1,11 @@
 ﻿"use client";
 
-import { Search, Filter, X } from "lucide-react";
+import { useState } from "react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { ContactStage } from "@/lib/types/contact.types";
+import ContactsFilterSheet from "./ContactsFilterSheet";
 
 export type StageFilter =
   | "All"
@@ -42,6 +44,8 @@ interface ContactsToolbarProps {
   isChangingStage?: boolean;
   canUpdate?: boolean;
   canDelete?: boolean;
+  /** Server-side total for the current filter set — drives the mobile "N shown" readout. */
+  resultCount: number;
 }
 
 const STAGE_OPTIONS = FILTER_STAGES.filter((s): s is ContactStage => s !== "All");
@@ -64,48 +68,60 @@ export default function ContactsToolbar({
   isChangingStage,
   canUpdate = true,
   canDelete = true,
+  resultCount,
 }: ContactsToolbarProps) {
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const activeFilterCount =
+    (activeFilter === "All" ? 0 : 1) + (careFilter === "all" ? 0 : 1);
+
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-start">
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1 sm:w-64">
-            <Search
-              size={15}
-              className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-subtle"
-            />
-            <Input
-              type="text"
-              value={search}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search by name, phone..."
-              className="pl-9 pr-8"
-            />
-            {search && (
-              <button
-                onClick={() => onSearchChange("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2"
-                style={{ color: "var(--color-subtle)" }}
-              >
-                <X size={15} />
-              </button>
-            )}
-          </div>
-          <button
-            className="flex items-center justify-center rounded-lg border transition-colors duration-150 shrink-0"
-            style={{
-              width: 36,
-              height: 36,
-              color: "var(--color-muted)",
-              borderColor: "var(--color-border)",
-            }}
-            title="Advanced filters"
-          >
-            <Filter size={16} />
-          </button>
+        <div className="relative sm:w-64">
+          <Search
+            size={15}
+            className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-subtle"
+          />
+          <Input
+            type="text"
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Search by name, phone..."
+            className="pl-9 pr-8"
+          />
+          {search && (
+            <button
+              onClick={() => onSearchChange("")}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2"
+              style={{ color: "var(--color-subtle)" }}
+            >
+              <X size={15} />
+            </button>
+          )}
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
+        {/* Mobile: both filter rows collapse behind one trigger. Two scrolling
+            pill rows cost ~110px above the fold on a 375px screen and read as
+            confusing twins; the sheet keeps the list in thumb reach. */}
+        <div className="flex items-center justify-between gap-3 sm:hidden">
+          <button
+            type="button"
+            onClick={() => setFilterSheetOpen(true)}
+            aria-haspopup="dialog"
+            className="flex items-center gap-2 rounded-lg border border-border bg-surface px-3.5 py-2 text-sm font-semibold text-body shadow-sm transition-colors duration-150 hover:bg-surface-hover"
+          >
+            <SlidersHorizontal size={15} />
+            Filters
+            {activeFilterCount > 0 && (
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-sm font-bold text-white tabular-nums">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+          <span className="text-sm text-subtle tabular-nums">{resultCount} shown</span>
+        </div>
+
+        <div className="hidden sm:flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
           {FILTER_STAGES.map((stage) => {
             const isActive = stage === activeFilter;
             const label =
@@ -136,10 +152,15 @@ export default function ContactsToolbar({
         </div>
       </div>
 
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
+      {/* Desktop only — on mobile this lives in the filter sheet. Lighter,
+          smaller pills than the stage row above: this is a secondary
+          refinement, not a second equally-weighted filter, and should read
+          that way at a glance rather than as a confusing twin row. */}
+      <div className="hidden sm:flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
+        <span className="text-sm font-medium text-subtle shrink-0 pr-0.5">Care:</span>
         {(
           [
-            { key: "all", label: "All care" },
+            { key: "all", label: "All" },
             { key: "due", label: `Due (${careCounts.due})` },
             { key: "overdue", label: `Overdue (${careCounts.overdue})` },
           ] as const
@@ -150,20 +171,11 @@ export default function ContactsToolbar({
               key={key}
               type="button"
               onClick={() => onCareFilterChange(key)}
-              className="rounded-[8px] shadow-sm px-3.5 py-1.5 font-medium whitespace-nowrap transition-colors duration-150 text-sm border"
-              style={
+              className={`rounded-full px-2.5 py-1 font-medium whitespace-nowrap transition-colors duration-150 text-sm border ${
                 isActive
-                  ? {
-                      backgroundColor: "var(--color-primary)",
-                      color: "var(--color-surface)",
-                      borderColor: "var(--color-primary)",
-                    }
-                  : {
-                      backgroundColor: "var(--color-surface)",
-                      color: "var(--color-body)",
-                      borderColor: "var(--color-border)",
-                    }
-              }
+                  ? "border-primary bg-surface-active text-primary"
+                  : "border-transparent text-muted-foreground hover:bg-surface-hover"
+              }`}
             >
               {label}
             </button>
@@ -245,6 +257,18 @@ export default function ContactsToolbar({
           </div>
         </div>
       )}
+
+      <ContactsFilterSheet
+        open={filterSheetOpen}
+        onOpenChange={setFilterSheetOpen}
+        activeFilter={activeFilter}
+        onFilterChange={onFilterChange}
+        stageCounts={stageCounts}
+        careFilter={careFilter}
+        onCareFilterChange={onCareFilterChange}
+        careCounts={careCounts}
+        resultCount={resultCount}
+      />
     </div>
   );
 }

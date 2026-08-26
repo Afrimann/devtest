@@ -4,10 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { contactInviteRepository } from '@/lib/repositories/contact-invite.repository'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 
-/**
- * Every QR invite in the workspace, with its `usedCount`. This is the only
- * real QR-usage signal the API exposes — there is no scan-tracking endpoint.
- */
+// Every QR invite in the workspace with its `usedCount` — the only real QR-usage signal the API exposes; there's no scan-tracking endpoint.
 export function useContactInvites() {
   const workspace = useWorkspaceStore((state) => state.workspace)
 
@@ -28,18 +25,13 @@ export function useContactInvite(
     queryKey: ['contact-invite', workspaceId, evangelistId],
     queryFn: () => contactInviteRepository.create(workspaceId!, { evangelistId: evangelistId! }),
     enabled: enabled && !!workspaceId && !!evangelistId,
-    // The invite is stable per missionary — reuse it across remounts (e.g.
-    // navigating away and back to the QR tab) instead of re-issuing a
-    // create call every time, which only needs to run once every few
-    // minutes and shouldn't fail just because the screen was revisited.
+    // The invite is stable per missionary — reuse it across remounts rather than re-issuing a create call every time the QR tab is revisited.
     staleTime: 5 * 60 * 1000,
     retry: 1,
   })
 }
 
-// The invite's own qrCodeUrl is a short-lived signed S3 URL, so it can't just
-// be cached alongside the (long-lived) invite record — it needs to be
-// (re)fetched from this dedicated endpoint each time it's actually displayed.
+// The invite's qrCodeUrl is a short-lived signed S3 URL, so it can't be cached with the long-lived invite record — refetch each time it's shown.
 export function useInviteQrImage(
   workspaceId: string | undefined,
   inviteId: string | undefined,

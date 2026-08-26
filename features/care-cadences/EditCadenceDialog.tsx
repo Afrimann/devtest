@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -82,31 +82,38 @@ export default function EditCadenceDialog({ cadence, open, onOpenChange }: EditC
   const [trigger, setTrigger] = useState<CareCadenceTrigger>('NO_ACTIVITY')
   const [newDay, setNewDay] = useState('')
 
-  useEffect(() => {
-    if (!open) return
-    if (cadence) {
-      setName(cadence.name)
-      setStages([...cadence.stages])
-      setCheckpoints([...cadence.checkpoints])
-      setSeverityByCheckpoint({ ...cadence.severityByCheckpoint })
-      setEscalateTo(cadence.escalateTo)
-      setChannels([...cadence.channels])
-      setSources([...cadence.sources])
-      setAssignedOnly(cadence.assignedOnly)
-      setTrigger(cadence.trigger)
-    } else {
-      setName(CREATE_DEFAULTS.name)
-      setStages([...CREATE_DEFAULTS.stages])
-      setCheckpoints([...CREATE_DEFAULTS.checkpoints])
-      setSeverityByCheckpoint({ ...CREATE_DEFAULTS.severityByCheckpoint })
-      setEscalateTo(CREATE_DEFAULTS.escalateTo)
-      setChannels([...CREATE_DEFAULTS.channels])
-      setSources([...CREATE_DEFAULTS.sources])
-      setAssignedOnly(CREATE_DEFAULTS.assignedOnly)
-      setTrigger(CREATE_DEFAULTS.trigger)
+  // Seed the form when the dialog opens, or when it's pointed at a
+  // different cadence. Keyed on the id rather than the cadence object so a
+  // background refetch can't wipe edits the user is part-way through.
+  const seedKey = `${open ? 'open' : 'closed'}:${cadence?.id ?? 'new'}`
+  const [seededKey, setSeededKey] = useState(seedKey)
+  if (seedKey !== seededKey) {
+    setSeededKey(seedKey)
+    if (open) {
+      if (cadence) {
+        setName(cadence.name)
+        setStages([...cadence.stages])
+        setCheckpoints([...cadence.checkpoints])
+        setSeverityByCheckpoint({ ...cadence.severityByCheckpoint })
+        setEscalateTo(cadence.escalateTo)
+        setChannels([...cadence.channels])
+        setSources([...cadence.sources])
+        setAssignedOnly(cadence.assignedOnly)
+        setTrigger(cadence.trigger)
+      } else {
+        setName(CREATE_DEFAULTS.name)
+        setStages([...CREATE_DEFAULTS.stages])
+        setCheckpoints([...CREATE_DEFAULTS.checkpoints])
+        setSeverityByCheckpoint({ ...CREATE_DEFAULTS.severityByCheckpoint })
+        setEscalateTo(CREATE_DEFAULTS.escalateTo)
+        setChannels([...CREATE_DEFAULTS.channels])
+        setSources([...CREATE_DEFAULTS.sources])
+        setAssignedOnly(CREATE_DEFAULTS.assignedOnly)
+        setTrigger(CREATE_DEFAULTS.trigger)
+      }
+      setNewDay('')
     }
-    setNewDay('')
-  }, [cadence, open])
+  }
 
   function toggleStage(status: number) {
     setStages((prev) =>

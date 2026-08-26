@@ -31,6 +31,13 @@ export function formatEventTime(time: string): string {
   return `${displayHours}:${minutesStr.padStart(2, '0')} ${period}`
 }
 
+/** Combines a bare "YYYY-MM-DD" + "HH:mm" pair and checks it against `now`. */
+export function isPastDateTime(date: string, time: string, now: Date = new Date()): boolean {
+  if (!date || !time) return false
+  const combined = new Date(`${date}T${time}`)
+  return !Number.isNaN(combined.getTime()) && combined.getTime() < now.getTime()
+}
+
 export function getEventStatus(event: { date: string }): 'today' | 'upcoming' | 'past' {
   const eventDate = parseEventDate(event.date)
   if (Number.isNaN(eventDate.getTime())) return 'upcoming'

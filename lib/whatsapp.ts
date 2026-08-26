@@ -1,8 +1,4 @@
-/**
- * Builds a wa.me deep link that opens WhatsApp with a pre-filled message.
- * On mobile: opens the WhatsApp app directly.
- * On desktop: falls back to WhatsApp Web automatically — nothing extra to build.
- */
+// Builds a wa.me deep link with a pre-filled message — opens the app on mobile, falls back to WhatsApp Web on desktop automatically.
 
 export interface WhatsAppLinkParams {
   phone: string

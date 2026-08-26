@@ -31,14 +31,7 @@ export function useContact(contactId: string, workspaceId: string) {
   return { ...query, data }
 }
 
-/**
- * Contacts list. Pass `limit`/`offset` for server-side pagination (the table
- * does); omit them to get the workspace-wide list used for stage counts and
- * CSV export.
- *
- * `keepPreviousData` means paging keeps the previous page's rows on screen
- * while the next one loads, so the table doesn't collapse between pages.
- */
+// Pass limit/offset for server-side pagination (the table does); omit for the workspace-wide list used by stage counts and CSV export.
 export function useContacts(filters: ContactsQueryParams = {}) {
   const workspace = useWorkspaceStore((state) => state.workspace)
   const { data: membersData } = useMembers(workspace?.id)
@@ -67,11 +60,7 @@ export function useContacts(filters: ContactsQueryParams = {}) {
   return { ...query, data }
 }
 
-/**
- * Fetches every contact matching the given filters, ignoring the table's
- * page window. Used by CSV export, which must cover the whole filtered set
- * rather than whichever 20 rows happen to be on screen.
- */
+// Fetches every contact matching the filters, ignoring the table's page window — CSV export needs the whole filtered set, not just one page.
 export function useFetchAllContacts() {
   const workspaceId = useWorkspaceStore((state) => state.workspace?.id)
   const queryClient = useQueryClient()

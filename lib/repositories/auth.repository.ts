@@ -147,8 +147,7 @@ export const authRepository = {
       authenticated: true,
     }),
 
-  // Public — the token itself is the credential (an emailed link, possibly
-  // opened on a different device/session), so no session cookie is required.
+  // Public — the token itself is the credential (an emailed link, possibly opened on a different device), so no session cookie is required.
   confirmChangePassword: (token: string) =>
     apiRequest<MessageResponse>("/api/auth/confirm-change-password", {
       method: "POST",

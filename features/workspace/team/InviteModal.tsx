@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import type { ApiPermission } from "@/lib/types/team.types";
-import { HttpError } from "@/lib/types/api.types";
+import { getErrorMessage } from "@/lib/utils/errors";
 import { Input } from "@/components/ui/input";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 import { useInviteMember } from "@/lib/hooks/useTeams";
@@ -43,7 +43,8 @@ export function InviteModal({
   function togglePerm(id: ApiPermission) {
     setSelected((prev) => {
       const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
       return next;
     });
     setActivePreset("Custom");
@@ -72,7 +73,7 @@ export function InviteModal({
           toast.success("Invite link sent successfully.");
           onClose();
         },
-        onError: (error) => toast.error(error instanceof HttpError ? error.message : "Failed to send invite."),
+        onError: (error) => toast.error(getErrorMessage(error, "Failed to send invite.")),
       },
     );
   }

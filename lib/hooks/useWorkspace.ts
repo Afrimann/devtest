@@ -8,6 +8,7 @@ import { workspaceRepository } from '@/lib/repositories/workspace.repository'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { useSession } from '@/lib/hooks/useAuth'
 import { HttpError } from '@/lib/types/api.types'
+import { getErrorMessage } from '@/lib/utils/errors'
 import type { Workspace } from '@/lib/types/auth.types'
 
 function setOnboardingCookie() {
@@ -67,8 +68,7 @@ export function useWorkspaces() {
   return { ...query, isLoading: session.isLoading || query.isLoading }
 }
 
-// Silently keeps the Zustand workspace store in sync with the server.
-// If the workspace no longer exists (404/403), clears all state and redirects.
+// Keeps the Zustand workspace store in sync with the server; if it no longer exists (404/403), clears all state and redirects.
 export function useWorkspaceSync() {
   const { workspace, setWorkspace, clearWorkspace } = useWorkspaceStore()
   const router = useRouter()
@@ -120,7 +120,7 @@ export function useDeleteWorkspace() {
       }
     },
     onError: (error) => {
-      toast.error(error instanceof HttpError ? error.message : 'Could not delete workspace. Please try again.')
+      toast.error(getErrorMessage(error, 'Could not delete workspace. Please try again.'))
     },
   })
 }

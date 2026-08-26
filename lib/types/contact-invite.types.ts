@@ -10,11 +10,7 @@ export interface ContactInvite {
   status: boolean;
 }
 
-/**
- * The list shape, which differs from the create shape: no token/URL (those are
- * only handed out at creation), but it does carry `usedCount` — the number of
- * contacts actually submitted through that QR code.
- */
+// The list shape differs from create: no token/URL (only handed out at creation), but it does carry `usedCount`.
 export interface ContactInviteSummary {
   id: string;
   workspaceId: string;
