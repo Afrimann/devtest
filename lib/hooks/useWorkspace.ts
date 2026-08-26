@@ -68,8 +68,7 @@ export function useWorkspaces() {
   return { ...query, isLoading: session.isLoading || query.isLoading }
 }
 
-// Silently keeps the Zustand workspace store in sync with the server.
-// If the workspace no longer exists (404/403), clears all state and redirects.
+// Keeps the Zustand workspace store in sync with the server; if it no longer exists (404/403), clears all state and redirects.
 export function useWorkspaceSync() {
   const { workspace, setWorkspace, clearWorkspace } = useWorkspaceStore()
   const router = useRouter()

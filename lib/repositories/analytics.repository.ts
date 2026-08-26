@@ -18,8 +18,7 @@ function toQueryString(params: object): string {
   return query ? `?${query}` : ''
 }
 
-// The endpoint rejects anything outside 1–50 with a 400, so clamp rather
-// than letting a caller's larger request fail the whole query.
+// The endpoint rejects anything outside 1–50 with a 400 — clamp rather than letting a larger request fail the whole query.
 export const RECENT_CONTACTS_MAX_LIMIT = 50
 
 export const analyticsRepository = {
@@ -29,8 +28,7 @@ export const analyticsRepository = {
       { authenticated: true },
     ),
 
-  // Separate from getSummary because the endpoint switches response shape on
-  // `segment`, and `from`/`to` are required once it's present — a 400 otherwise.
+  // Separate from getSummary — the endpoint switches response shape on `segment`, which then requires `from`/`to` or returns a 400.
   getSegmentedSummary: (
     workspaceId: string,
     params: Required<AnalyticsRange> & { segment: AnalyticsSegment },

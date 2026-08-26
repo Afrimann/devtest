@@ -7,13 +7,7 @@ function removeCookie(name: string) {
   document.cookie = `${name}=; path=/; max-age=0`
 }
 
-/**
- * Wipes every trace of the previous account from this device — persisted
- * stores, routing cookies, and cached server data. Runs whenever a new
- * session begins, because localStorage is scoped to the origin rather than
- * to the signed-in user, so a fresh account would otherwise inherit
- * whatever the last account left behind.
- */
+// Wipes the previous account's stores/cookies/cached data — localStorage is origin-scoped, so a fresh account would otherwise inherit it.
 export function resetClientState(queryClient?: QueryClient) {
   useUserStore.getState().clearUser()
   useWorkspaceStore.getState().clearWorkspace()

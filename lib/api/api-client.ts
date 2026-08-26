@@ -9,10 +9,7 @@ type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 interface RequestOptions {
   method?: Method;
   body?: unknown;
-  // True for calls that require a session (auth flows via the httpOnly
-  // session cookie already, via credentials: "include") — a 401 on one of
-  // these means the session expired, unlike a 401 on a public endpoint like
-  // login where it just means bad credentials.
+  // True for calls needing a session — a 401 here means expired, unlike a public endpoint like login where it just means bad credentials.
   authenticated?: boolean;
 }
 

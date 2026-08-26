@@ -1,7 +1,4 @@
-/**
- * Tracks portaled Select open state so Dialog can ignore the same
- * outside-click that dismisses the Select (Select portals outside DialogContent).
- */
+// Tracks portaled Select open state so Dialog can ignore the same outside-click that dismisses the Select.
 let openSelectCount = 0
 
 export function markSelectOpen() {

@@ -19,10 +19,7 @@ function toQueryString(params: object): string {
   return query ? `?${query}` : ''
 }
 
-// The endpoint paginates (default limit 20). The contacts table now passes an
-// explicit limit/offset, but callers that need workspace-wide aggregates
-// (stage counts, CSV export) still ask for the whole list, so an unspecified
-// limit falls back to a page large enough for realistic workspace sizes.
+// The contacts table passes explicit limit/offset now, but callers needing workspace-wide aggregates (stage counts, CSV export) still want the full list.
 export const FULL_LIST_LIMIT = 1000
 
 export const contactRepository = {
