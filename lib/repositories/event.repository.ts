@@ -5,6 +5,10 @@ import type {
   UpdateEventRequest,
   EventResponse,
   EventsResponse,
+  PublicEventResponse,
+  PublicEventSubscriptionStatusResponse,
+  SubscribePublicEventRequest,
+  SubscribePublicEventResponse,
 } from '../types/event.types'
 
 function toEventFormData(payload: CreateEventRequest | UpdateEventRequest): FormData {
@@ -25,6 +29,26 @@ export const eventRepository = {
 
   getEventById: (workspaceId: string, eventId: string) =>
     apiRequest<EventResponse>(`/api/workspaces/${workspaceId}/events/${eventId}`, { authenticated: true }),
+
+  /** Unauthenticated event detail for the public share page. */
+  getPublicById: (eventId: string) =>
+    apiRequest<PublicEventResponse>(`/api/public/events/${eventId}`),
+
+  /**
+   * RSVP “I’m coming”. Identity is a client UUID (`subscriberKey`).
+   * Backend should rate-limit by IP separately — do not use IP as the unique key.
+   */
+  subscribePublic: (eventId: string, body: SubscribePublicEventRequest) =>
+    apiRequest<SubscribePublicEventResponse>(`/api/public/events/${eventId}/subscribe`, {
+      method: 'POST',
+      body,
+    }),
+
+  /** Whether this anonymous UUID already RSVP’d for the event. */
+  getPublicSubscription: (eventId: string, subscriberKey: string) =>
+    apiRequest<PublicEventSubscriptionStatusResponse>(
+      `/api/public/events/${eventId}/subscriptions/${encodeURIComponent(subscriberKey)}`,
+    ),
 
   createEvent: (workspaceId: string, payload: CreateEventRequest) =>
     apiRequest<CreateEventResponse>(`/api/workspaces/${workspaceId}/events`, {

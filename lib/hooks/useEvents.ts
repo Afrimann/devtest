@@ -4,8 +4,10 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { eventRepository } from '@/lib/repositories/event.repository'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
-import type { CreateEventRequest, UpdateEventRequest } from '@/lib/types/event.types'
+import type { CreateEventRequest, PublicEventResponse, UpdateEventRequest } from '@/lib/types/event.types'
+import { HttpError } from '@/lib/types/api.types'
 import { getErrorMessage as errorMsg } from '@/lib/utils/errors'
+import { writeLocalRsvp } from '@/lib/utils/event-subscriber'
 
 export interface CreateEventFormInput {
   name: string
@@ -55,6 +57,82 @@ export function useEvent(eventId: string, workspaceId: string) {
     queryFn: () => eventRepository.getEventById(workspaceId, eventId),
     enabled: !!workspaceId && !!eventId,
     staleTime: 2 * 60 * 1000,
+  })
+}
+
+export function usePublicEvent(eventId: string | undefined) {
+  return useQuery({
+    queryKey: ['events', 'public', eventId],
+    queryFn: () => eventRepository.getPublicById(eventId!),
+    enabled: !!eventId,
+    staleTime: 2 * 60 * 1000,
+    retry: false,
+  })
+}
+
+export function usePublicEventSubscription(
+  eventId: string | undefined,
+  subscriberKey: string | undefined,
+) {
+  return useQuery({
+    queryKey: ['events', 'public', eventId, 'subscription', subscriberKey],
+    queryFn: async () => {
+      try {
+        const res = await eventRepository.getPublicSubscription(eventId!, subscriberKey!)
+        return {
+          data: {
+            ...res.data,
+            // 200 with a subscription record ⇒ subscribed unless API says otherwise.
+            subscribed: res.data.subscribed !== false,
+            eventId: res.data.eventId ?? eventId,
+            subscriberKey: res.data.subscriberKey ?? subscriberKey,
+          },
+        }
+      } catch (error) {
+        // Not subscribed often comes back as 404 — treat as a clean miss.
+        if (error instanceof HttpError && error.statusCode === 404) {
+          return { data: { subscribed: false, eventId, subscriberKey } }
+        }
+        throw error
+      }
+    },
+    enabled: !!eventId && !!subscriberKey,
+    staleTime: 60 * 1000,
+    retry: false,
+  })
+}
+
+export function useSubscribePublicEvent(eventId: string | undefined) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (subscriberKey: string) =>
+      eventRepository.subscribePublic(eventId!, { subscriberKey }),
+    onSuccess: (response, subscriberKey) => {
+      writeLocalRsvp(eventId!, true)
+      queryClient.setQueryData<PublicEventResponse>(['events', 'public', eventId], (prev) => {
+        if (!prev?.data) return prev
+        return {
+          ...prev,
+          data: {
+            ...prev.data,
+            subscriberCount: response.data.subscriberCount,
+            subscriptionCount: response.data.subscriberCount,
+          },
+        }
+      })
+      queryClient.setQueryData(['events', 'public', eventId, 'subscription', subscriberKey], {
+        data: {
+          subscribed: true,
+          eventId,
+          subscriberKey,
+        },
+      })
+      toast.success("You're on the list — see you there!")
+    },
+    onError: (error) => {
+      toast.error(errorMsg(error, 'Could not save your RSVP. Please try again.'))
+    },
   })
 }
 

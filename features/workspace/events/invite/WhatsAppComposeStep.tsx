@@ -10,6 +10,7 @@ import type { Contact } from '@/lib/types/contact.types'
 import type { Event } from '@/lib/types/event.types'
 import {
   buildEventInviteLink,
+  buildPublicEventUrl,
   DEFAULT_EVENT_INVITE_TEMPLATE,
   EVENT_INVITE_TEMPLATE_MAX_LENGTH,
   renderEventInviteMessage,
@@ -25,6 +26,7 @@ const PLACEHOLDERS = [
   '[Date]',
   '[Time]',
   '[Location]',
+  '[Event Link]',
 ]
 
 interface WhatsAppComposeStepProps {
@@ -44,6 +46,7 @@ export default function WhatsAppComposeStep({ event, contacts }: WhatsAppCompose
   const date = formatEventDate(event.date)
   const time = formatEventTime(event.time)
   const location = locationLabel ?? ''
+  const eventLink = buildPublicEventUrl(event.id)
 
   const previewContact = contacts[0]
   const preview = previewContact
@@ -55,6 +58,7 @@ export default function WhatsAppComposeStep({ event, contacts }: WhatsAppCompose
         date,
         time,
         location,
+        eventLink,
         templateText: template,
       })
     : ''
@@ -73,6 +77,7 @@ export default function WhatsAppComposeStep({ event, contacts }: WhatsAppCompose
       date,
       time,
       location,
+      eventLink,
       templateText: template,
     })
     window.open(link, '_blank', 'noopener,noreferrer')

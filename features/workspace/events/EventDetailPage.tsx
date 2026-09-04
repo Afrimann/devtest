@@ -50,8 +50,8 @@ function EventSkeleton() {
       {/* Report skeleton */}
       <div className="rounded-2xl bg-white p-5 sm:p-6 flex flex-col gap-5" style={{ border: '1px solid var(--color-border-card)' }}>
         <div className="h-3 w-16 rounded bg-surface-hover" />
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {Array.from({ length: 3 }).map((_, i) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="rounded-xl bg-muted p-4 h-16" />
           ))}
         </div>
