@@ -46,14 +46,23 @@ export interface EventInviteLinkParams {
   date: string
   time: string
   location: string
-  /** Override the default template. Supports [Contact Name], [Evangelist Name], [Church Name], [Event Name], [Date], [Time], [Location]. */
+  /** Absolute URL to the public event page (`/events/:id`). */
+  eventLink: string
+  /** Override the default template. Supports [Contact Name], [Evangelist Name], [Church Name], [Event Name], [Date], [Time], [Location], [Event Link]. */
   templateText?: string
 }
 
-export const EVENT_INVITE_TEMPLATE_MAX_LENGTH = 200
+export const EVENT_INVITE_TEMPLATE_MAX_LENGTH = 280
 
 export const DEFAULT_EVENT_INVITE_TEMPLATE =
-  "Hi [Contact Name], this is [Evangelist Name] from [Church Name]. Join us for [Event Name] on [Date] at [Time] at [Location]. We'd love to have you with us!"
+  "Hi [Contact Name], this is [Evangelist Name] from [Church Name]. Join us for [Event Name] on [Date] at [Time] at [Location]. We'd love to have you with us!\n\nView event: [Event Link]"
+
+export function buildPublicEventUrl(eventId: string, origin?: string): string {
+  const base =
+    origin ??
+    (typeof window !== 'undefined' ? window.location.origin : '')
+  return `${base.replace(/\/$/, '')}/events/${eventId}`
+}
 
 export function renderEventInviteMessage({
   contactName,
@@ -63,6 +72,7 @@ export function renderEventInviteMessage({
   date,
   time,
   location,
+  eventLink,
   templateText = DEFAULT_EVENT_INVITE_TEMPLATE,
 }: Omit<EventInviteLinkParams, 'phone'>): string {
   return templateText
@@ -73,6 +83,7 @@ export function renderEventInviteMessage({
     .replace(/\[Date\]/g, date)
     .replace(/\[Time\]/g, time)
     .replace(/\[Location\]/g, location)
+    .replace(/\[Event Link\]/g, eventLink)
     .trim()
 }
 

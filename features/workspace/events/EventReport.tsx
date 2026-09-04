@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
-import { Users, TrendingUp, Award } from 'lucide-react'
+import { Users, TrendingUp, Award, UserCheck } from 'lucide-react'
 import { useContacts } from '@/lib/hooks/useContacts'
 import { AXIS_TICK, CHART_COLORS } from '@/lib/constants/chart'
 import type { Event } from '@/lib/types/event.types'
@@ -44,11 +44,22 @@ export default function EventReport({ event }: EventReportProps) {
     ? Math.round((linkedContacts.filter((c) => c.stage !== 'New Contact').length / linkedContacts.length) * 100)
     : 0
 
+  const rsvpCount = event.subscriptionCount ?? 0
+
   return (
     <div className="rounded-2xl border border-border-card bg-white p-5 sm:p-6 flex flex-col gap-5">
       <p className="text-sm font-bold uppercase tracking-widest text-subtle">Report</p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-xl bg-primary/10 p-4 flex items-center gap-3">
+          <UserCheck size={18} className="text-primary shrink-0" />
+          <div>
+            <p className="text-lg font-bold text-heading">{rsvpCount}</p>
+            <p className="text-sm text-muted-foreground">
+              {rsvpCount === 1 ? 'RSVP' : 'RSVPs'}
+            </p>
+          </div>
+        </div>
         <div className="rounded-xl bg-success-muted p-4 flex items-center gap-3">
           <Users size={18} className="text-success-text shrink-0" />
           <div>
