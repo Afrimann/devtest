@@ -1,24 +1,24 @@
-'use client'
+"use client";
 
-import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useMotionValue, animate } from 'framer-motion'
-import { Check, Loader2 } from 'lucide-react'
-import { useSubscribePublicEvent, usePublicEventSubscription } from '@/lib/hooks/useEvents'
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useMotionValue, animate } from "framer-motion";
+import { Check, Loader2 } from "lucide-react";
+import { useSubscribePublicEvent, usePublicEventSubscription } from "@/lib/hooks/useEvents";
 import {
   getOrCreateEventSubscriberId,
   readLocalRsvp,
   writeLocalRsvp,
-} from '@/lib/utils/event-subscriber'
+} from "@/lib/utils/event-subscriber";
 
-const HOLD_MS = 700
-const MAX_VISIBLE_SEATS = 11
+const HOLD_MS = 700;
+const MAX_VISIBLE_SEATS = 11;
 
 function seatOffsets(count: number): number[] {
-  const n = Math.max(1, count)
+  const n = Math.max(1, count);
   return Array.from({ length: n }, (_, i) => {
-    const t = n === 1 ? 0.5 : i / (n - 1)
-    return -40 + t * 80
-  })
+    const t = n === 1 ? 0.5 : i / (n - 1);
+    return -40 + t * 80;
+  });
 }
 
 function GatheringVisual({
@@ -27,34 +27,36 @@ function GatheringVisual({
   holdProgress,
   pending,
 }: {
-  others: number
-  going: boolean
-  holdProgress: number
-  pending: boolean
+  others: number;
+  going: boolean;
+  holdProgress: number;
+  pending: boolean;
 }) {
-  const otherCount = Math.min(Math.max(others, 0), MAX_VISIBLE_SEATS)
-  const visibleSlots = Math.max(otherCount, 3)
-  const offsets = seatOffsets(visibleSlots)
+  const otherCount = Math.min(Math.max(others, 0), MAX_VISIBLE_SEATS);
+  const visibleSlots = Math.max(otherCount, 3);
+  const offsets = seatOffsets(visibleSlots);
 
   return (
     <div className="relative mx-auto h-40 w-full max-w-sm select-none" aria-hidden>
       <div
         className="absolute left-1/2 bottom-4 h-10 w-56 -translate-x-1/2 rounded-[100%] opacity-70"
-        style={{ background: 'radial-gradient(ellipse, var(--color-success-muted) 0%, transparent 70%)' }}
+        style={{
+          background: "radial-gradient(ellipse, var(--color-success-muted) 0%, transparent 70%)",
+        }}
       />
 
       {offsets.map((deg, i) => {
-        const rad = (deg * Math.PI) / 180
-        const x = Math.sin(rad) * 110
-        const y = 22 - Math.cos(rad) * 44
-        const filled = i < otherCount
+        const rad = (deg * Math.PI) / 180;
+        const x = Math.sin(rad) * 110;
+        const y = 22 - Math.cos(rad) * 44;
+        const filled = i < otherCount;
         return (
           <motion.div
             key={`seat-${i}`}
             className="absolute left-1/2 top-1/2"
             initial={{ opacity: 0, scale: 0.6 }}
             animate={{ opacity: filled ? 1 : 0.28, scale: 1 }}
-            transition={{ delay: i * 0.03, type: 'spring', stiffness: 320, damping: 22 }}
+            transition={{ delay: i * 0.03, type: "spring", stiffness: 320, damping: 22 }}
             style={{ x: x - 14, y: y - 14 }}
           >
             <div
@@ -62,22 +64,29 @@ function GatheringVisual({
               style={{
                 backgroundColor: filled
                   ? i % 3 === 0
-                    ? 'var(--color-primary)'
+                    ? "var(--color-primary)"
                     : i % 3 === 1
-                      ? 'var(--color-primary-bright)'
-                      : '#86b89a'
-                  : 'var(--color-surface-hover)',
+                      ? "var(--color-primary-bright)"
+                      : "#86b89a"
+                  : "var(--color-surface-hover)",
               }}
             />
           </motion.div>
-        )
+        );
       })}
 
       <div className="absolute left-1/2 top-[60%] -translate-x-1/2 -translate-y-1/2">
         <div className="relative flex h-16 w-16 items-center justify-center">
           {!going && (
             <svg className="absolute inset-0 -rotate-90" viewBox="0 0 64 64" width={64} height={64}>
-              <circle cx="32" cy="32" r="28" fill="none" stroke="var(--color-border)" strokeWidth="3" />
+              <circle
+                cx="32"
+                cy="32"
+                r="28"
+                fill="none"
+                stroke="var(--color-border)"
+                strokeWidth="3"
+              />
               <circle
                 cx="32"
                 cy="32"
@@ -100,7 +109,7 @@ function GatheringVisual({
                 initial={{ scale: 0.4, y: 14, opacity: 0 }}
                 animate={{ scale: 1, y: 0, opacity: 1 }}
                 exit={{ scale: 0.6, opacity: 0 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 16 }}
+                transition={{ type: "spring", stiffness: 400, damping: 16 }}
               >
                 {pending ? (
                   <Loader2 size={18} className="animate-spin" />
@@ -121,7 +130,7 @@ function GatheringVisual({
                 transition={
                   holdProgress > 0
                     ? { duration: 0.05 }
-                    : { duration: 2.4, repeat: Infinity, ease: 'easeInOut' }
+                    : { duration: 2.4, repeat: Infinity, ease: "easeInOut" }
                 }
               >
                 {pending ? (
@@ -150,43 +159,43 @@ function GatheringVisual({
         </p>
       )}
     </div>
-  )
+  );
 }
 
 export default function EventRsvpInteraction({
   eventId,
   subscriberCount,
 }: {
-  eventId: string
-  subscriberCount?: number
+  eventId: string;
+  subscriberCount?: number;
 }) {
-  const [subscriberKey, setSubscriberKey] = useState('')
-  const [going, setGoing] = useState(false)
-  const subscription = usePublicEventSubscription(eventId, subscriberKey || undefined)
-  const subscribe = useSubscribePublicEvent(eventId)
-  const pending = subscribe.isPending
-  const checking = !!subscriberKey && subscription.isLoading
+  const [subscriberKey, setSubscriberKey] = useState("");
+  const [going, setGoing] = useState(false);
+  const subscription = usePublicEventSubscription(eventId, subscriberKey || undefined);
+  const subscribe = useSubscribePublicEvent(eventId);
+  const pending = subscribe.isPending;
+  const checking = !!subscriberKey && subscription.isLoading;
 
-  const holdProgress = useMotionValue(0)
-  const [progress, setProgress] = useState(0)
-  const holdAnim = useRef<ReturnType<typeof animate> | null>(null)
-  const completedHold = useRef(false)
+  const holdProgress = useMotionValue(0);
+  const [progress, setProgress] = useState(0);
+  const holdAnim = useRef<ReturnType<typeof animate> | null>(null);
+  const completedHold = useRef(false);
 
   useEffect(() => {
-    setSubscriberKey(getOrCreateEventSubscriberId())
-  }, [eventId])
+    setSubscriberKey(getOrCreateEventSubscriberId());
+  }, [eventId]);
 
   // Prefer server status; fall back to localStorage while the check loads / if it fails.
   useEffect(() => {
-    if (!subscriberKey) return
+    if (!subscriberKey) return;
     if (subscription.isSuccess) {
-      const subscribed = !!subscription.data?.data.subscribed
-      setGoing(subscribed)
-      writeLocalRsvp(eventId, subscribed)
-      return
+      const subscribed = !!subscription.data?.data.subscribed;
+      setGoing(subscribed);
+      writeLocalRsvp(eventId, subscribed);
+      return;
     }
     if (subscription.isError || (!subscription.isFetching && !subscription.data)) {
-      setGoing(readLocalRsvp(eventId))
+      setGoing(readLocalRsvp(eventId));
     }
   }, [
     eventId,
@@ -195,52 +204,54 @@ export default function EventRsvpInteraction({
     subscription.isError,
     subscription.isFetching,
     subscription.data,
-  ])
+  ]);
 
   useEffect(() => {
-    if (subscribe.isSuccess) setGoing(true)
-  }, [subscribe.isSuccess])
+    if (subscribe.isSuccess) setGoing(true);
+  }, [subscribe.isSuccess]);
 
-  useEffect(() => holdProgress.on('change', (v) => setProgress(v)), [holdProgress])
+  useEffect(() => holdProgress.on("change", (v) => setProgress(v)), [holdProgress]);
 
   function startHold() {
-    if (!subscriberKey || pending || going || checking) return
-    completedHold.current = false
-    holdAnim.current?.stop()
+    if (!subscriberKey || pending || going || checking) return;
+    completedHold.current = false;
+    holdAnim.current?.stop();
     holdAnim.current = animate(holdProgress, 1, {
       duration: HOLD_MS / 1000,
-      ease: 'linear',
+      ease: "linear",
       onComplete: () => {
-        completedHold.current = true
-        holdProgress.set(0)
-        subscribe.mutate(subscriberKey)
+        completedHold.current = true;
+        holdProgress.set(0);
+        subscribe.mutate(subscriberKey);
       },
-    })
+    });
   }
 
   function endHold() {
-    if (completedHold.current) return
-    holdAnim.current?.stop()
-    holdAnim.current = animate(holdProgress, 0, { duration: 0.18 })
+    if (completedHold.current) return;
+    holdAnim.current?.stop();
+    holdAnim.current = animate(holdProgress, 0, { duration: 0.18 });
   }
 
-  const count = subscriberCount ?? 0
-  const others = Math.max(0, going ? count - 1 : count)
+  const count = subscriberCount ?? 0;
+  const others = Math.max(0, going ? count - 1 : count);
 
   return (
     <div className="rounded-2xl bg-white border border-border-card p-5 sm:p-6 flex flex-col gap-3 overflow-hidden">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-bold uppercase tracking-widest text-subtle">Will you be there?</p>
+          <p className="text-sm font-bold uppercase tracking-widest text-subtle">
+            Will you be there?
+          </p>
           <p className="text-sm text-muted-foreground mt-1">
             {checking
-              ? 'Checking your RSVP…'
+              ? "Checking your RSVP…"
               : going
-                ? 'Your seat is saved. See you at the event.'
-                : 'Hold the empty seat to join the gathering.'}
+                ? "Your seat is saved. See you at the event."
+                : "Hold the empty seat to join the gathering."}
           </p>
         </div>
-        {typeof subscriberCount === 'number' && (
+        {/* {typeof subscriberCount === 'number' && (
           <motion.p
             key={count}
             className="shrink-0 text-sm font-semibold text-heading tabular-nums"
@@ -249,7 +260,7 @@ export default function EventRsvpInteraction({
           >
             {count} going
           </motion.p>
-        )}
+        )} */}
       </div>
 
       {checking ? (
@@ -265,21 +276,21 @@ export default function EventRsvpInteraction({
           type="button"
           disabled={pending || !subscriberKey}
           onPointerDown={(e) => {
-            e.preventDefault()
-            e.currentTarget.setPointerCapture(e.pointerId)
-            startHold()
+            e.preventDefault();
+            e.currentTarget.setPointerCapture(e.pointerId);
+            startHold();
           }}
           onPointerUp={endHold}
           onPointerCancel={endHold}
           onLostPointerCapture={endHold}
           onKeyDown={(e) => {
-            if (e.key === ' ' || e.key === 'Enter') {
-              e.preventDefault()
-              startHold()
+            if (e.key === " " || e.key === "Enter") {
+              e.preventDefault();
+              startHold();
             }
           }}
           onKeyUp={(e) => {
-            if (e.key === ' ' || e.key === 'Enter') endHold()
+            if (e.key === " " || e.key === "Enter") endHold();
           }}
           className="relative touch-none rounded-xl pt-3 pb-2 outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-60"
           aria-label="Hold to RSVP that you are coming"
@@ -293,5 +304,5 @@ export default function EventRsvpInteraction({
         </button>
       )}
     </div>
-  )
+  );
 }
