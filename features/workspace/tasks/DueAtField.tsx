@@ -50,12 +50,7 @@ export default function DueAtField({ value, onChange }: DueAtFieldProps) {
   ]
 
   // `min` only constrains the calendar portion of the native widget in most
-  // browsers — the time spinner can still be freely scrolled to an hour
-  // earlier than now even when today's date is selected, and rejecting that
-  // only via HTML5 validity does nothing here since the form's submit
-  // handler calls preventDefault() and never triggers native validation.
-  // Correcting on blur (rather than every keystroke) avoids fighting the
-  // widget's own internal state while it's still being scrolled.
+ 
   function handleBlur() {
     if (!value) return
     const picked = new Date(value)

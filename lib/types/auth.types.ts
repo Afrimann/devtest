@@ -127,7 +127,8 @@ export type UserDetailsRequest = Partial<{
   username: string;
   phoneNumber: string;
   accountType: "TYPE_1" | "TYPE_2";
-  image: string;
+  /** Multipart file, not a base64 string — see authRepository.updateProfile. */
+  image: File;
   gender: 0 | 1 | 2;
 }>;
 

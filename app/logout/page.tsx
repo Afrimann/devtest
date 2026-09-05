@@ -2,7 +2,8 @@
 
 import { motion } from 'framer-motion'
 import { useRouter } from 'next/navigation'
-import { Wheat, LogOut, Loader2 } from 'lucide-react'
+import { LogOut, Loader2 } from 'lucide-react'
+import { Logo } from '@/components/ui/logo'
 import { useLogout } from '@/lib/hooks/useAuth'
 
 export default function LogoutPage() {
@@ -36,12 +37,7 @@ export default function LogoutPage() {
         <div className="flex flex-col items-center px-8 pt-8 pb-9 gap-6">
           {/* Logo */}
           <div className="flex items-center gap-2 self-start">
-            <div
-              className="flex items-center justify-center rounded-lg"
-              style={{ width: 28, height: 28, backgroundColor: 'var(--color-primary)' }}
-            >
-              <Wheat size={15} className="text-white" />
-            </div>
+            <Logo size={28} />
             <span className="text-white font-bold text-sm">HarvestTrack</span>
           </div>
 

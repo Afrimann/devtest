@@ -27,6 +27,17 @@ import type {
 } from "@/lib/types/auth.types";
 import { ChangePasswordRequest } from "../types/settings.types";
 
+/** Mirrors toEventFormData in event.repository — the backend's file fields are multipart. */
+function toUserFormData(data: UserDetailsRequest): FormData {
+  const body = new FormData();
+  if (data.username !== undefined) body.append("username", data.username);
+  if (data.phoneNumber !== undefined) body.append("phoneNumber", data.phoneNumber);
+  if (data.accountType !== undefined) body.append("accountType", data.accountType);
+  if (data.gender !== undefined) body.append("gender", String(data.gender));
+  if (data.image) body.append("image", data.image);
+  return body;
+}
+
 export const authRepository = {
   signup: (data: SignupRequest) =>
     apiRequest<SignupResponse>("/api/auth/signup", {
@@ -82,10 +93,17 @@ export const authRepository = {
       body: { email },
     }),
 
+  /**
+   * Switches to multipart only when there's a file to send. A base64 data-URL
+   * in JSON is not an accepted `image` value — the backend drops the field and
+   * then rejects the request for having no valid fields at all, which surfaces
+   * as "at least one of the form fields is required". Text-only updates stay
+   * JSON so the onboarding details step (useUserDetails) is unaffected.
+   */
   updateProfile: (data: UserDetailsRequest) =>
     apiRequest<UserDetailsResponse>("/api/users/me", {
       method: "PATCH",
-      body: data,
+      body: data.image instanceof File ? toUserFormData(data) : data,
       authenticated: true,
     }),
 

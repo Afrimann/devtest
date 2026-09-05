@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { ImageCropperDialog } from '@/components/ui/image-cropper'
 import { useCreateEvent } from '@/lib/hooks/useEvents'
 import EventDateTimeFields from './EventDateTimeFields'
 import { isPastDateTime } from './event-format'
@@ -37,6 +38,7 @@ export default function NewEventModal({ open, onOpenChange }: NewEventModalProps
   const [coords, setCoords] = useState<Coordinates | null>(null)
   const [flyer, setFlyer] = useState<File | null>(null)
   const [flyerError, setFlyerError] = useState<string | null>(null)
+  const [pendingCrop, setPendingCrop] = useState<File | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const createEvent = useCreateEvent()
 
@@ -53,14 +55,20 @@ export default function NewEventModal({ open, onOpenChange }: NewEventModalProps
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
+    // Reset immediately so re-picking the same file still fires onChange.
+    e.target.value = ''
     if (!file) return
     if (file.size > MAX_FLYER_BYTES) {
       setFlyerError('Image must be under 5 MB. Please choose a smaller file.')
-      e.target.value = ''
       return
     }
     setFlyerError(null)
-    setFlyer(file)
+    setPendingCrop(file)
+  }
+
+  function handleCropped(cropped: File) {
+    setPendingCrop(null)
+    setFlyer(cropped)
   }
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -85,7 +93,14 @@ export default function NewEventModal({ open, onOpenChange }: NewEventModalProps
 
   return (
     <Dialog open={open} onOpenChange={(v) => { onOpenChange(v); if (!v) reset() }}>
-      <DialogContent className="max-w-lg max-h-[90svh]">
+      <DialogContent
+        className="max-w-lg max-h-[90svh]"
+        // The cropper portals outside this content, so dragging in it would
+        // otherwise read as an outside interaction and discard the whole form.
+        onInteractOutside={(e) => {
+          if (pendingCrop) e.preventDefault()
+        }}
+      >
         <DialogHeader>
           <div>
             <DialogTitle>New event</DialogTitle>
@@ -192,6 +207,16 @@ export default function NewEventModal({ open, onOpenChange }: NewEventModalProps
           </DialogFooter>
         </form>
       </DialogContent>
+
+      <ImageCropperDialog
+        file={pendingCrop}
+        aspect={16 / 9}
+        title="Crop event flyer"
+        description="Flyers display in 16:9. Drag to reposition, pinch or scroll to zoom."
+        confirmLabel="Use flyer"
+        onCancel={() => setPendingCrop(null)}
+        onCropped={handleCropped}
+      />
     </Dialog>
   )
 }

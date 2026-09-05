@@ -6,6 +6,7 @@ import { useSession } from '@/lib/hooks/useAuth'
 import { useWorkspaceSync } from '@/lib/hooks/useWorkspace'
 import { useIsMobile } from '@/lib/hooks/useIsMobile'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
+import { SplashScreen } from '@/components/ui/splash-screen'
 import Sidebar from './Sidebar'
 import MobileWorkspaceHeader from './MobileWorkspaceHeader'
 import WorkspaceHeader from './WorkspaceHeader'
@@ -49,7 +50,10 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
     }
   }, [session.isError, router])
 
-  if (session.isLoading || session.isError) return null
+  // Cold boot: no shell to show yet, so the splash covers the whole viewport.
+  // On isError the redirect above is already in flight — keep the splash up
+  // rather than flashing a blank screen on the way to /auth.
+  if (session.isLoading || session.isError) return <SplashScreen />
 
   return (
     <PageHeaderProvider>

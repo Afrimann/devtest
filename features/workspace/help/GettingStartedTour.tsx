@@ -32,7 +32,7 @@ const BASE_STEPS: Step[] = [
 ]
 
 // Desktop's sidebar links Settings straight to the profile page; mobile
-// tucks it (plus Help & Support) behind the "More" tab instead — so this
+// tucks it (plus Help Centre) behind the "More" tab instead — so this
 // last step has to target and describe a different element per viewport.
 const DESKTOP_LAST_STEP: Step = {
   target: 'a[href$="/profile"]',
@@ -40,7 +40,7 @@ const DESKTOP_LAST_STEP: Step = {
 }
 const MOBILE_LAST_STEP: Step = {
   target: 'a[href$="/more"]',
-  content: 'Settings, your profile, and this Help & Support section live here.',
+  content: 'Settings, your profile, and the Help Centre live here.',
 }
 
 export interface GettingStartedTourHandle {

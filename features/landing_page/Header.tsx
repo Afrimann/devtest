@@ -1,7 +1,8 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { ArrowRight, Leaf, Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
+import { Logo } from "@/components/ui/logo";
 import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useSession } from "@/lib/hooks/useAuth";
@@ -43,9 +44,7 @@ export default function Header() {
             className="flex items-center gap-2 group"
             aria-label="HarvestTrack home"
           >
-            <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center shrink-0 group-hover:bg-primary-dark transition-colors duration-200">
-              <Leaf className="w-3.5 h-3.5 text-white" strokeWidth={2.5} />
-            </div>
+            <Logo size={28} className="transition-opacity duration-200 group-hover:opacity-85" />
             <span className="text-base font-extrabold tracking-tight text-heading">
               Harvest<span className="text-primary-bright">Track</span>
             </span>

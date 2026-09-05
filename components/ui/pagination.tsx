@@ -11,6 +11,8 @@ interface PaginationProps {
   /** 0-based index just past the last row on this page. */
   endIndex: number;
   onPageChange: (page: number) => void;
+  /** Plural noun for the "Showing X–Y of Z" line, e.g. "contacts", "tickets". */
+  itemLabel?: string;
 }
 
 function PageButtons({
@@ -79,6 +81,7 @@ export default function Pagination({
   startIndex,
   endIndex,
   onPageChange,
+  itemLabel = "contacts",
 }: PaginationProps) {
   const pages: (number | "...")[] = [];
   if (totalPages <= 7) {
@@ -112,7 +115,7 @@ export default function Pagination({
       {/* Desktop: single row */}
       <div className="hidden sm:flex sm:items-center sm:justify-between">
         <span style={{ fontSize: 'var(--font-size-sm)', color: "var(--color-muted)" }}>
-          Showing {startIndex + 1}–{Math.min(endIndex, totalItems)} of {totalItems} contacts
+          Showing {startIndex + 1}–{Math.min(endIndex, totalItems)} of {totalItems} {itemLabel}
         </span>
         <div className="flex items-center gap-1">
           <PageButtons currentPage={currentPage} totalPages={totalPages} pages={pages} onPageChange={onPageChange} />

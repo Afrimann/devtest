@@ -8,7 +8,7 @@
  *    sync with these values — the root layout template appends
  *    "| HarvestTrack".
  *
- * Titles match the in-page <h1> where one exists (Events, Help & Support,
+ * Titles match the in-page <h1> where one exists (Events, Help Centre,
  * the analytics pages, Profile & settings) and the sidebar label otherwise.
  */
 export const WORKSPACE_PAGE_TITLES: Record<string, string> = {
@@ -25,7 +25,7 @@ export const WORKSPACE_PAGE_TITLES: Record<string, string> = {
   pipeline: 'Pipeline',
   billing: 'Billing',
   profile: 'Profile & settings',
-  help: 'Help & Support',
+  help: 'Help Centre',
   more: 'More',
 }
 
