@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
-import { Suspense } from "react";
 import QueryProvider from "@/lib/providers/QueryProvider";
 import { SessionScopeGuard } from "@/lib/providers/SessionScopeGuard";
 import { SocketProvider } from "@/lib/providers/SocketProvider";
-import { NavigationProgress } from "@/components/ui/navigation-progress";
 import { Toaster } from "sonner";
 import "./globals.css";
 
@@ -102,9 +100,6 @@ export default function RootLayout({
         <QueryProvider>
           <SessionScopeGuard>
             <SocketProvider>
-              <Suspense>
-                <NavigationProgress />
-              </Suspense>
               {children}
               <Toaster
                 position="top-right"

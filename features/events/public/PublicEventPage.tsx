@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic'
 import { useParams } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { Calendar, Clock, ExternalLink, MapPin, Wheat } from 'lucide-react'
+import { Logo } from '@/components/ui/logo'
 import { usePublicEvent } from '@/lib/hooks/useEvents'
 import { useReverseGeocode } from '@/lib/hooks/useGeocoding'
 import { ErrorState } from '@/components/ui/error-state'
@@ -61,7 +62,7 @@ export default function PublicEventPage() {
     <div className="min-h-svh bg-surface-muted">
       <header className="border-b border-border-card bg-white">
         <div className="mx-auto max-w-2xl px-4 py-4 flex items-center gap-2.5">
-          <Wheat size={22} className="text-primary" />
+          <Logo size={26} />
           <span className="text-lg font-semibold text-heading">HarvestTrack</span>
         </div>
       </header>

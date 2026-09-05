@@ -5,20 +5,12 @@ import { Loader2, Camera } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ImageCropperDialog } from "@/components/ui/image-cropper";
 import { useCurrentUser, useUpdateAccount } from "@/lib/hooks/useAuth";
 import { initials } from "@/lib/utils";
 import { toast } from "sonner";
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
-
-function fileToBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
 
 /** Mirrors the real form's shape so nothing shifts once the fetch resolves. */
 function ProfileTabSkeleton() {
@@ -54,6 +46,7 @@ export default function ProfileTab() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [pendingCrop, setPendingCrop] = useState<File | null>(null);
   const [username, setUsername] = useState(user?.username ?? "");
   const [phoneNumber, setPhoneNumber] = useState(user?.phoneNumber ?? "");
 
@@ -79,17 +72,26 @@ export default function ProfileTab() {
 
   function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
+    // Reset immediately so re-picking the same file still fires onChange.
+    e.target.value = "";
     if (!file) return;
     if (file.size > MAX_PHOTO_BYTES) {
       toast.error("Photo must be under 5MB.");
-      e.target.value = "";
       return;
     }
-    setPhotoFile(file);
-    setPhotoPreview(URL.createObjectURL(file));
+    setPendingCrop(file);
   }
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  function handleCropped(cropped: File) {
+    setPendingCrop(null);
+    setPhotoFile(cropped);
+    setPhotoPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return URL.createObjectURL(cropped);
+    });
+  }
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const trimmedUsername = username.trim();
     const trimmedPhone = phoneNumber.trim();
@@ -99,19 +101,21 @@ export default function ProfileTab() {
 
     if (!identityChanged && !photoFile) return;
 
-    const image = photoFile ? await fileToBase64(photoFile) : undefined;
     updateAccount.mutate(
       {
         ...(identityChanged && {
           username: trimmedUsername,
           phoneNumber: trimmedPhone,
         }),
-        ...(image && { image }),
+        ...(photoFile && { image: photoFile }),
       },
       {
         onSuccess: () => {
           setPhotoFile(null);
-          setPhotoPreview(null);
+          setPhotoPreview((prev) => {
+            if (prev) URL.revokeObjectURL(prev);
+            return null;
+          });
           toast.success("Profile updated.");
         },
       },
@@ -120,6 +124,17 @@ export default function ProfileTab() {
 
   return (
     <div className="flex flex-col gap-6">
+      <ImageCropperDialog
+        file={pendingCrop}
+        aspect={1}
+        cropShape="round"
+        title="Crop profile photo"
+        description="Drag to reposition, pinch or scroll to zoom."
+        confirmLabel="Use photo"
+        onCancel={() => setPendingCrop(null)}
+        onCropped={handleCropped}
+      />
+
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <div className="flex items-center gap-4">
           <div className="relative">

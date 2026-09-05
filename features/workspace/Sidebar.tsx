@@ -12,7 +12,6 @@ import {
   TrendingUp,
   BarChart2,
   UserCheck,
-  Wheat,
   CreditCard,
   Settings,
   HelpCircle,
@@ -24,7 +23,9 @@ import {
   PanelLeft,
   HeartHandshake,
   ClipboardCheck,
+  LifeBuoy,
 } from 'lucide-react'
+import { Logo } from '@/components/ui/logo'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { useUserStore } from '@/lib/stores/user.store'
 import { useWorkspaces, useActivateWorkspace } from '@/lib/hooks/useWorkspace'
@@ -68,7 +69,8 @@ function buildNavSections(workspaceId: string): NavSection[] {
         { label: 'Team', icon: UserCheck, href: `${base}/team` },
         { label: 'Care Cadences', icon: HeartHandshake, href: `${base}/care-cadences` },
         { label: 'Billing', icon: CreditCard, href: `${base}/billing` },
-        { label: 'Help & Support', icon: HelpCircle, href: `${base}/help` },
+        { label: 'Help Centre', icon: HelpCircle, href: `${base}/help` },
+        { label: 'Support', icon: LifeBuoy, href: `${base}/support` },
         { label: 'Settings', icon: Settings, href: `${base}/profile` },
         { label: 'Signout', icon: LogOut, href: '/logout' },
       ],
@@ -116,7 +118,7 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
   return (
     <aside
       className="flex flex-col h-full shrink-0 transition-all duration-300 ease-in-out overflow-hidden"
-      style={{ width: isOpen ? '256px' : '64px', backgroundColor: '#162a1e' }}
+      style={{ width: isOpen ? '256px' : '64px', backgroundColor: '#1c3526' }}
     >
       {/* Workspace switcher */}
       <div className="shrink-0" ref={dropdownRef}>
@@ -133,12 +135,7 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
             onMouseEnter={(e) => { if (isOpen) e.currentTarget.style.backgroundColor = '#1e3d29' }}
             onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent' }}
           >
-            <div
-              className="flex items-center justify-center rounded-lg shrink-0"
-              style={{ width: 32, height: 32, backgroundColor: 'var(--color-primary)' }}
-            >
-              <Wheat size={18} className="text-white" />
-            </div>
+            <Logo size={32} />
 
             <div
               className="flex-1 min-w-0 text-left overflow-hidden transition-all duration-300"

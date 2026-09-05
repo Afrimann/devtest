@@ -4,9 +4,11 @@ import { useState } from 'react'
 import { Check, ImageIcon, Send } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { toast } from 'sonner'
 import { useUserStore } from '@/lib/stores/user.store'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { useReverseGeocode } from '@/lib/hooks/useGeocoding'
+import { downloadRemoteImage } from '@/lib/download-image'
 import type { Contact } from '@/lib/types/contact.types'
 import type { Event } from '@/lib/types/event.types'
 import {
@@ -49,11 +51,15 @@ export default function EmailComposeStep({ event, contacts }: EmailComposeStepPr
     templateText: template,
   })
 
-  function handleSend() {
+  async function handleSend() {
     const emails = contacts.map((c) => c.email).filter((e): e is string => !!e)
     if (emails.length === 0) return
     if (event.imageUrl) {
-      window.open(event.imageUrl, '_blank', 'noopener,noreferrer')
+      try {
+        await downloadRemoteImage(event.imageUrl, `${event.name}-flyer.png`)
+      } catch {
+        toast.error('Could not download the event flyer.')
+      }
     }
     const link = buildEventInviteEmailLink({
       emails,
@@ -105,7 +111,7 @@ export default function EmailComposeStep({ event, contacts }: EmailComposeStepPr
       {event.imageUrl && (
         <div className="flex items-center gap-2 rounded-xl border border-border bg-surface-muted px-3 py-2.5 text-sm text-muted-foreground">
           <ImageIcon size={14} className="shrink-0" />
-          This event has a flyer attached. Sending opens the flyer image first so you can save and attach it to the
+          This event has a flyer attached. Sending downloads the flyer image first so you can attach it to the
           email manually — mailto links can&apos;t pre-attach images.
         </div>
       )}

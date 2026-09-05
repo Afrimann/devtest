@@ -183,6 +183,21 @@ body {
   }
 }
 
+/* The 16px guard above applies to the field's own text, and a placeholder
+   would otherwise inherit it — making mobile placeholders a full size larger
+   than desktop's 14px. iOS decides whether to zoom from the *input's*
+   computed font-size, not the pseudo-element's, so pinning the placeholder
+   here keeps placeholders identical on every viewport without re-triggering
+   the zoom. A directly-matched rule beats an inherited !important value.
+
+   --font-size-md is the token for form-field text, so placeholders sit on the
+   documented scale rather than an arbitrary size. */
+input::placeholder,
+textarea::placeholder {
+  font-size: var(--font-size-md);
+  line-height: 1.4;
+}
+
 /* ── Utility: hide scrollbar while keeping scroll behaviour ──────────── */
 .scrollbar-hide {
   -ms-overflow-style: none;
@@ -190,4 +205,66 @@ body {
 }
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
+}
+
+/* ── Boot splash (components/ui/splash-screen.tsx) ───────────────────── */
+/* The wordmark settles in once; the track loops until the session resolves. */
+@keyframes splash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes splash-track {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(400%);
+  }
+}
+
+.animate-splash-rise {
+  animation: splash-rise 0.4s ease-out both;
+}
+
+.animate-splash-track {
+  animation: splash-track 1.1s ease-in-out infinite;
+}
+
+/* Route-transition loader: the logo and both lines of copy sit in one wrapper
+   so they breathe together instead of drifting out of phase. Opacity only —
+   nothing moves position, so it never competes with the page painting in. */
+@keyframes route-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.animate-route-pulse {
+  animation: route-pulse 1.4s ease-in-out infinite;
+}
+
+/* Users who ask for reduced motion get the static mark, not a moving bar. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-splash-rise {
+    animation: none;
+  }
+  .animate-splash-track {
+    animation: none;
+    width: 100%;
+    opacity: 0.4;
+  }
+  .animate-route-pulse {
+    animation: none;
+  }
 }

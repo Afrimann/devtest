@@ -1,8 +1,10 @@
-// Minimal offline cache for the Help & Support section.
+// Minimal offline cache for the Help Centre section.
 // Stale-while-revalidate for the /help route and its build assets only —
 // this is not a full app PWA/manifest, just enough to read cached FAQ
 // articles without a connection.
-const CACHE_NAME = 'harvesttrack-help-v1'
+// Bumping this version purges the previous cache via the activate handler
+// below — the recovery path for anyone already holding stale entries.
+const CACHE_NAME = 'harvesttrack-help-v2'
 
 self.addEventListener('install', () => {
   self.skipWaiting()
