@@ -208,6 +208,17 @@ export default function RegistrationForm({ invitationToken }: Props) {
 
             <OAuthButtons />
           </motion.div>
+
+          <motion.p
+            className="text-center text-sm text-subtle"
+            variants={itemVariants}
+          >
+            By signing up, you agree to our{" "}
+            <Link href="/privacy" className="font-medium text-muted-foreground hover:text-heading hover:underline">
+              Privacy Policy
+            </Link>
+            .
+          </motion.p>
         </motion.form>
 
         {/* Footer */}

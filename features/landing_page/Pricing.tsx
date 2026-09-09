@@ -170,7 +170,7 @@ export default function Pricing() {
               <FeatureList items={BASIC_FEATURES} />
 
               <Link
-                href="/dashboard"
+                href="/auth/signup"
                 className="block text-center px-6 py-3 rounded-xl bg-primary text-white text-sm font-semibold
                            hover:bg-primary-dark hover:shadow-lg hover:shadow-green-500/30
                            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright focus-visible:ring-offset-2
@@ -202,7 +202,7 @@ export default function Pricing() {
               <FeatureList items={PRO_FEATURES} />
 
               <Link
-                href="/dashboard"
+                href="/auth/signup"
                 className="block text-center px-6 py-3 rounded-xl border border-border text-sm font-semibold text-heading
                            hover:bg-muted hover:border-subtle
                            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright focus-visible:ring-offset-2

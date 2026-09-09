@@ -10,11 +10,11 @@ import {
 } from "lucide-react";
 import { motion, MotionConfig, useInView } from "framer-motion";
 import {
-  badgeVariants,
   buttonVariants,
   containerVariants,
   imageContainerVariants,
   itemVariants,
+  itemVariantsLarge,
   sectionVariants,
 } from "@/src/utils/animations/variants";
 
@@ -37,23 +37,9 @@ const ACTIVITY_FEED = [
 function HeroContent() {
   return (
     <motion.div className="space-y-9">
-      {/* Badge — green-tinted, pulsing dot */}
-      <motion.div
-        className="inline-flex items-center gap-2.5 px-4 py-2 bg-primary-bright/20 backdrop-blur-md rounded-full border border-primary-bright/35"
-        variants={badgeVariants}
-      >
-        <span
-          className="w-1.5 h-1.5 rounded-full bg-primary-glow animate-pulse"
-          aria-hidden="true"
-        />
-        <span className="text-sm font-semibold text-primary-glow tracking-wide">
-          Built for evangelists &amp; churches
-        </span>
-      </motion.div>
-
       {/* Heading */}
-      <motion.div className="space-y-5" variants={itemVariants}>
-        <h1 className="text-5xl lg:text-[3.6rem] xl:text-[4rem] font-bold text-white leading-[1.1] tracking-tight">
+      <motion.div className="space-y-5" variants={itemVariantsLarge}>
+        <h1 className="text-5xl lg:text-[3.75rem] xl:text-[4.25rem] font-bold text-white leading-[1.08] tracking-tight">
           Turn outreach contacts
           <br className="hidden sm:block" /> into{" "}
           <span className="bg-clip-text text-transparent bg-linear-to-r from-primary-bright to-primary-glow">
@@ -300,6 +286,11 @@ export default function Hero() {
           className="absolute inset-0 bg-linear-to-t from-black/55 via-transparent to-transparent pointer-events-none"
           aria-hidden="true"
         />
+        {/* Radial vignette — pulls focus to the text column, softens the frame edges */}
+        <div
+          className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_20%_40%,transparent_0%,rgba(0,0,0,0.35)_100%)] pointer-events-none"
+          aria-hidden="true"
+        />
 
         <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-20">
           <motion.div
@@ -312,6 +303,24 @@ export default function Hero() {
             <DashboardMockup />
           </motion.div>
         </div>
+
+        {/* Scroll cue */}
+        <motion.div
+          className="hidden sm:flex absolute bottom-7 left-1/2 -translate-x-1/2 z-10 flex-col items-center gap-2"
+          initial={{ opacity: 0 }}
+          animate={isInView ? { opacity: 1 } : { opacity: 0 }}
+          transition={{ duration: 0.6, delay: 0.9 }}
+          aria-hidden="true"
+        >
+          <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">
+            Scroll
+          </span>
+          <motion.div
+            className="w-px h-8 bg-linear-to-b from-white/60 to-transparent"
+            animate={{ scaleY: [1, 0.4, 1], opacity: [0.7, 0.2, 0.7] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+          />
+        </motion.div>
       </motion.section>
     </MotionConfig>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useCurrentUser } from "@/lib/hooks/useAuth";
@@ -64,6 +65,13 @@ export default function ProfilePage() {
             </TabsContent>
           </div>
         </Tabs>
+
+        <Link
+          href="/privacy"
+          className="text-sm text-subtle hover:text-muted-foreground transition-colors duration-150 w-fit"
+        >
+          Privacy Policy
+        </Link>
       </div>
     </div>
   );

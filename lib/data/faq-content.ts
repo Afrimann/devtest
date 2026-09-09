@@ -13,6 +13,7 @@ export const FAQ_CATEGORIES = [
   'Contacts',
   'QR code',
   'Pipeline',
+  'Care Cadences',
   'Team',
   'Analytics',
   'Billing',
@@ -58,6 +59,46 @@ export const FAQ_ENTRIES: FaqEntry[] = [
       'Contacts move through New Contact → Contacted → Interested → Discipleship → Joined Church as your relationship with them progresses. Drag a contact card between columns on the Pipeline page to update their stage.',
     category: 'Pipeline',
     audience: 'all',
+  },
+  {
+    id: 'care-cadence-what',
+    question: 'What are Care Cadences?',
+    answer:
+      'Care Cadences remind your team when a contact needs follow-up, based on how long they have gone without activity. Open Care Cadences from the sidebar to see who needs attention, without having to check every contact by hand.',
+    category: 'Care Cadences',
+    audience: 'all',
+  },
+  {
+    id: 'care-cadence-defaults',
+    question: 'What cadences come set up by default?',
+    answer:
+      'Every workspace starts with three policies: "First hello" for brand-new contacts with no activity (checkpoints at day 1, 3, and 7), "Warm lead" for contacts stuck in an early stage, and "Discipleship drift" for contacts who have gone quiet later in the journey. Owners and members with cadence permissions can edit or disable any of them from the Cadence rules tab.',
+    category: 'Care Cadences',
+    audience: 'all',
+  },
+  {
+    id: 'care-cadence-severity',
+    question: 'What do Nudge, Attention, and Urgent mean?',
+    answer:
+      'They are how overdue a contact is against its cadence checkpoints. Nudge means the first checkpoint has just been reached, Attention means it is overdue, and Urgent means it has been overdue the longest. The Shepherd Board tab groups contacts into these three columns so you know what to act on first.',
+    category: 'Care Cadences',
+    audience: 'all',
+  },
+  {
+    id: 'care-cadence-contacts-filter',
+    question: 'How do I see which contacts need follow-up right now?',
+    answer:
+      'Use the "Care" filter (Due / Overdue) on the Contacts page to narrow the list to contacts with an open checkpoint, or open Care Cadences → Shepherd Board for the same contacts grouped by urgency. Both update automatically as contacts get touched or move stage.',
+    category: 'Care Cadences',
+    audience: 'all',
+  },
+  {
+    id: 'care-cadence-manage',
+    question: 'How do I create or edit a cadence policy?',
+    answer:
+      'Go to Care Cadences → Cadence rules. From there you can enable/disable a policy, edit its checkpoints, stages, escalation, and channels, or add a new one entirely. This requires workspace owner access or the "Manage care cadences" permission — ask an owner if the controls look disabled. "Reset defaults" restores the original First hello, Warm lead, and Discipleship drift policies.',
+    category: 'Care Cadences',
+    audience: 'admin',
   },
   {
     id: 'invite-team',

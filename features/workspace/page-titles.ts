@@ -26,6 +26,7 @@ export const WORKSPACE_PAGE_TITLES: Record<string, string> = {
   billing: 'Billing',
   profile: 'Profile & settings',
   help: 'Help Centre',
+  support: 'Support',
   more: 'More',
 }
 
