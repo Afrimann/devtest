@@ -70,25 +70,33 @@ export default function Header() {
 
           {/* Desktop actions */}
           <div className="hidden md:flex items-center gap-2">
-            <Link
-              href="/auth"
-              className="px-3.5 py-2 text-sm text-muted-foreground font-medium rounded-lg hover:text-heading hover:bg-muted transition-all duration-200
-                         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright focus-visible:ring-offset-2"
-            >
-              Sign in
-            </Link>
-            {isAuthenticated && (
+            {isAuthenticated ? (
               <Link
-                href="/auth/select-workspace"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg
-                           hover:bg-primary-dark hover:shadow-md hover:shadow-green-500/20
-                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright focus-visible:ring-offset-2
-                           transition-all duration-200"
+                href="/auth/signup"
+                className="px-3.5 py-2 text-sm text-muted-foreground font-medium rounded-lg hover:text-heading hover:bg-muted transition-all duration-200
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright focus-visible:ring-offset-2"
               >
-                Open dashboard
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                Sign up
+              </Link>
+            ) : (
+              <Link
+                href="/auth/login"
+                className="px-3.5 py-2 text-sm text-muted-foreground font-medium rounded-lg hover:text-heading hover:bg-muted transition-all duration-200
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright focus-visible:ring-offset-2"
+              >
+                Sign in
               </Link>
             )}
+            <Link
+              href={isAuthenticated ? "/auth/select-workspace" : "/auth/signup"}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg
+                         hover:bg-primary-dark hover:shadow-md hover:shadow-green-500/20
+                         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright focus-visible:ring-offset-2
+                         transition-all duration-200"
+            >
+              {isAuthenticated ? "Open dashboard" : "Sign up"}
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
           </div>
 
           {/* Mobile toggle */}
@@ -134,23 +142,31 @@ export default function Header() {
               ))}
 
               <div className="pt-3 mt-2 border-t border-border-subtle space-y-1.5">
-                <Link
-                  href="/auth"
-                  onClick={() => setIsOpen(false)}
-                  className="flex items-center px-3 py-2.5 text-sm text-body font-medium rounded-lg hover:text-heading hover:bg-muted transition-colors duration-200"
-                >
-                  Sign in
-                </Link>
-                {isAuthenticated && (
+                {isAuthenticated ? (
                   <Link
-                    href="/auth/select-workspace"
+                    href="/auth/signup"
                     onClick={() => setIsOpen(false)}
-                    className="flex items-center justify-center gap-2 px-3 py-2.5 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-dark transition-colors duration-200"
+                    className="flex items-center px-3 py-2.5 text-sm text-body font-medium rounded-lg hover:text-heading hover:bg-muted transition-colors duration-200"
                   >
-                    Open dashboard
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    Sign up
+                  </Link>
+                ) : (
+                  <Link
+                    href="/auth/login"
+                    onClick={() => setIsOpen(false)}
+                    className="flex items-center px-3 py-2.5 text-sm text-body font-medium rounded-lg hover:text-heading hover:bg-muted transition-colors duration-200"
+                  >
+                    Sign in
                   </Link>
                 )}
+                <Link
+                  href={isAuthenticated ? "/auth/select-workspace" : "/auth/signup"}
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center justify-center gap-2 px-3 py-2.5 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-dark transition-colors duration-200"
+                >
+                  {isAuthenticated ? "Open dashboard" : "Sign up"}
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
               </div>
             </div>
           </motion.div>

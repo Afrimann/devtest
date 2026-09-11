@@ -35,6 +35,14 @@ export const VIDEO_GUIDES: VideoGuide[] = [
     audience: 'all',
   },
   {
+    id: 'care-cadences-guide',
+    title: 'Staying on top of follow-up with Care Cadences',
+    description: 'How overdue contacts get flagged, and reading the Shepherd Board.',
+    url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    duration: '1:40',
+    audience: 'all',
+  },
+  {
     id: 'team-guide',
     title: 'Inviting and managing your team',
     description: 'Add members, set permissions, and review activity.',

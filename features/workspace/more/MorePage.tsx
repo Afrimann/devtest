@@ -8,6 +8,7 @@ import {
   Shield,
   HelpCircle,
   LifeBuoy,
+  FileText,
   ChevronRight,
   LogOut,
   Loader2,
@@ -87,6 +88,7 @@ function buildSettings(workspaceId: string): NavItem[] {
     { icon: Shield, label: 'Privacy & Security', href: `${base}/profile?tab=security` },
     { icon: HelpCircle, label: 'Help Centre', href: `${base}/help` },
     { icon: LifeBuoy, label: 'Support', href: `${base}/support` },
+    { icon: FileText, label: 'Privacy Policy', href: '/privacy' },
   ]
 }
 

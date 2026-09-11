@@ -4,6 +4,7 @@ import Hero from "@/features/landing_page/Hero";
 import Features from "@/features/landing_page/Features";
 import HowItWorks from "@/features/landing_page/HowItWorks";
 import Pricing from "@/features/landing_page/Pricing";
+import FinalCta from "@/features/landing_page/FinalCta";
 import Footer from "@/features/landing_page/Footer";
 
 const title = "Turn Outreach Contacts Into Lasting Disciples";
@@ -59,6 +60,8 @@ export default function LandingPage() {
         <Hero />
         <Features />
         <HowItWorks />
+        <Pricing />
+        <FinalCta />
       </main>
       <Footer />
     </div>

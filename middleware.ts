@@ -21,6 +21,10 @@ const PUBLIC_PATHS = [
   "/auth/confirm-change-password",
   "/auth/oauth/callback",
   "/qr",
+  "/privacy",
+  // Platform admin is a separate auth domain from the main app's user
+  // session — it gates itself client-side against /api/admin/*, not here.
+  "/admin",
 ];
 
 // Onboarding form pages — require auth and are locked once onboarding is done
