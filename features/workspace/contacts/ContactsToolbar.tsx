@@ -1,11 +1,13 @@
 ﻿"use client";
 
-import { useState } from "react";
+import { forwardRef, useState, type ButtonHTMLAttributes } from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { ContactStage } from "@/lib/types/contact.types";
+import type { WorkspaceMember } from "@/lib/types/team.types";
 import ContactsFilterSheet from "./ContactsFilterSheet";
+import AssignMemberMenu from "./AssignMemberMenu";
 
 export type StageFilter =
   | "All"
@@ -40,8 +42,11 @@ interface ContactsToolbarProps {
   onBulkDelete: () => void;
   onExportSelected: () => void;
   onChangeStage: (stage: ContactStage) => void;
+  members: WorkspaceMember[];
+  onAssign: (memberId: string) => void;
   isBulkDeleting?: boolean;
   isChangingStage?: boolean;
+  isAssigning?: boolean;
   canUpdate?: boolean;
   canDelete?: boolean;
   /** Server-side total for the current filter set — drives the mobile "N shown" readout. */
@@ -64,8 +69,11 @@ export default function ContactsToolbar({
   onBulkDelete,
   onExportSelected,
   onChangeStage,
+  members,
+  onAssign,
   isBulkDeleting,
   isChangingStage,
+  isAssigning,
   canUpdate = true,
   canDelete = true,
   resultCount,
@@ -209,7 +217,18 @@ export default function ContactsToolbar({
               </button>
             </div>
             <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-hide">
-              {canUpdate && <BulkBtn>Assign Missionary</BulkBtn>}
+              {canUpdate && (
+                <AssignMemberMenu
+                  members={members}
+                  onAssign={onAssign}
+                  isAssigning={isAssigning}
+                  trigger={
+                    <BulkBtn disabled={isAssigning}>
+                      {isAssigning ? "Assigning…" : "Assign Missionary"}
+                    </BulkBtn>
+                  }
+                />
+              )}
               {canUpdate && (
                 <ChangeStageButton onChangeStage={onChangeStage} isChangingStage={isChangingStage} />
               )}
@@ -233,7 +252,18 @@ export default function ContactsToolbar({
               </span>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
-              {canUpdate && <BulkBtn>Assign Missionary</BulkBtn>}
+              {canUpdate && (
+                <AssignMemberMenu
+                  members={members}
+                  onAssign={onAssign}
+                  isAssigning={isAssigning}
+                  trigger={
+                    <BulkBtn disabled={isAssigning}>
+                      {isAssigning ? "Assigning…" : "Assign Missionary"}
+                    </BulkBtn>
+                  }
+                />
+              )}
               {canUpdate && (
                 <ChangeStageButton onChangeStage={onChangeStage} isChangingStage={isChangingStage} />
               )}
@@ -305,21 +335,14 @@ function ChangeStageButton({
   );
 }
 
-function BulkBtn({
-  children,
-  danger,
-  onClick,
-  disabled,
-}: {
-  children: React.ReactNode;
-  danger?: boolean;
-  onClick?: () => void;
-  disabled?: boolean;
-}) {
+const BulkBtn = forwardRef<
+  HTMLButtonElement,
+  ButtonHTMLAttributes<HTMLButtonElement> & { danger?: boolean }
+>(function BulkBtn({ children, danger, ...props }, ref) {
   return (
     <button
-      onClick={onClick}
-      disabled={disabled}
+      ref={ref}
+      {...props}
       className="rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
       style={
         danger
@@ -342,4 +365,4 @@ function BulkBtn({
       {children}
     </button>
   );
-}
+});

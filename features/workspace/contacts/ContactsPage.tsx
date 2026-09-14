@@ -8,12 +8,13 @@ import {
   useFetchAllContacts,
   useBulkDeleteContacts,
   useBatchUpdateContactStatus,
+  useAssignContacts,
 } from '@/lib/hooks/useContacts'
 import { useDebouncedValue } from '@/lib/hooks/useDebouncedValue'
 import { useUIStore } from '@/lib/stores/ui.store'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { useUserStore } from '@/lib/stores/user.store'
-import { useCurrentMember } from '@/lib/hooks/useTeams'
+import { useCurrentMember, useMembers } from '@/lib/hooks/useTeams'
 import {
   Dialog,
   DialogContent,
@@ -111,7 +112,10 @@ export default function ContactsPage() {
   const canEditContacts = canUpdate || canDelete
   const bulkDelete = useBulkDeleteContacts()
   const batchUpdateStatus = useBatchUpdateContactStatus()
+  const assignContacts = useAssignContacts()
   const fetchAllContacts = useFetchAllContacts()
+  const { data: membersData } = useMembers(workspace?.id)
+  const members = membersData?.data ?? []
   const contacts = data?.data ?? []
 
   const stageCounts = useMemo(() => {
@@ -232,6 +236,13 @@ export default function ContactsPage() {
     )
   }
 
+  function handleAssign(memberId: string) {
+    assignContacts.mutate(
+      { contactIds: [...selectedIds], assignedMemberId: memberId },
+      { onSuccess: () => setSelectedIds(new Set()) },
+    )
+  }
+
   const workspaceName = workspace?.name ?? 'your workspace'
   const evangelistId = currentMember?.id ?? user?.id
 
@@ -334,8 +345,11 @@ export default function ContactsPage() {
         onBulkDelete={() => setShowDeleteConfirm(true)}
         onExportSelected={handleExportSelected}
         onChangeStage={handleChangeStage}
+        members={members}
+        onAssign={handleAssign}
         isBulkDeleting={bulkDelete.isPending}
         isChangingStage={batchUpdateStatus.isPending}
+        isAssigning={assignContacts.isPending}
         canUpdate={canUpdate}
         canDelete={canDelete}
         resultCount={totalItems}

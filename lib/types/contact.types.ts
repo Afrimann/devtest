@@ -173,3 +173,37 @@ export interface BatchUpdateContactStatusResponse {
   data: ContactDto[]
   updatedCount: number
 }
+
+export interface AssignContactsRequest {
+  contactIds: string[]
+  assignedMemberId: string
+}
+
+export interface AssignContactsResponse {
+  data: ContactDto[]
+  updatedCount: number
+}
+
+export type ContactActivityType =
+  | 'CREATED'
+  | 'UPDATED'
+  | 'TOUCHED'
+  | 'ASSIGNED'
+  | 'STATUS_CHANGED'
+
+export interface ContactActivity {
+  id: string
+  workspaceId: string
+  contactId: string
+  actorUserId: string | null
+  type: ContactActivityType
+  summary: string
+  metadata: Record<string, unknown> | null
+  createdAt: string
+  actor: ContactUserBrief | null
+}
+
+export interface ContactActivitiesResponse {
+  data: ContactActivity[]
+  totalRecords: number
+}

@@ -9,7 +9,7 @@ import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { useSession } from '@/lib/hooks/useAuth'
 import { HttpError } from '@/lib/types/api.types'
 import { getErrorMessage } from '@/lib/utils/errors'
-import type { Workspace } from '@/lib/types/auth.types'
+import type { UpdateWorkspaceRequest, Workspace } from '@/lib/types/auth.types'
 
 function setOnboardingCookie() {
   document.cookie = 'onboarding_done=1; path=/; max-age=31536000; SameSite=Lax'
@@ -99,6 +99,25 @@ export function useWorkspaceSync() {
   }, [query.error, clearWorkspace, router])
 
   return query
+}
+
+// Owner-only workspace profile edit (name/description/location/image) from the More page.
+export function useUpdateWorkspace() {
+  const { workspace, setWorkspace } = useWorkspaceStore()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (data: UpdateWorkspaceRequest) => workspaceRepository.updateWorkspace(workspace!.id, data),
+    onSuccess: (response) => {
+      setWorkspace(response.data)
+      queryClient.invalidateQueries({ queryKey: ['workspaces'] })
+      queryClient.invalidateQueries({ queryKey: ['workspace', workspace?.id] })
+      toast.success('Workspace updated.')
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error, 'Could not update workspace. Please try again.'))
+    },
+  })
 }
 
 export function useDeleteWorkspace() {

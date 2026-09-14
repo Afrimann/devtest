@@ -1,7 +1,9 @@
 import { apiRequest } from '@/lib/api/api-client'
 import type {
+  AssignContactsResponse,
   BatchCreateContactsResponse,
   BatchUpdateContactStatusResponse,
+  ContactActivitiesResponse,
   ContactDtoListResponse,
   ContactDtoResponse,
   ContactStatus,
@@ -78,4 +80,17 @@ export const contactRepository = {
       method: 'POST',
       authenticated: true,
     }),
+
+  assignContacts: (workspaceId: string, contactIds: string[], assignedMemberId: string) =>
+    apiRequest<AssignContactsResponse>(`/api/workspaces/${workspaceId}/contacts/batch/assign`, {
+      method: 'PATCH',
+      body: { contactIds, assignedMemberId },
+      authenticated: true,
+    }),
+
+  getActivities: (workspaceId: string, contactId: string, params: { limit?: number; offset?: number } = {}) =>
+    apiRequest<ContactActivitiesResponse>(
+      `/api/workspaces/${workspaceId}/contacts/${contactId}/activities${toQueryString(params)}`,
+      { authenticated: true },
+    ),
 }

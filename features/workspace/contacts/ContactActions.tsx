@@ -2,11 +2,13 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { MoreHorizontal, Eye, Pencil, Trash2 } from 'lucide-react'
+import { MoreHorizontal, Eye, Pencil, Trash2, UserCog, ChevronLeft } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { useDeleteContact } from '@/lib/hooks/useContacts'
+import { useDeleteContact, useAssignContacts } from '@/lib/hooks/useContacts'
+import { useMembers } from '@/lib/hooks/useTeams'
 import { useUIStore } from '@/lib/stores/ui.store'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
+import { MemberAssignList } from './AssignMemberMenu'
 import type { Contact } from '@/lib/types/contact.types'
 
 interface Props {
@@ -18,13 +20,17 @@ interface Props {
 export function ContactActions({ contact, canUpdate = true, canDelete = true }: Props) {
   const [open, setOpen] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [view, setView] = useState<'main' | 'assign'>('main')
   const [pos, setPos] = useState({ top: 0, left: 0 })
   const btnRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   const router = useRouter()
   const deleteContact = useDeleteContact()
+  const assignContacts = useAssignContacts()
   const openEditContact = useUIStore((state) => state.openEditContact)
   const workspace = useWorkspaceStore((state) => state.workspace)
+  const { data: membersData } = useMembers(workspace?.id)
+  const members = membersData?.data ?? []
 
 
   function openMenu() {
@@ -32,11 +38,12 @@ export function ContactActions({ contact, canUpdate = true, canDelete = true }: 
     const rect = btnRef.current.getBoundingClientRect()
     // flip upward if near bottom of viewport
     const spaceBelow = window.innerHeight - rect.bottom
-    const itemCount = 1 + (canUpdate ? 1 : 0) + (canDelete ? 1 : 0)
+    const itemCount = 1 + (canUpdate ? 2 : 0) + (canDelete ? 1 : 0)
     const menuHeight = confirmDelete ? 100 : itemCount * 36 + (canDelete ? 9 : 0)
     const top = spaceBelow < menuHeight ? rect.top - menuHeight - 4 : rect.bottom + 4
     setPos({ top, left: rect.right - 176 })
     setConfirmDelete(false)
+    setView('main')
     setOpen(true)
   }
 
@@ -63,12 +70,20 @@ export function ContactActions({ contact, canUpdate = true, canDelete = true }: 
   function close() {
     setOpen(false)
     setConfirmDelete(false)
+    setView('main')
   }
 
   function handleDelete() {
     deleteContact.mutate(contact.id, {
       onSettled: () => close(),
     })
+  }
+
+  function handleAssign(memberId: string) {
+    assignContacts.mutate(
+      { contactIds: [contact.id], assignedMemberId: memberId },
+      { onSuccess: () => close() },
+    )
   }
 
   const displayName = [contact.firstName, contact.lastName].filter(Boolean).join(' ')
@@ -116,6 +131,28 @@ export function ContactActions({ contact, canUpdate = true, canDelete = true }: 
             </button>
           </div>
         </div>
+      ) : view === 'assign' ? (
+        <div className="py-1">
+          <div className="flex items-center gap-1.5 px-2 pb-1.5 mb-1 border-b" style={{ borderColor: 'var(--color-surface-hover)' }}>
+            <button
+              onClick={() => setView('main')}
+              className="flex items-center justify-center rounded-lg shrink-0"
+              style={{ width: 24, height: 24, color: 'var(--color-subtle)' }}
+              aria-label="Back"
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <span className="text-sm font-semibold" style={{ color: 'var(--color-heading)' }}>
+              Assign to
+            </span>
+          </div>
+          <MemberAssignList
+            members={members}
+            currentAssigneeId={contact.assignedMemberId}
+            onSelect={handleAssign}
+            isAssigning={assignContacts.isPending}
+          />
+        </div>
       ) : (
         <div className="py-1">
           <MenuItem
@@ -128,6 +165,13 @@ export function ContactActions({ contact, canUpdate = true, canDelete = true }: 
               icon={<Pencil size={14} />}
               label="Edit contact"
               onClick={() => { close(); openEditContact(contact) }}
+            />
+          )}
+          {canUpdate && (
+            <MenuItem
+              icon={<UserCog size={14} />}
+              label="Assign to…"
+              onClick={() => setView('assign')}
             />
           )}
           {canDelete && (

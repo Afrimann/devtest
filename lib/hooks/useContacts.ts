@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useMemo } from 'react'
-import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query'
+import { useQuery, useInfiniteQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { contactRepository, FULL_LIST_LIMIT } from '@/lib/repositories/contact.repository'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
@@ -214,6 +214,55 @@ export function useBulkDeleteContacts() {
       }
     },
   })
+}
+
+export function useAssignContacts() {
+  const workspace = useWorkspaceStore((state) => state.workspace)
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ contactIds, assignedMemberId }: { contactIds: string[]; assignedMemberId: string }) =>
+      contactRepository.assignContacts(workspace!.id, contactIds, assignedMemberId),
+    onSuccess: (response) => {
+      queryClient.invalidateQueries({ queryKey: ['contacts', workspace?.id] })
+      // Reassignment shows up as a new activity entry — refresh any open detail page's timeline too.
+      queryClient.invalidateQueries({ queryKey: ['contact-activities', workspace?.id] })
+      toast.success(
+        `${response.updatedCount} contact${response.updatedCount !== 1 ? 's' : ''} assigned.`,
+      )
+    },
+    onError: (error) => {
+      toast.error(errorMsg(error, 'Could not assign contact. Please try again.'))
+    },
+  })
+}
+
+const ACTIVITIES_PAGE_SIZE = 20
+
+// "Load more" pagination for a contact's activity timeline, newest first.
+export function useContactActivities(workspaceId: string | undefined, contactId: string | undefined) {
+  const query = useInfiniteQuery({
+    queryKey: ['contact-activities', workspaceId, contactId],
+    queryFn: ({ pageParam }) =>
+      contactRepository.getActivities(workspaceId!, contactId!, {
+        limit: ACTIVITIES_PAGE_SIZE,
+        offset: pageParam,
+      }),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, allPages) => {
+      if (lastPage.data.length < ACTIVITIES_PAGE_SIZE) return undefined
+      return allPages.reduce((sum, page) => sum + page.data.length, 0)
+    },
+    enabled: !!workspaceId && !!contactId,
+    staleTime: 60 * 1000,
+  })
+
+  const activities = useMemo(
+    () => query.data?.pages.flatMap((page) => page.data) ?? [],
+    [query.data],
+  )
+
+  return { ...query, activities }
 }
 
 export function useTouchContact() {

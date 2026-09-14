@@ -16,9 +16,15 @@ import {
   Globe,
   UserCog,
 } from 'lucide-react'
-import { useContact, useDeleteContact, useUpdateContactStatus } from '@/lib/hooks/useContacts'
+import {
+  useContact,
+  useDeleteContact,
+  useUpdateContactStatus,
+  useAssignContacts,
+  useContactActivities,
+} from '@/lib/hooks/useContacts'
 import { useUIStore } from '@/lib/stores/ui.store'
-import { useCurrentMember } from '@/lib/hooks/useTeams'
+import { useCurrentMember, useMembers } from '@/lib/hooks/useTeams'
 import { timeAgo, initials } from '@/lib/utils'
 import { WhatsAppButton } from '@/components/ui/whatsapp-button'
 import { Button } from '@/components/ui/button'
@@ -32,6 +38,7 @@ import {
 } from '@/components/ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import StatusBadge from '@/features/workspace/contacts/StatusBadge'
+import AssignMemberMenu from '@/features/workspace/contacts/AssignMemberMenu'
 import { useEntityPageTitle } from '@/features/workspace/PageHeaderContext'
 import { canActOnContact } from '@/lib/utils/contact-permissions'
 import { FILTER_STAGES } from '@/features/workspace/contacts/ContactsToolbar'
@@ -109,6 +116,16 @@ export default function ContactDetailPage() {
   const { data, isLoading, isError } = useContact(id, workspaceId)
   const deleteContact = useDeleteContact(workspaceId)
   const updateContactStatus = useUpdateContactStatus()
+  const assignContacts = useAssignContacts()
+  const { data: membersData } = useMembers(workspaceId)
+  const members = membersData?.data ?? []
+  const {
+    activities,
+    isLoading: activitiesLoading,
+    hasNextPage: hasNextActivityPage,
+    fetchNextPage: fetchNextActivityPage,
+    isFetchingNextPage: isFetchingNextActivityPage,
+  } = useContactActivities(workspaceId, id)
   const openEditContact = useUIStore((state) => state.openEditContact)
   const { member: currentMember, isLoading: memberLoading } = useCurrentMember()
   const isOwner = !memberLoading && (!currentMember || currentMember.isOwner)
@@ -141,6 +158,11 @@ export default function ContactDetailPage() {
   function handleStageChange(stage: string) {
     if (!contact) return
     updateContactStatus.mutate({ id: contact.id, stage: stage as ContactStage })
+  }
+
+  function handleAssign(memberId: string) {
+    if (!contact) return
+    assignContacts.mutate({ contactIds: [contact.id], assignedMemberId: memberId })
   }
 
   const displayName = contact
@@ -297,7 +319,41 @@ export default function ContactDetailPage() {
               </p>
               <InfoRow icon={<Mail size={15} />} label="Email" value={contact.email} />
               <InfoRow icon={<Phone size={15} />} label="Phone" value={contact.phone} />
-              <InfoRow icon={<UserCog size={15} />} label="Assigned to" value={contact.evangelist} />
+              {canUpdate ? (
+                <AssignMemberMenu
+                  members={members}
+                  currentAssigneeId={contact.assignedMemberId}
+                  onAssign={handleAssign}
+                  isAssigning={assignContacts.isPending}
+                  align="start"
+                  trigger={
+                    <button
+                      type="button"
+                      className="flex items-start gap-3 text-left w-full rounded-lg -mx-1 px-1 py-0.5 transition-colors duration-150 hover:bg-surface-hover"
+                    >
+                      <div
+                        className="flex items-center justify-center rounded-lg shrink-0 mt-0.5"
+                        style={{ width: 32, height: 32, backgroundColor: 'var(--color-surface-hover)' }}
+                      >
+                        <UserCog size={15} style={{ color: 'var(--color-muted)' }} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium uppercase tracking-wide mb-0.5" style={{ color: 'var(--color-subtle)' }}>
+                          Assigned to
+                        </p>
+                        <p
+                          className="text-sm font-medium truncate"
+                          style={{ color: contact.evangelist ? 'var(--color-heading)' : 'var(--color-subtle)' }}
+                        >
+                          {contact.evangelist || 'Unassigned — tap to assign'}
+                        </p>
+                      </div>
+                    </button>
+                  }
+                />
+              ) : (
+                <InfoRow icon={<UserCog size={15} />} label="Assigned to" value={contact.evangelist} />
+              )}
               {contact.event ? (
                 <Link href={`/${workspaceId}/events/${contact.event.id}`} className="flex items-start gap-3 group">
                   <div
@@ -393,6 +449,57 @@ export default function ContactDetailPage() {
                     </li>
                   ))}
               </ol>
+            )}
+          </div>
+
+          <div
+            className="bg-white rounded-2xl p-6 flex flex-col gap-4"
+            style={{ border: '1px solid var(--color-border-card)' }}
+          >
+            <p className="text-sm font-bold uppercase tracking-widest" style={{ color: 'var(--color-subtle)' }}>
+              Activity history
+            </p>
+            {activitiesLoading ? (
+              <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
+                Loading activity…
+              </p>
+            ) : activities.length === 0 ? (
+              <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
+                No activity recorded yet.
+              </p>
+            ) : (
+              <>
+                <ol className="relative flex flex-col gap-4 border-l pl-4" style={{ borderColor: 'var(--color-border)' }}>
+                  {activities.map((activity) => (
+                    <li key={activity.id} className="relative">
+                      <span
+                        className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full border-2"
+                        style={{
+                          backgroundColor: 'var(--color-primary)',
+                          borderColor: 'var(--color-surface)',
+                        }}
+                      />
+                      <p className="text-sm font-semibold" style={{ color: 'var(--color-heading)' }}>
+                        {activity.summary}
+                      </p>
+                      <p className="text-xs mt-0.5" style={{ color: 'var(--color-subtle)' }}>
+                        {new Date(activity.createdAt).toLocaleString()} ·{' '}
+                        {activity.actor ? (activity.actor.username || activity.actor.email) : 'System'}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+                {hasNextActivityPage && (
+                  <button
+                    type="button"
+                    onClick={() => fetchNextActivityPage()}
+                    disabled={isFetchingNextActivityPage}
+                    className="self-start text-sm font-semibold text-primary hover:text-primary-dark transition-colors duration-150 disabled:opacity-50"
+                  >
+                    {isFetchingNextActivityPage ? 'Loading…' : 'Load more'}
+                  </button>
+                )}
+              </>
             )}
           </div>
 

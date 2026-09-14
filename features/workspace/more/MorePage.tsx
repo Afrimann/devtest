@@ -39,6 +39,7 @@ import { useDeleteWorkspace } from '@/lib/hooks/useWorkspace'
 import { useCurrentMember } from '@/lib/hooks/useTeams'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
+import WorkspaceSettingsForm from './WorkspaceSettingsForm'
 
 interface NavItem {
   icon: LucideIcon
@@ -135,6 +136,7 @@ export default function MorePage() {
   const settings = buildSettings(params.workspaceId)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const { member: currentMember, isLoading: memberLoading } = useCurrentMember()
+  const isOwner = !memberLoading && (!currentMember || currentMember.isOwner)
   const canDeleteWorkspace =
     !memberLoading &&
     (!currentMember || currentMember.isOwner || currentMember.permissions.includes('WORKSPACE_DELETE'))
@@ -204,6 +206,20 @@ export default function MorePage() {
             ))}
           </div>
         </motion.div>
+
+        {/* Workspace settings — owner only */}
+        {isOwner && workspace && (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: 0.22 }}
+          >
+            <p className="px-1 mb-1.5 text-sm font-semibold uppercase tracking-wider" style={{ color: 'var(--color-subtle)' }}>
+              Workspace settings
+            </p>
+            <WorkspaceSettingsForm workspace={workspace} />
+          </motion.div>
+        )}
 
         {/* Sign out */}
         <motion.button

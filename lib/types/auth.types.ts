@@ -162,6 +162,11 @@ export type WorkspaceSetup = {
 export type Workspace = {
   id: string;
   name: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  imageKey?: string | null;
+  imageUrl?: string | null;
+  description?: string | null;
   ownerId: string;
   createdAt: string;
   updatedAt: string;
@@ -174,6 +179,18 @@ export type WorkspaceSetupResponse = {
 export type WorkspaceListResponse = {
   data: Workspace[];
 };
+
+export interface UpdateWorkspaceRequest {
+  name?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  description?: string | null;
+  image?: File;
+}
+
+export interface UpdateWorkspaceResponse {
+  data: Workspace;
+}
 
 export type ForgotPasswordRequest = {
   email: string;
