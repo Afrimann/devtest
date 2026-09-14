@@ -54,10 +54,10 @@ export const contactRepository = {
       authenticated: true,
     }),
 
-  updateContactStatus: (workspaceId: string, contactId: string, status: ContactStatus) =>
+  updateContactStatus: (workspaceId: string, contactId: string, status: ContactStatus, note: string) =>
     apiRequest<UpdateContactStatusResponse>(`/api/workspaces/${workspaceId}/contacts/${contactId}/status`, {
       method: 'PATCH',
-      body: { status },
+      body: { status, note },
       authenticated: true,
     }),
 

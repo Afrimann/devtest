@@ -37,6 +37,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import StatusBadge from '@/features/workspace/contacts/StatusBadge'
 import AssignMemberMenu from '@/features/workspace/contacts/AssignMemberMenu'
 import { useEntityPageTitle } from '@/features/workspace/PageHeaderContext'
@@ -147,6 +148,11 @@ export default function ContactDetailPage() {
   const canChangeStatus = actionable || (!memberLoading && !!currentMember?.permissions.includes('CONTACT_STATUS_OVERRIDE'))
 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  // The stage picked in the Select isn't applied until a note is confirmed
+  // in the dialog below — `contact.stage` (and so the Select's own value)
+  // stays untouched until then, so cancelling just snaps back to it.
+  const [pendingStage, setPendingStage] = useState<ContactStage | null>(null)
+  const [statusNote, setStatusNote] = useState('')
 
   function handleDelete() {
     if (!contact) return
@@ -156,8 +162,21 @@ export default function ContactDetailPage() {
   }
 
   function handleStageChange(stage: string) {
-    if (!contact) return
-    updateContactStatus.mutate({ id: contact.id, stage: stage as ContactStage })
+    setStatusNote('')
+    setPendingStage(stage as ContactStage)
+  }
+
+  function handleConfirmStageChange() {
+    if (!contact || !pendingStage || !statusNote.trim()) return
+    updateContactStatus.mutate(
+      { id: contact.id, stage: pendingStage, note: statusNote.trim() },
+      {
+        onSuccess: () => {
+          setPendingStage(null)
+          setStatusNote('')
+        },
+      },
+    )
   }
 
   function handleAssign(memberId: string) {
@@ -589,6 +608,42 @@ export default function ContactDetailPage() {
               }}
             >
               Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Lifecycle stage change requires a note — the Select above doesn't commit until this is confirmed. */}
+      <Dialog open={pendingStage !== null} onOpenChange={(v) => { if (!v) { setPendingStage(null); setStatusNote('') } }}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Add a note</DialogTitle>
+          </DialogHeader>
+          <div className="px-6 py-4 flex flex-col gap-3">
+            <DialogDescription>
+              Moving <strong>{displayName || 'this contact'}</strong> to{' '}
+              <strong>{pendingStage}</strong>. A note is required for this change.
+            </DialogDescription>
+            <Textarea
+              value={statusNote}
+              onChange={(e) => setStatusNote(e.target.value)}
+              placeholder="What prompted this change?"
+              rows={3}
+              autoFocus
+            />
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => { setPendingStage(null); setStatusNote('') }}
+            >
+              Cancel
+            </Button>
+            <Button
+              disabled={!statusNote.trim() || updateContactStatus.isPending}
+              onClick={handleConfirmStageChange}
+            >
+              {updateContactStatus.isPending ? 'Saving…' : 'Confirm change'}
             </Button>
           </DialogFooter>
         </DialogContent>

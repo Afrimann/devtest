@@ -126,11 +126,12 @@ export function useUpdateContactStatus() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ id, stage }: { id: string; stage: ContactStage }) =>
-      contactRepository.updateContactStatus(workspace!.id, id, STAGE_TO_STATUS[stage]),
+    mutationFn: ({ id, stage, note }: { id: string; stage: ContactStage; note: string }) =>
+      contactRepository.updateContactStatus(workspace!.id, id, STAGE_TO_STATUS[stage], note),
     onSuccess: (response) => {
       queryClient.invalidateQueries({ queryKey: ['contacts', workspace?.id] })
       queryClient.invalidateQueries({ queryKey: ['contacts', workspace?.id, response.data.id] })
+      queryClient.invalidateQueries({ queryKey: ['contact-activities', workspace?.id] })
       const name = [response.data.firstName, response.data.lastName].filter(Boolean).join(' ')
       toast.success(`${name} moved to ${STATUS_TO_STAGE[response.data.status]}.`)
     },
