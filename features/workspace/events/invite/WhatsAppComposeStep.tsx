@@ -51,16 +51,16 @@ export default function WhatsAppComposeStep({ event, contacts }: WhatsAppCompose
   const previewContact = contacts[0]
   const preview = previewContact
     ? renderEventInviteMessage({
-        contactName: getContactName(previewContact),
-        evangelistName,
-        churchName,
-        eventName: event.name,
-        date,
-        time,
-        location,
-        eventLink,
-        templateText: template,
-      })
+      contactName: getContactName(previewContact),
+      evangelistName,
+      churchName,
+      eventName: event.name,
+      date,
+      time,
+      location,
+      eventLink,
+      templateText: template,
+    })
     : ''
 
   function handleSend(contact: Contact) {

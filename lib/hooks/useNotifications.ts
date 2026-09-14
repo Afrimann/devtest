@@ -3,6 +3,7 @@
 import { useEffect, useMemo } from "react";
 import {
   useQuery,
+  useQueries,
   useInfiniteQuery,
   useMutation,
   useQueryClient,
@@ -11,10 +12,12 @@ import {
 import { toast } from "sonner";
 import { notificationRepository } from "@/lib/repositories/notification.repository";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
+import { useWorkspaces } from "@/lib/hooks/useWorkspace";
 import { getErrorMessage } from "@/lib/utils/errors";
 import {
   IMPORTANT_NOTIFICATION_LEVELS,
   type NotificationsResponse,
+  type UnreadCountResponse,
 } from "@/lib/types/notification.types";
 
 type NotificationsPages = InfiniteData<NotificationsResponse, number>;
@@ -110,6 +113,29 @@ export function useUnreadNotificationCount() {
   });
 }
 
+// One unread-count request per workspace, run in the background so the sidebar can badge every
+// workspace, not just the active one. Keyed identically to useUnreadNotificationCount, so the
+// active workspace's entry is shared rather than double-fetched.
+export function useWorkspaceUnreadCounts() {
+  const { data: workspaces } = useWorkspaces();
+
+  const results = useQueries({
+    queries: (workspaces ?? []).map((ws) => ({
+      queryKey: ["notifications", "unread-count", ws.id],
+      queryFn: () => notificationRepository.unreadCount(ws.id),
+      staleTime: 60 * 1000,
+    })),
+  });
+
+  return useMemo(() => {
+    const counts: Record<string, number> = {};
+    (workspaces ?? []).forEach((ws, i) => {
+      counts[ws.id] = results[i]?.data?.unreadCount ?? 0;
+    });
+    return counts;
+  }, [workspaces, results]);
+}
+
 export function useMarkNotificationRead() {
   const workspace = useWorkspaceStore((state) => state.workspace);
   const queryClient = useQueryClient();
@@ -117,11 +143,12 @@ export function useMarkNotificationRead() {
   return useMutation({
     mutationFn: (id: string) => notificationRepository.markAsRead(id),
     onSuccess: (response) => {
+      let wasUnread = false;
       queryClient.setQueryData<NotificationsPages>(
         ["notifications", workspace?.id],
         (old) => {
           if (!old) return old;
-          const wasUnread =
+          wasUnread =
             old.pages
               .flatMap((page) => page.data)
               .find((n) => n.id === response.data.id)?.readAt == null;
@@ -140,6 +167,13 @@ export function useMarkNotificationRead() {
           };
         },
       );
+      if (wasUnread) {
+        queryClient.setQueryData<UnreadCountResponse>(
+          ["notifications", "unread-count", workspace?.id],
+          (old) =>
+            old ? { unreadCount: Math.max(0, old.unreadCount - 1) } : old,
+        );
+      }
     },
     onError: (error) => {
       toast.error(
@@ -172,6 +206,10 @@ export function useMarkAllNotificationsRead() {
             })),
           };
         },
+      );
+      queryClient.setQueryData<UnreadCountResponse>(
+        ["notifications", "unread-count", workspace?.id],
+        { unreadCount: 0 },
       );
     },
     onError: (error) => {

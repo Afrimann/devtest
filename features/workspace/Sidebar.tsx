@@ -29,6 +29,7 @@ import { Logo } from '@/components/ui/logo'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { useUserStore } from '@/lib/stores/user.store'
 import { useWorkspaces, useActivateWorkspace } from '@/lib/hooks/useWorkspace'
+import { useWorkspaceUnreadCounts } from '@/lib/hooks/useNotifications'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 
 interface NavItem {
@@ -95,6 +96,10 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
   const dropdownRef = useRef<HTMLDivElement>(null)
   const { data: workspaces } = useWorkspaces()
   const activate = useActivateWorkspace()
+  const unreadCounts = useWorkspaceUnreadCounts()
+  const hasUnreadElsewhere = (workspaces ?? []).some(
+    (ws) => ws.id !== workspace?.id && (unreadCounts[ws.id] ?? 0) > 0,
+  )
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -134,8 +139,18 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
             }}
             onMouseEnter={(e) => { if (isOpen) e.currentTarget.style.backgroundColor = '#1e3d29' }}
             onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent' }}
+            aria-label={hasUnreadElsewhere ? 'Switch workspace, unread notifications in other workspaces' : 'Switch workspace'}
           >
-            <Logo size={32} />
+            <div className="relative shrink-0">
+              <Logo size={32} />
+              {hasUnreadElsewhere && (
+                <span
+                  aria-hidden="true"
+                  className="absolute rounded-full bg-destructive"
+                  style={{ top: -1, right: -1, width: 9, height: 9, border: '2px solid #1c3526' }}
+                />
+              )}
+            </div>
 
             <div
               className="flex-1 min-w-0 text-left overflow-hidden transition-all duration-300"
@@ -181,6 +196,7 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
               <>
                 {workspaces.map((ws) => {
                   const isActive = ws.id === workspace?.id
+                  const unread = unreadCounts[ws.id] ?? 0
                   return (
                     <button
                       key={ws.id}
@@ -189,11 +205,20 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
                       style={{ color: isActive ? 'var(--color-surface)' : '#9fbfaf' }}
                       onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#253e2d')}
                       onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                      aria-label={unread > 0 ? `${ws.name}, ${unread} unread notifications` : ws.name}
                     >
                       <span className="shrink-0" style={{ width: 13 }}>
                         {isActive && <Check size={13} className="text-primary-bright" />}
                       </span>
                       <span className="text-sm font-medium truncate flex-1 text-left">{ws.name}</span>
+                      {unread > 0 && (
+                        <span
+                          aria-hidden="true"
+                          className="shrink-0 rounded-full bg-destructive text-white font-semibold flex items-center justify-center min-w-4 h-4 px-1 text-[10px] leading-none"
+                        >
+                          {unread > 9 ? '9+' : unread}
+                        </span>
+                      )}
                     </button>
                   )
                 })}
@@ -309,7 +334,7 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
           </div>
         </div>
       </div> */}
-      
+
       <button
         onClick={() => workspace && router.push(`/${workspace.id}/profile`)}
         className="shrink-0 mx-2 mb-3 flex items-center gap-2.5 rounded-lg p-2 transition-colors duration-150"

@@ -14,7 +14,11 @@ import { useSession } from "@/lib/hooks/useAuth";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 import { connectSocket, disconnectSocket, getSocket } from "@/lib/socket/socket";
 import type { SocketConnectionStatus, SocketContextValue } from "@/lib/socket/socket.types";
-import type { AppNotification, NotificationsResponse } from "@/lib/types/notification.types";
+import type {
+  AppNotification,
+  NotificationsResponse,
+  UnreadCountResponse,
+} from "@/lib/types/notification.types";
 
 type NotificationsPages = InfiniteData<NotificationsResponse, number>;
 
@@ -82,6 +86,15 @@ export function SocketProvider({ children }: { children: ReactNode }) {
           };
         },
       );
+
+      // Keeps the sidebar's per-workspace badges live, including for workspaces
+      // other than the active one (which the query above ignores).
+      if (!notification.readAt && notification.workspaceId) {
+        queryClient.setQueryData<UnreadCountResponse>(
+          ["notifications", "unread-count", notification.workspaceId],
+          (old) => ({ unreadCount: (old?.unreadCount ?? 0) + 1 }),
+        );
+      }
     };
 
     client.on("connect", onConnect);
