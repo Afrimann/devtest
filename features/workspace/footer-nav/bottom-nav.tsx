@@ -20,7 +20,10 @@ export function BottomNav({ workspaceId }: BottomNavProps) {
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-50 flex items-stretch border-t bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+      // Visibility is owned by WorkspaceShell's `useIsMobile()` gate (max-width: 1024px),
+      // which is wider than Tailwind's `md`. A breakpoint class here would re-hide the
+      // nav between 768px and 1024px, where the sidebar is already a drawer.
+      className="fixed inset-x-0 bottom-0 z-50 flex items-stretch border-t bg-white pb-[env(safe-area-inset-bottom)]"
       style={{ borderColor: 'var(--color-border)' }}
     >
       {leftItems.map((item) => (

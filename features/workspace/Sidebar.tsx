@@ -24,12 +24,14 @@ import {
   HeartHandshake,
   ClipboardCheck,
   LifeBuoy,
+  Building2,
 } from 'lucide-react'
 import { Logo } from '@/components/ui/logo'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { useUserStore } from '@/lib/stores/user.store'
 import { useWorkspaces, useActivateWorkspace } from '@/lib/hooks/useWorkspace'
 import { useWorkspaceUnreadCounts } from '@/lib/hooks/useNotifications'
+import { useCurrentMember } from '@/lib/hooks/useTeams'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 
 interface NavItem {
@@ -43,7 +45,7 @@ interface NavSection {
   items: NavItem[]
 }
 
-function buildNavSections(workspaceId: string): NavSection[] {
+function buildNavSections(workspaceId: string, isOwner: boolean): NavSection[] {
   const base = `/${workspaceId}`
   return [
     {
@@ -70,6 +72,9 @@ function buildNavSections(workspaceId: string): NavSection[] {
         { label: 'Team', icon: UserCheck, href: `${base}/team` },
         { label: 'Care Cadences', icon: HeartHandshake, href: `${base}/care-cadences` },
         { label: 'Billing', icon: CreditCard, href: `${base}/billing` },
+        ...(isOwner
+          ? [{ label: 'Workspace Settings', icon: Building2, href: `${base}/workspace-settings` }]
+          : []),
         { label: 'Help Centre', icon: HelpCircle, href: `${base}/help` },
         { label: 'Support', icon: LifeBuoy, href: `${base}/support` },
         { label: 'Settings', icon: Settings, href: `${base}/profile` },
@@ -90,7 +95,9 @@ export default function Sidebar({ isOpen, onClose, onToggle }: SidebarProps) {
   const router = useRouter()
   const workspace = useWorkspaceStore((state) => state.workspace)
   const user = useUserStore((state) => state.user)
-  const navSections = workspace ? buildNavSections(workspace.id) : []
+  const { member: currentMember, isLoading: memberLoading } = useCurrentMember()
+  const isOwner = !memberLoading && (!currentMember || currentMember.isOwner)
+  const navSections = workspace ? buildNavSections(workspace.id, isOwner) : []
   const userInitials = user?.email ? user.email.split('@')[0].slice(0, 2).toUpperCase() : 'US'
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
