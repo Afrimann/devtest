@@ -179,8 +179,12 @@ export function useBatchUpdateContactStatus() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ contactIds, stage }: { contactIds: string[]; stage: ContactStage }) =>
-      contactRepository.batchUpdateContactStatus(workspace!.id, contactIds, STAGE_TO_STATUS[stage]),
+    mutationFn: ({ contactIds, stage, note }: { contactIds: string[]; stage: ContactStage; note: string }) =>
+      contactRepository.batchUpdateContactStatus(workspace!.id, {
+        contactIds,
+        status: STAGE_TO_STATUS[stage],
+        note,
+      }),
     onSuccess: (response, variables) => {
       queryClient.invalidateQueries({ queryKey: ['contacts', workspace?.id] })
       toast.success(

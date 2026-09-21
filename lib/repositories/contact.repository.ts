@@ -9,6 +9,7 @@ import type {
   ContactStatus,
   ContactsQueryParams,
   CreateContactRequest,
+  BatchUpdateContactStatusRequest,
   UpdateContactStatusResponse,
 } from '@/lib/types/contact.types'
 
@@ -68,10 +69,10 @@ export const contactRepository = {
       authenticated: true,
     }),
 
-  batchUpdateContactStatus: (workspaceId: string, contactIds: string[], status: ContactStatus) =>
+  batchUpdateContactStatus: (workspaceId: string, request: BatchUpdateContactStatusRequest) =>
     apiRequest<BatchUpdateContactStatusResponse>(`/api/workspaces/${workspaceId}/contacts/batch/status`, {
       method: 'PATCH',
-      body: { contactIds, status },
+      body: request,
       authenticated: true,
     }),
 

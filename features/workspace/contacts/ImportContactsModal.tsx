@@ -82,14 +82,17 @@ export default function ImportContactsModal({ open, onOpenChange }: ImportContac
   async function handleImport() {
     if (!file || headerError || contacts.length === 0 || importing) return
     const payload = eventId ? contacts.map((c) => ({ ...c, eventId })) : contacts
-    const batches = chunk(payload, MAX_BATCH_SIZE)
-    setImportProgress({ current: 0, total: batches.length })
+    console.log(payload);
+    
+    // const batches = chunk(payload, MAX_BATCH_SIZE)
+    // setImportProgress({ current: 0, total: batches.length })
     setImporting(true)
     try {
-      for (let i = 0; i < batches.length; i++) {
-        await batchCreateContacts.mutateAsync(batches[i])
-        setImportProgress({ current: i + 1, total: batches.length })
-      }
+      // for (let i = 0; i < batches.length; i++) {
+      //   await batchCreateContacts.mutateAsync(batches[i])
+      //   setImportProgress({ current: i + 1, total: batches.length })
+      // }
+      await batchCreateContacts.mutate(payload)
       reset()
       onOpenChange(false)
     } catch {

@@ -167,6 +167,7 @@ export interface BatchCreateContactsResponse {
 export interface BatchUpdateContactStatusRequest {
   contactIds: string[]
   status: ContactStatus
+  note: string
 }
 
 export interface BatchUpdateContactStatusResponse {

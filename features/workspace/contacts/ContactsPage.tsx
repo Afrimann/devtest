@@ -24,6 +24,7 @@ import {
   DialogDescription,
   DialogCloseButton,
 } from '@/components/ui/dialog'
+import { Textarea } from '@/components/ui/textarea'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Skeleton } from '@/components/ui/skeleton'
 import { initials, timeAgo } from '@/lib/utils'
@@ -74,6 +75,8 @@ export default function ContactsPage() {
   const [addContactOpen, setAddContactOpen] = useState(false)
   const [showQrModal, setShowQrModal] = useState(false)
   const [showImportModal, setShowImportModal] = useState(false)
+  const [pendingStage, setPendingStage] = useState<ContactStage | null>(null)
+  const [statusNote, setStatusNote] = useState('')
 
   const openContactModal = useUIStore((state) => state.openContactModal)
   const workspace = useWorkspaceStore((state) => state.workspace)
@@ -230,9 +233,26 @@ export default function ContactsPage() {
   }
 
   function handleChangeStage(stage: ContactStage) {
+    setStatusNote('')
+    setPendingStage(stage)
+  }
+
+  function resetStageChange() {
+    setPendingStage(null)
+    setStatusNote('')
+  }
+
+  function handleConfirmStageChange() {
+    if (!pendingStage || !statusNote.trim()) return
+
     batchUpdateStatus.mutate(
-      { contactIds: [...selectedIds], stage },
-      { onSuccess: () => setSelectedIds(new Set()) },
+      { contactIds: [...selectedIds], stage: pendingStage, note: statusNote.trim() },
+      {
+        onSuccess: () => {
+          setSelectedIds(new Set())
+          resetStageChange()
+        },
+      },
     )
   }
 
@@ -389,6 +409,43 @@ export default function ContactsPage() {
               className="rounded-xl px-4 py-2.5 text-sm font-semibold text-white bg-destructive hover:opacity-90 transition-opacity duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {bulkDelete.isPending ? 'Deleting…' : `Delete ${selectedIds.size}`}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={pendingStage !== null} onOpenChange={(v) => !v && resetStageChange()}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Add a note</DialogTitle>
+            <DialogCloseButton />
+          </DialogHeader>
+          <div className="px-6 py-4 flex flex-col gap-3">
+            <DialogDescription>
+              Moving <strong>{selectedIds.size} contacts</strong> to{' '}
+              <strong>{pendingStage}</strong>. A note is required for this change.
+            </DialogDescription>
+            <Textarea
+              value={statusNote}
+              onChange={(e) => setStatusNote(e.target.value)}
+              placeholder="What prompted this change?"
+              rows={3}
+              autoFocus
+            />
+          </div>
+          <DialogFooter>
+            <button
+              onClick={resetStageChange}
+              className="rounded-xl px-4 py-2.5 text-sm font-semibold border border-border bg-surface text-body hover:bg-surface-hover transition-colors duration-150"
+            >
+              Cancel
+            </button>
+            <button
+              disabled={!statusNote.trim() || batchUpdateStatus.isPending}
+              onClick={handleConfirmStageChange}
+              className="rounded-xl px-4 py-2.5 text-sm font-semibold text-white bg-primary hover:opacity-90 transition-opacity duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {batchUpdateStatus.isPending ? 'Saving…' : 'Confirm change'}
             </button>
           </DialogFooter>
         </DialogContent>

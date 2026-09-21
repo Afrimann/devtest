@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import ContactsPage from '@/features/workspace/contacts/ContactsPage'
 import { useCurrentMember } from '@/lib/hooks/useTeams'
-import { useContacts, useBulkDeleteContacts } from '@/lib/hooks/useContacts'
+import { useContacts, useBulkDeleteContacts, useBatchUpdateContactStatus } from '@/lib/hooks/useContacts'
 import { createWrapper, seedOwnerSession, resetStores } from '../../utils'
 import {
   CONTACTS,
@@ -25,6 +25,7 @@ vi.mock('@/lib/hooks/useContacts', () => ({
   useFetchAllContacts: vi.fn(() => vi.fn(async () => [])),
   useBulkDeleteContacts: vi.fn(),
   useBatchUpdateContactStatus: vi.fn(() => ({ mutate: vi.fn(), isPending: false })),
+  useAssignContacts: vi.fn(() => ({ mutate: vi.fn(), isPending: false })),
   useContact: vi.fn(),
   useCreateContact: vi.fn(() => ({ mutate: vi.fn(), isPending: false })),
   useUpdateContact: vi.fn(() => ({ mutate: vi.fn(), isPending: false })),
@@ -35,6 +36,7 @@ vi.mock('@/lib/hooks/useContacts', () => ({
 const mockUseCurrentMember = vi.mocked(useCurrentMember)
 const mockUseContacts = vi.mocked(useContacts)
 const mockUseBulkDeleteContacts = vi.mocked(useBulkDeleteContacts)
+const mockUseBatchUpdateContactStatus = vi.mocked(useBatchUpdateContactStatus)
 
 function setContactDefaults() {
   mockUseContacts.mockReturnValue({
@@ -47,6 +49,11 @@ function setContactDefaults() {
     mutate: vi.fn(),
     isPending: false,
   } as unknown as ReturnType<typeof useBulkDeleteContacts>)
+
+  mockUseBatchUpdateContactStatus.mockReturnValue({
+    mutate: vi.fn(),
+    isPending: false,
+  } as unknown as ReturnType<typeof useBatchUpdateContactStatus>)
 }
 
 function renderPage() {
@@ -134,6 +141,30 @@ describe('ContactsPage — contacts table', () => {
 
     expect(screen.getAllByText('Alice Smith').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Bob Jones').length).toBeGreaterThan(0)
+  })
+
+  it('requires a note before submitting a bulk stage change', async () => {
+    const mutate = vi.fn()
+    mockUseBatchUpdateContactStatus.mockReturnValue({
+      mutate,
+      isPending: false,
+    } as unknown as ReturnType<typeof useBatchUpdateContactStatus>)
+
+    renderPage()
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Select all contacts' }))
+    await userEvent.click(screen.getAllByRole('button', { name: 'Change Stage' })[0])
+    await userEvent.click(screen.getByRole('button', { name: 'Interested' }))
+
+    expect(screen.getByRole('dialog')).toHaveTextContent('2 contacts')
+    expect(screen.getByRole('button', { name: 'Confirm change' })).toBeDisabled()
+
+    await userEvent.type(screen.getByPlaceholderText('What prompted this change?'), '  Follow-up completed  ')
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm change' }))
+
+    expect(mutate).toHaveBeenCalledWith(
+      { contactIds: ['c-1', 'c-2'], stage: 'Interested', note: 'Follow-up completed' },
+      expect.any(Object),
+    )
   })
 
   it('shows an error state when the contacts endpoint fails', () => {

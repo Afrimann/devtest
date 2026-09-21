@@ -247,9 +247,8 @@ function MobileContactCard({
 }) {
   return (
     <div
-      className={`rounded-2xl border overflow-hidden cursor-pointer transition-colors duration-150 ${
-        isSelected ? 'border-success-ring bg-surface-active' : 'border-border-card bg-surface'
-      }`}
+      className={`rounded-2xl border overflow-hidden cursor-pointer transition-colors duration-150 ${isSelected ? 'border-success-ring bg-surface-active' : 'border-border-card bg-surface'
+        }`}
       onClick={onNavigate}
     >
       {/* Identity row */}
