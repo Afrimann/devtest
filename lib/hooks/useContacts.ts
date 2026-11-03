@@ -53,7 +53,7 @@ export function useContacts(filters: ContactsQueryParams = {}) {
             // Grand total for the active filters — drives the page count.
             totalRecords: query.data.totalRecords,
           }
-        : undefined,
+        : undefined,    
     [query.data, members],
   )
 

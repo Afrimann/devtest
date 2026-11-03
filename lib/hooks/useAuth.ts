@@ -220,8 +220,8 @@ export function useCurrentUser() {
   const fetchedUser = query.data?.data;
   useEffect(() => {
     if (!fetchedUser) return;
-    const current = useUserStore.getState().user;
-    useUserStore.getState().setUser({ ...current, ...fetchedUser });
+    // const current = useUserStore.getState().user;
+    useUserStore.getState().setUser(fetchedUser);
   }, [fetchedUser]);
 
   return query;
@@ -235,8 +235,8 @@ export function useUpdateAccount() {
       authRepository.updateProfile(data),
     onSuccess: (response) => {
       // Store immediately (Sidebar/MorePage/WhatsApp templates read the cache directly), then invalidate so useCurrentUser refetches from the server.
-      const current = useUserStore.getState().user;
-      useUserStore.getState().setUser({ ...current, ...response.data });
+      // const current = useUserStore.getState().user;
+      useUserStore.getState().setUser(response.data);
       queryClient.invalidateQueries({ queryKey: ["users", "me"] });
     },
     onError: (error) => {
@@ -438,7 +438,9 @@ export function useConfirmChangePassword() {
 
   function returnToSecurity() {
     const workspaceId = useWorkspaceStore.getState().workspace?.id;
-    router.push(workspaceId ? `/${workspaceId}/profile?tab=security` : "/auth/login");
+    router.push(
+      workspaceId ? `/${workspaceId}/profile?tab=security` : "/auth/login",
+    );
   }
 
   return useMutation({
@@ -448,7 +450,9 @@ export function useConfirmChangePassword() {
       returnToSecurity();
     },
     onError: (error) => {
-      toast.error(getErrorMessage(error, "This link is invalid or has expired."));
+      toast.error(
+        getErrorMessage(error, "This link is invalid or has expired."),
+      );
       returnToSecurity();
     },
   });
