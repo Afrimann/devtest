@@ -1,4 +1,5 @@
 import { fetchRemoteImageBlob } from '@/lib/download-image'
+import { createBrandedQrBlob } from '@/lib/branded-qr'
 
 export function buildContactQrShareMessage(inviteUrl: string): string {
   return `Scan this QR code or open this link to add yourself as a contact: ${inviteUrl}`
@@ -13,7 +14,8 @@ export async function shareContactQrViaWhatsApp(
   inviteUrl: string,
 ): Promise<'shared' | 'fallback'> {
   const message = buildContactQrShareMessage(inviteUrl)
-  const blob = await fetchRemoteImageBlob(qrCodeUrl)
+  const qrBlob = await fetchRemoteImageBlob(qrCodeUrl)
+  const blob = await createBrandedQrBlob(qrBlob)
   const file = new File([blob], 'harvesttrack-contact-qr.png', {
     type: blob.type || 'image/png',
   })

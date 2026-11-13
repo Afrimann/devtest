@@ -11,6 +11,13 @@ function removeCookie(name: string) {
 export function resetClientState(queryClient?: QueryClient) {
   useUserStore.getState().clearUser()
   useWorkspaceStore.getState().clearWorkspace()
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.removeItem('pending_invite_workspace_id')
+    } catch {
+      // Storage can be unavailable in restricted browser contexts.
+    }
+  }
   removeCookie('workspace_id')
   removeCookie('onboarding_done')
   queryClient?.clear()

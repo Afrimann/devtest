@@ -13,9 +13,10 @@ import {
   DialogCloseButton,
 } from "@/components/ui/dialog";
 import { useContactInvite, useRegenerateContactInvite } from "@/lib/hooks/useContactInvite";
-import { downloadRemoteImage } from "@/lib/download-image";
+import { downloadBrandedQr } from "@/lib/branded-qr";
 import { shareContactQrViaWhatsApp } from "@/lib/contact-qr";
 import { HttpError } from "@/lib/types/api.types";
+import { BrandedQrCode } from "@/components/BrandedQrCode";
 
 function WhatsAppIcon({ size }: { size: number }) {
   return (
@@ -40,7 +41,14 @@ function ContactQrModalSkeleton() {
       data-testid="contact-qr-modal-skeleton"
     >
       <div className="rounded-2xl border border-border bg-white p-4">
-        <div className="h-55 w-55 animate-pulse rounded-lg bg-surface-hover" />
+        <div className="flex flex-col items-center gap-3">
+          <div className="flex items-center justify-center gap-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt="" aria-hidden="true" className="h-9 w-9 rounded-lg" />
+            <span className="text-sm font-bold text-primary">HarvestTrack</span>
+          </div>
+          <div className="h-55 w-55 animate-pulse rounded-lg bg-surface-hover" />
+        </div>
       </div>
       <div className="h-4 w-full max-w-70 animate-pulse rounded bg-surface-hover" />
     </div>
@@ -78,7 +86,7 @@ export default function ContactQrModal({
     if (!qrCodeUrl) return;
     setDownloading(true);
     try {
-      await downloadRemoteImage(qrCodeUrl, "harvesttrack-contact-qr.png");
+      await downloadBrandedQr(qrCodeUrl, "harvesttrack-contact-qr.png");
     } catch {
       toast.error("Could not download QR code. Please try again.");
     } finally {
@@ -126,13 +134,10 @@ export default function ContactQrModal({
         ) : (
           <div className="px-6 pb-2 flex flex-col items-center gap-4">
             <div className="rounded-2xl border border-border bg-white p-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <BrandedQrCode
                 src={qrCodeUrl}
                 alt="Contact invite QR code"
-                width={220}
-                height={220}
-                className="h-55 w-55"
+                size={220}
               />
             </div>
             {/* <p className="w-full text-center text-sm text-muted-foreground break-all">

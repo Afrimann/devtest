@@ -20,6 +20,7 @@ import {
   use2FAStatus,
 } from "@/lib/hooks/useSettings";
 import type { Setup2FAResponse } from "@/lib/types/auth.types";
+import { BrandedQrCode } from "@/components/BrandedQrCode";
 
 function PasswordForm() {
   const changePassword = useChangePassword();
@@ -238,13 +239,10 @@ function TwoFactorCard() {
                   6-digit code it generates.
                 </DialogDescription>
                 <div className="flex flex-col items-center gap-3">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <BrandedQrCode
                     src={setupData.qrCodeDataUrl}
                     alt="2FA setup QR code"
-                    width={180}
-                    height={180}
-                    className="h-45 w-45 rounded-xl border border-border"
+                    size={180}
                   />
                   <p className="text-sm text-subtle break-all text-center max-w-full">
                     Secret: {setupData.secret}

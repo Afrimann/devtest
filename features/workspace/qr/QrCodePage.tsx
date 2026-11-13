@@ -9,6 +9,7 @@ import { useUserStore } from '@/lib/stores/user.store'
 import { useWorkspaceStore } from '@/lib/stores/workspace.store'
 import { useContactInvite, useInviteQrImage } from '@/lib/hooks/useContactInvite'
 import { HttpError } from '@/lib/types/api.types'
+import { BrandedQrCode } from '@/components/BrandedQrCode'
 
 export default function QrCodePage() {
   const workspace = useWorkspaceStore((state) => state.workspace)
@@ -70,7 +71,14 @@ export default function QrCodePage() {
         // Skeleton mirroring the framed QR code below — no textual loading
         // signal, per the app's loading rule.
         <div className="rounded-3xl border-4 border-border-subtle p-5 bg-surface">
-          <Skeleton className="h-65 w-65 rounded-xl" />
+          <div className="flex flex-col items-center gap-3">
+            <div className="flex items-center justify-center gap-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo.png" alt="" aria-hidden="true" className="h-9 w-9 rounded-lg" />
+              <span className="text-sm font-bold text-primary">HarvestTrack</span>
+            </div>
+            <Skeleton className="h-65 w-65 rounded-xl" />
+          </div>
         </div>
       ) : failed ? (
         <div className="flex h-65 w-65 flex-col items-center justify-center gap-4 rounded-3xl bg-surface-muted p-6 text-center">
@@ -85,13 +93,10 @@ export default function QrCodePage() {
         </div>
       ) : (
         <div className="rounded-3xl border-4 border-black p-5 bg-white shadow-sm">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={qrCodeUrl}
+          <BrandedQrCode
+            src={qrCodeUrl ?? ""}
             alt="Your registration QR code"
-            width={260}
-            height={260}
-            className="h-65 w-65"
+            size={260}
           />
         </div>
       )}

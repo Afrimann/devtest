@@ -97,8 +97,18 @@ export function useAcceptInvite() {
       try {
         const ws = await workspaceRepository.getById(workspaceId);
         useWorkspaceStore.getState().setWorkspace(ws.data);
+      } catch (error) {
+        toast.error(
+          getErrorMessage(
+            error,
+            "Invitation accepted, but workspace details could not be loaded.",
+          ),
+        );
+      }
+      try {
+        localStorage.removeItem("pending_invite_token");
       } catch {
-        // store update failed — navigation still proceeds
+        // Storage can be unavailable in restricted browser contexts.
       }
       document.cookie = `workspace_id=${workspaceId}; path=/; max-age=31536000; SameSite=Lax`;
       document.cookie =

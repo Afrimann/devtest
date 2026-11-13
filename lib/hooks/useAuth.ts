@@ -21,6 +21,7 @@ import { getErrorMessage } from "@/lib/utils/errors";
 import { resetClientState } from "@/lib/utils/reset-client-state";
 
 const PENDING_INVITE_KEY = "pending_invite_token";
+const PENDING_INVITE_WORKSPACE_KEY = "pending_invite_workspace_id";
 
 function getPendingInviteToken(): string | null {
   try {
@@ -38,19 +39,70 @@ function clearPendingInviteToken() {
   }
 }
 
+function setPendingInviteWorkspaceId(workspaceId: string) {
+  try {
+    localStorage.setItem(PENDING_INVITE_WORKSPACE_KEY, workspaceId);
+  } catch {
+    /* ignore */
+  }
+}
+
+function clearPendingInviteWorkspaceId() {
+  try {
+    localStorage.removeItem(PENDING_INVITE_WORKSPACE_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+function consumePendingInviteWorkspaceId(): string | null {
+  try {
+    const workspaceId = localStorage.getItem(PENDING_INVITE_WORKSPACE_KEY);
+    clearPendingInviteWorkspaceId();
+    return workspaceId;
+  } catch {
+    return null;
+  }
+}
+
 async function consumePendingInvite(): Promise<string | null> {
   const inviteToken = getPendingInviteToken();
   if (!inviteToken) return null;
+  const res = await teamRepository.acceptInvite(inviteToken, "accept");
+  const wsId = res.data.workspaceId;
   clearPendingInviteToken();
+  document.cookie = `workspace_id=${wsId}; path=/; max-age=31536000; SameSite=Lax`;
   try {
-    const res = await teamRepository.acceptInvite(inviteToken, "accept");
-    const wsId = res.data.workspaceId;
     const wsRes = await workspaceRepository.getById(wsId);
     useWorkspaceStore.getState().setWorkspace(wsRes.data);
-    document.cookie = `workspace_id=${wsId}; path=/; max-age=31536000; SameSite=Lax`;
-    return wsId;
-  } catch {
-    return null;
+  } catch (error) {
+    toast.error(
+      getErrorMessage(
+        error,
+        "Invitation accepted, but workspace details could not be loaded.",
+      ),
+    );
+  }
+  return wsId;
+}
+
+async function consumePendingInviteOrRetry(
+  router: ReturnType<typeof useRouter>,
+): Promise<string | null | undefined> {
+  const inviteToken = getPendingInviteToken();
+  if (!inviteToken) return null;
+
+  try {
+    return await consumePendingInvite();
+  } catch (error) {
+    toast.error(
+      getErrorMessage(
+        error,
+        "Could not accept the invitation. Please try again.",
+      ),
+    );
+    router.push(`/workspace/invite?token=${encodeURIComponent(inviteToken)}`);
+    return undefined;
   }
 }
 
@@ -61,8 +113,15 @@ async function completeLogin(
 ) {
   resetClientState(queryClient);
   useUserStore.getState().setUser(response.data);
-  const wsId = await consumePendingInvite();
+  const wsId = await consumePendingInviteOrRetry(router);
+  if (wsId === undefined) return;
   if (wsId) {
+    if (!response.data.username) {
+      setPendingInviteWorkspaceId(wsId);
+      toast.success("You've joined the workspace. Complete your profile to continue.");
+      router.push("/auth/details");
+      return;
+    }
     document.cookie =
       "onboarding_done=1; path=/; max-age=31536000; SameSite=Lax";
     toast.success("You've joined the workspace!");
@@ -156,6 +215,16 @@ export function useUserDetails() {
       authRepository.updateProfile(data),
     onSuccess: async (response) => {
       useUserStore.getState().setUser(response.data);
+      const inviteWorkspaceId =
+        consumePendingInviteWorkspaceId() ??
+        useWorkspaceStore.getState().workspace?.id;
+      if (inviteWorkspaceId) {
+        document.cookie = `workspace_id=${inviteWorkspaceId}; path=/; max-age=31536000; SameSite=Lax`;
+        document.cookie =
+          "onboarding_done=1; path=/; max-age=31536000; SameSite=Lax";
+        router.push(`/${inviteWorkspaceId}/dashboard`);
+        return;
+      }
       try {
         await resolveWorkspaces(router, "/auth/workspace");
       } catch {
@@ -181,6 +250,7 @@ export function useLogout() {
     mutationFn: () => authRepository.logout(),
     onSettled: () => {
       clearPendingInviteToken();
+      clearPendingInviteWorkspaceId();
       clearAuth();
       useUserStore.getState().clearUser();
       useWorkspaceStore.getState().clearWorkspace();
@@ -282,9 +352,11 @@ export function useVerifyEmail() {
       useUserStore.getState().setUser(response.data);
 
       const profileComplete = !!response.data.username;
-      const wsId = await consumePendingInvite();
+      const wsId = await consumePendingInviteOrRetry(router);
+      if (wsId === undefined) return;
 
       if (wsId && !profileComplete) {
+        setPendingInviteWorkspaceId(wsId);
         toast.success("Email verified! Complete your profile to get started.");
         router.push("/auth/details");
         return;
@@ -390,9 +462,11 @@ export function useVerifyMagicLink() {
       useUserStore.getState().setUser(response.data);
 
       const profileComplete = !!response.data.username;
-      const wsId = await consumePendingInvite();
+      const wsId = await consumePendingInviteOrRetry(router);
+      if (wsId === undefined) return;
 
       if (wsId && !profileComplete) {
+        setPendingInviteWorkspaceId(wsId);
         toast.success("Email verified! Complete your profile to get started.");
         router.push("/auth/details");
         return;

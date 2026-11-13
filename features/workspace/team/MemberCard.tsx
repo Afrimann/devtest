@@ -8,6 +8,16 @@ import { initials } from "@/lib/utils";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 import { useRemoveMember, useCurrentMember } from "@/lib/hooks/useTeams";
 import { EditPermissionsModal } from "./EditPermissionsModal";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogCloseButton,
+} from "@/components/ui/dialog";
 import {
   TeamMember,
   PermissionGroup,
@@ -66,6 +76,7 @@ export function MemberCard({
   const [menuOpen, setMenuOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [cancelInviteOpen, setCancelInviteOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const workspace = useWorkspaceStore((state) => state.workspace);
@@ -115,12 +126,27 @@ export function MemberCard({
       disabled: removing,
       onClick: () => {
         if (removing) return;
+        setMenuOpen(false);
+        if (isPending) {
+          setCancelInviteOpen(true);
+          return;
+        }
         removeMember(member.id, {
-          onSuccess: () => setMenuOpen(false),
+          onSuccess: () => toast.success("Member removed."),
         });
       },
     },
   ].filter(Boolean) as { id: string; label: string; danger: boolean; disabled: boolean; onClick: () => void }[];
+
+  function handleCancelInvite() {
+    if (removing) return;
+    removeMember(member.id, {
+      onSuccess: () => {
+        setCancelInviteOpen(false);
+        toast.success("Invitation canceled.");
+      },
+    });
+  }
 
   return (
     <>
@@ -188,6 +214,7 @@ export function MemberCard({
         {!member.isOwner && menuItems.length > 0 && (
           <div className="relative shrink-0" ref={menuRef}>
             <button
+              aria-label="Member actions"
               onClick={() => setMenuOpen((v) => !v)}
               className="flex items-center justify-center rounded-lg p-1.5 transition-colors duration-150 text-subtle hover:bg-surface-hover hover:text-body"
             >
@@ -284,6 +311,40 @@ export function MemberCard({
     </motion.div>
 
     <EditPermissionsModal member={member} allGroups={allGroups} open={editOpen} onClose={() => setEditOpen(false)} />
+    <Dialog
+      open={cancelInviteOpen}
+      onOpenChange={(open) => !removing && setCancelInviteOpen(open)}
+    >
+      <DialogContent className="max-w-sm">
+        <DialogHeader>
+          <div>
+            <DialogTitle>Cancel invitation?</DialogTitle>
+            <DialogDescription>
+              The invite link sent to {member.email} will no longer be valid.
+            </DialogDescription>
+          </div>
+          <DialogCloseButton />
+        </DialogHeader>
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setCancelInviteOpen(false)}
+            disabled={removing}
+          >
+            Keep invite
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            onClick={handleCancelInvite}
+            disabled={removing}
+          >
+            {removing ? "Canceling…" : "Revoke invitation"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
     </>
   );
 }
