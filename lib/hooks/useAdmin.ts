@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { adminRepository } from '@/lib/repositories/admin.repository'
 import { authRepository } from '@/lib/repositories/auth.repository'
+import { useAdminPreview } from '@/lib/providers/AdminPreviewProvider'
+import { getAdminPreviewWaitlist } from '@/lib/data/admin-preview'
 import { useAdminStore } from '@/lib/stores/admin.store'
 import { HttpError } from '@/lib/types/api.types'
 import { getErrorMessage } from '@/lib/utils/errors'
@@ -59,34 +61,35 @@ export function useAdminSignout() {
 export function useWaitlist(params: WaitlistQueryParams = {}) {
   const router = useRouter()
   const clearAdmin = useAdminStore((s) => s.clearAdmin)
+  const previewMode = useAdminPreview()
 
   const query = useQuery({
-    queryKey: ['admin', 'waitlist', params],
-    queryFn: () => adminRepository.getWaitlist(params),
+    queryKey: ['admin', 'waitlist', previewMode ? 'preview' : 'live', params],
+    queryFn: () =>
+      previewMode
+        ? getAdminPreviewWaitlist(params)
+        : adminRepository.getWaitlist(params),
     retry: (failureCount, error) =>
       !(error instanceof HttpError && error.statusCode === 401) && failureCount < 1,
   })
 
   useEffect(() => {
-    if (!query.error) return
+    if (previewMode || !query.error) return
     if (query.error instanceof HttpError && query.error.statusCode === 401) {
       clearAdmin()
       router.replace('/admin/login')
     } else {
       toast.error(getErrorMessage(query.error, 'Could not load the waitlist.'))
     }
-  }, [query.error, clearAdmin, router])
+  }, [previewMode, query.error, clearAdmin, router])
 
   return query
 }
 
-// Guards every admin dashboard page against a direct visit with no session.
-// This is the same GET /api/auth/session endpoint the workspace app checks —
-// admin accounts ride the same cookie-based session, there is no separate
-// admin session endpoint. A live server check (not the persisted `admin`
-// object, which only proves a signin happened at some point) is what
-// actually reflects whether the cookie is still valid.
-export function useAdminGate() {
+// The backend has no admin-session endpoint yet, so the existing session
+// endpoint cannot validate the admin-token cookie. Preview mode is the only
+// bypass and is limited to the local development UI with fixture data.
+export function useAdminGate(previewMode: boolean | null = false) {
   const router = useRouter()
   const admin = useAdminStore((s) => s.admin)
   const clearAdmin = useAdminStore((s) => s.clearAdmin)
@@ -96,13 +99,17 @@ export function useAdminGate() {
     queryFn: () => authRepository.session(),
     retry: false,
     staleTime: 60 * 1000,
+    enabled: previewMode === false,
   })
 
   useEffect(() => {
-    if (!session.isError) return
+    if (previewMode !== false || !session.isError) return
     clearAdmin()
     router.replace('/admin/login')
-  }, [session.isError, clearAdmin, router])
+  }, [previewMode, session.isError, clearAdmin, router])
 
-  return { admin, isReady: session.isSuccess }
+  return {
+    admin: previewMode ? null : admin,
+    isReady: previewMode === true || session.isSuccess,
+  }
 }

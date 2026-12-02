@@ -6,7 +6,11 @@ import { ShieldCheck } from 'lucide-react'
 import { Logo } from '@/components/ui/logo'
 import { ADMIN_NAV_SECTIONS } from './admin-nav'
 
-export default function AdminSidebar() {
+export default function AdminSidebar({
+  previewMode = false,
+}: {
+  previewMode?: boolean
+}) {
   const pathname = usePathname()
 
   return (
@@ -44,7 +48,7 @@ export default function AdminSidebar() {
               return (
                 <Link
                   key={item.href}
-                  href={item.href}
+                  href={previewMode ? `${item.href}?preview=1` : item.href}
                   className="flex items-center gap-3 rounded-lg px-3 py-2 mb-0.5 transition-colors duration-150"
                   style={{
                     backgroundColor: isActive ? '#1e3d29' : 'transparent',

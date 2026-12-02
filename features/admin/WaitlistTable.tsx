@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Search, Users } from 'lucide-react'
+import { Search, Users, UserPlus, Globe2 } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ErrorState } from '@/components/ui/error-state'
@@ -9,10 +9,13 @@ import Pagination from '@/components/ui/pagination'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
 import { useDebouncedValue } from '@/lib/hooks/useDebouncedValue'
 import { useWaitlist } from '@/lib/hooks/useAdmin'
+import { useAdminPreview } from '@/lib/providers/AdminPreviewProvider'
+import { AdminMetricCard, AdminPageHeader, AdminPanel } from './AdminUI'
 
 const PAGE_SIZE = 20
 
 export default function WaitlistTable() {
+  const previewMode = useAdminPreview()
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const debouncedSearch = useDebouncedValue(search, 300)
@@ -38,42 +41,66 @@ export default function WaitlistTable() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <p className="text-sm text-muted-foreground">
-          {isLoading ? 'Loading…' : `${totalItems} signup${totalItems !== 1 ? 's' : ''}`}
-        </p>
-        <div className="relative w-full sm:w-72">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-subtle pointer-events-none" />
-          <Input
-            value={search}
-            onChange={(e) => handleSearchChange(e.target.value)}
-            placeholder="Search by name or email…"
-            className="pl-9"
-          />
-        </div>
+      <AdminPageHeader
+        eyebrow="Operations"
+        title="Waitlist"
+        description="Review interest from teams preparing to bring HarvestTrack to their community."
+      />
+
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <AdminMetricCard
+          icon={Users}
+          label="Total signups"
+          value={isLoading ? '—' : totalItems.toLocaleString()}
+          detail="Across all regions"
+        />
+        <AdminMetricCard
+          icon={UserPlus}
+          label="New this month"
+          value={previewMode ? '32' : '—'}
+          detail={previewMode ? '8 more than last month' : 'Requires date aggregation'}
+          trend={previewMode ? '+33.3%' : undefined}
+        />
+        <AdminMetricCard
+          icon={Globe2}
+          label="Countries represented"
+          value={previewMode ? '18' : '—'}
+          detail={previewMode ? 'Growing global interest' : 'Requires region aggregation'}
+        />
       </div>
 
-      {isLoading ? (
-        <WaitlistTableSkeleton />
-      ) : isError ? (
-        <ErrorState error={error} fallbackMessage="Failed to load the waitlist. Please refresh and try again." />
-      ) : contacts.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-border-card bg-surface py-20 text-center">
-          <div
-            className="flex items-center justify-center rounded-2xl"
-            style={{ width: 56, height: 56, backgroundColor: 'var(--color-success-muted)' }}
-          >
-            <Users size={26} className="text-success-text" />
+      <AdminPanel
+        title="Waitlist signups"
+        description={isLoading ? 'Loading signups…' : `${totalItems.toLocaleString()} signup${totalItems !== 1 ? 's' : ''}`}
+        action={
+          <div className="relative w-full sm:w-72">
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-subtle pointer-events-none" />
+            <Input
+              aria-label="Search waitlist signups"
+              value={search}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              placeholder="Search by name or email"
+              className="pl-9"
+            />
           </div>
-          <div>
-            <p className="text-sm font-semibold text-heading">No waitlist signups found</p>
-            {search && <p className="text-sm text-muted-foreground mt-1">No results for &quot;{search}&quot;.</p>}
+        }
+      >
+        {isLoading ? (
+          <WaitlistTableSkeleton />
+        ) : isError ? (
+          <ErrorState error={error} fallbackMessage="Failed to load the waitlist. Please refresh and try again." />
+        ) : contacts.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-border-card bg-surface py-20 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-success-muted">
+              <Users size={26} className="text-success-text" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-heading">No waitlist signups found</p>
+              {search && <p className="mt-1 text-sm text-muted-foreground">No results for &quot;{search}&quot;.</p>}
+            </div>
           </div>
-        </div>
-      ) : (
-        <div
-          className={`bg-surface rounded-2xl overflow-hidden border border-border-card transition-opacity duration-150 ${isRefetching ? 'opacity-60' : 'opacity-100'}`}
-        >
+        ) : (
+          <div className={`overflow-hidden rounded-xl border border-border-card transition-opacity duration-150 ${isRefetching ? 'opacity-60' : 'opacity-100'}`}>
           <Table>
             <TableHeader>
               <TableRow>
@@ -94,8 +121,8 @@ export default function WaitlistTable() {
               ))}
             </TableBody>
           </Table>
-        </div>
-      )}
+          </div>
+        )}
 
       {!isLoading && !isError && contacts.length > 0 && (
         <Pagination
@@ -108,6 +135,7 @@ export default function WaitlistTable() {
           itemLabel="signups"
         />
       )}
+      </AdminPanel>
     </div>
   )
 }

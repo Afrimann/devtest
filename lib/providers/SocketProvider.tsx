@@ -11,6 +11,7 @@ import {
 import type { Socket } from "socket.io-client";
 import { useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { useSession } from "@/lib/hooks/useAuth";
+import { useAdminPreviewRoute } from "@/lib/providers/AdminPreviewProvider";
 import { useWorkspaceStore } from "@/lib/stores/workspace.store";
 import { connectSocket, disconnectSocket, getSocket } from "@/lib/socket/socket";
 import type { SocketConnectionStatus, SocketContextValue } from "@/lib/socket/socket.types";
@@ -29,9 +30,11 @@ const SocketContext = createContext<SocketContextValue>({
 });
 
 export function SocketProvider({ children }: { children: ReactNode }) {
-  const session = useSession();
-  const isAuthenticated = session.isSuccess;
-  const hydrated = !session.isLoading;
+  const previewMode = useAdminPreviewRoute();
+  const session = useSession({ enabled: previewMode === false });
+  const isAuthenticated = previewMode === false && session.isSuccess;
+  const hydrated =
+    previewMode === true || (previewMode === false && !session.isLoading);
   const [status, setStatus] = useState<SocketConnectionStatus>("idle");
   const [socket, setSocket] = useState<Socket | null>(null);
   const queryClient = useQueryClient();

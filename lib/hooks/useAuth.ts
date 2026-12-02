@@ -259,13 +259,14 @@ export function useLogout() {
   });
 }
 
-export function useSession() {
+export function useSession({ enabled = true }: { enabled?: boolean } = {}) {
   const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: ["auth", "session"],
     queryFn: () => authRepository.session(),
     retry: false,
     staleTime: 60 * 1000,
+    enabled,
   });
 
   const sessionUser = query.data?.data;
