@@ -75,6 +75,10 @@ Still required, but **no longer read by `apiRequest()`** — client API calls go
 
 The rewrite exists so the backend's session cookie is set on **this** origin rather than the backend's — that is what makes `credentials: "include"` work without third-party-cookie problems. Don't "simplify" a client call to an absolute `NEXT_PUBLIC_API_URL` URL; it will send the request cross-origin and drop the session.
 
+### Admin UI preview
+
+`/admin?preview=1` shows local sample data without calling admin APIs. It is enabled automatically in development and can be enabled for a specific demo deployment with `NEXT_PUBLIC_ADMIN_PREVIEW_ENABLED=true`. Keep that flag off in production; it is disabled by default.
+
 ### Path Aliases
 
 `@/*` maps to the project root (e.g., `@/lib/utils`, `@/features/workspace/...`).

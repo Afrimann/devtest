@@ -87,8 +87,8 @@ export function useWaitlist(params: WaitlistQueryParams = {}) {
 }
 
 // The backend has no admin-session endpoint yet, so the existing session
-// endpoint cannot validate the admin-token cookie. Preview mode is the only
-// bypass and is limited to the local development UI with fixture data.
+// endpoint cannot validate the admin-token cookie. Preview mode uses fixture
+// data only and requires development mode or an explicit deployment opt-in.
 export function useAdminGate(previewMode: boolean | null = false) {
   const router = useRouter()
   const admin = useAdminStore((s) => s.admin)

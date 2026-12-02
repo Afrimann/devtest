@@ -18,7 +18,8 @@ function getPreviewModeSnapshot() {
   const { pathname, search } = window.location
   const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/")
   return (
-    process.env.NODE_ENV === "development" &&
+    (process.env.NODE_ENV === "development" ||
+      process.env.NEXT_PUBLIC_ADMIN_PREVIEW_ENABLED === "true") &&
     isAdminPath &&
     new URLSearchParams(search).get("preview") === "1"
   )

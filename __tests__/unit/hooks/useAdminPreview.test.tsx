@@ -88,4 +88,24 @@ describe('admin preview mode', () => {
     await waitFor(() => expect(result.current.previewMode).toBe(true))
     expect(session).not.toHaveBeenCalled()
   })
+
+  it('allows a production preview only when explicitly enabled', () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('NEXT_PUBLIC_ADMIN_PREVIEW_ENABLED', 'true')
+    window.history.replaceState(null, '', '/admin?preview=1')
+
+    const { result } = renderHook(() => useAdminPreviewRoute())
+
+    expect(result.current).toBe(true)
+  })
+
+  it('keeps production preview disabled by default', () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('NEXT_PUBLIC_ADMIN_PREVIEW_ENABLED', '')
+    window.history.replaceState(null, '', '/admin?preview=1')
+
+    const { result } = renderHook(() => useAdminPreviewRoute())
+
+    expect(result.current).toBe(false)
+  })
 })
